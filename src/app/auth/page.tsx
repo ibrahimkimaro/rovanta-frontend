@@ -44,7 +44,7 @@ function portalForUser(u: UserPublic, explicitNext?: string | null): string {
 }
 
 const UNDERLINE_INPUT =
-  "w-full border-0 border-b border-neutral-300 bg-transparent px-0.5 py-2 text-base text-[#0A0A0A] placeholder:text-neutral-400 transition-colors focus:border-blue-600 focus:outline-none dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-blue-400 sm:text-sm";
+  "w-full border-0 border-b border-neutral-300 bg-transparent px-0.5 py-2 text-base text-[#0A0A0A] placeholder:text-neutral-400 transition-colors focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-700 dark:text-white dark:placeholder:text-zinc-500 dark:focus:border-white sm:text-sm";
 
 function AuthContent() {
   const router = useRouter();
@@ -157,11 +157,11 @@ function AuthContent() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-gradient-to-br from-slate-50 via-blue-50/50 to-amber-50/40 text-[#0A0A0A] dark:from-[#060913] dark:via-[#0B1224] dark:to-[#09090B] dark:text-[#FAFAFA]">
-      {/* Subtle ambient background gradients */}
+    <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-gradient-to-br from-[#FAFAFA] via-white to-neutral-100 text-[#0A0A0A] dark:from-[#09090B] dark:via-[#0E0E11] dark:to-[#131316] dark:text-[#FAFAFA]">
+      {/* Subtle luxury ambient glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl dark:bg-blue-600/15" />
-        <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl dark:bg-indigo-600/15" />
+        <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-neutral-300/35 blur-3xl dark:bg-zinc-700/20" />
+        <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl dark:bg-amber-500/10" />
       </div>
 
       {/* Top Header: Logo left, minimal controls right */}
@@ -176,7 +176,7 @@ function AuthContent() {
             <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
               ROVANTA
             </span>
-            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
+            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
               Drive · Ride · Rent
             </span>
           </div>
@@ -186,14 +186,14 @@ function AuthContent() {
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "sw" : "en")}
-            className="rounded-full border border-neutral-200/80 bg-white/80 px-3 py-1 text-xs font-semibold uppercase backdrop-blur transition-colors hover:border-blue-500/50 dark:border-zinc-800 dark:bg-zinc-900/80 cursor-pointer"
+            className="rounded-full border border-neutral-200/90 bg-white/80 px-3 py-1 text-xs font-semibold uppercase backdrop-blur transition-colors hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-white cursor-pointer"
           >
             {lang === "en" ? "SW" : "EN"}
           </button>
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-200/80 bg-white/80 backdrop-blur transition-colors hover:border-blue-500/50 dark:border-zinc-800 dark:bg-zinc-900/80 cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-200/90 bg-white/80 backdrop-blur transition-colors hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900/80 dark:hover:border-white cursor-pointer"
             aria-label="Toggle Light/Dark Theme"
           >
             {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -208,12 +208,12 @@ function AuthContent() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: "easeOut" }}
-          className={`w-full overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/95 shadow-[0_16px_48px_rgba(15,23,42,0.08)] backdrop-blur dark:border-zinc-800/90 dark:bg-zinc-950/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.45)] ${
+          className={`w-full overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/95 shadow-[0_20px_50px_rgba(0,0,0,0.08)] backdrop-blur dark:border-zinc-800/90 dark:bg-[#111113]/95 dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] ${
             mode === "register" ? "max-w-[460px]" : "max-w-[410px]"
           }`}
         >
-          {/* Crisp ROVANTA Gradient Top Bar */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-amber-500" />
+          {/* Crisp ROVANTA Monochrome-to-Amber Accent Strip */}
+          <div className="h-1 w-full bg-gradient-to-r from-[#0A0A0A] via-neutral-600 to-amber-500/80 dark:from-white dark:via-zinc-400 dark:to-amber-400/80" />
 
           <div className="px-7 py-7 sm:px-9 sm:py-8">
             {/* Alerts */}
@@ -283,7 +283,7 @@ function AuthContent() {
                         onClick={() => setRegisterRole(item.id)}
                         className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-semibold transition-all cursor-pointer ${
                           active
-                            ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                            ? "bg-[#0A0A0A] text-white shadow-sm dark:bg-white dark:text-[#0A0A0A]"
                             : "text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
                         }`}
                       >
@@ -452,11 +452,11 @@ function AuthContent() {
                 </p>
               )}
 
-              {/* Primary Gradient CTA Button */}
+              {/* Primary Luxury Gradient CTA Button */}
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 py-3 text-sm font-semibold text-white shadow-md shadow-blue-600/25 transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] py-3 text-sm font-semibold text-white shadow-md shadow-black/15 transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50 dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] dark:shadow-white/10 cursor-pointer"
               >
                 {mode === "forgot" && <Mail className="h-4 w-4" />}
                 {busy
@@ -478,11 +478,11 @@ function AuthContent() {
               {(mode === "login" || mode === "register") && (
                 <div className="flex items-center justify-between pt-0.5 text-xs">
                   <label className="inline-flex items-center gap-2 text-neutral-600 dark:text-zinc-400 cursor-pointer select-none">
-                    <input
+                      <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-neutral-300 accent-blue-600 cursor-pointer"
+                      className="h-3.5 w-3.5 rounded border-neutral-300 accent-[#0A0A0A] dark:accent-white cursor-pointer"
                     />
                     <span>Remember me</span>
                   </label>
@@ -494,7 +494,7 @@ function AuthContent() {
                         setError(null);
                         setInfoNotice(null);
                       }}
-                      className="font-medium text-blue-600 transition-colors hover:text-blue-700 hover:underline dark:text-blue-400 cursor-pointer"
+                      className="font-semibold text-[#0A0A0A] underline-offset-2 hover:underline dark:text-white cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -517,7 +517,7 @@ function AuthContent() {
                   setError(null);
                   setInfoNotice(null);
                 }}
-                className="font-semibold text-blue-600 hover:underline dark:text-blue-400 cursor-pointer"
+                className="font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white cursor-pointer"
               >
                 Sign up
               </button>
@@ -543,7 +543,7 @@ function AuthContent() {
                   setResetToken("");
                   setError(null);
                 }}
-                className="font-semibold text-blue-600 hover:underline dark:text-blue-400 cursor-pointer"
+                className="font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white cursor-pointer"
               >
                 Back to Sign in
               </button>
@@ -558,7 +558,7 @@ function AuthContent() {
                   setError(null);
                   setInfoNotice(null);
                 }}
-                className="font-semibold text-blue-600 hover:underline dark:text-blue-400 cursor-pointer"
+                className="font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white cursor-pointer"
               >
                 Sign in
               </button>
