@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "ROVANTA — Tanzania Vehicle Rental & Mobility Platform",
   description:
     "Rent verified vehicles across Dar es Salaam, Arusha, Zanzibar, Dodoma, and Moshi. Transparent pricing, LATRA & insurance compliance, and live direct chat.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({
