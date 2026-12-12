@@ -890,48 +890,44 @@ export default function HomePage() {
       {/* 8.5 LEADERSHIP TEAM */}
       <section
         id="team"
-        className="relative overflow-hidden border-t border-neutral-200 bg-white py-24 dark:border-zinc-800 dark:bg-[#09090B]"
+        className="relative overflow-hidden border-t border-neutral-200 bg-white py-14 dark:border-zinc-800 dark:bg-[#09090B]"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-blue-500/[0.04] via-amber-500/[0.02] to-transparent dark:from-blue-500/[0.07] dark:via-indigo-500/[0.03]" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-blue-500/[0.04] via-amber-500/[0.02] to-transparent dark:from-blue-500/[0.07] dark:via-indigo-500/[0.03]" />
         <div className="relative mx-auto max-w-full px-4 sm:px-6 lg:px-10">
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.4 }}
             className="mx-auto max-w-2xl text-center"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
               Meet the Leadership
             </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
               The people driving ROVANTA forward
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
-              A dedicated leadership team combining mobility operations, engineering excellence,
-              and local market expertise across Tanzania.
-            </p>
           </motion.div>
 
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {ROVANTA_TEAM.map((member, idx) => (
               <motion.article
                 key={member.name}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: idx * 0.08, ease: "easeOut" }}
-                className={`group relative flex flex-col items-center rounded-3xl border border-neutral-200/80 bg-white/90 p-6 text-center shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-xl dark:border-zinc-800/90 dark:bg-zinc-950/90 dark:hover:border-zinc-700 ${member.glow}`}
+                transition={{ duration: 0.4, delay: idx * 0.06, ease: "easeOut" }}
+                className={`group relative flex flex-col items-center rounded-2xl border border-neutral-200/80 bg-white/90 px-4 py-5 text-center shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-lg dark:border-zinc-800/90 dark:bg-zinc-950/90 dark:hover:border-zinc-700 ${member.glow}`}
               >
-                {/* Oval Portrait with Clean Gradient Ring */}
-                <div className="relative mb-5">
+                {/* Compact Oval Portrait with Clean Gradient Ring */}
+                <div className="relative mb-3">
                   <div
-                    className={`pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr ${member.gradient} opacity-25 blur-md transition-opacity duration-300 group-hover:opacity-55`}
+                    className={`pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr ${member.gradient} opacity-20 blur-md transition-opacity duration-300 group-hover:opacity-50`}
                   />
                   <div
-                    className={`relative h-44 w-36 rounded-full bg-gradient-to-tr ${member.gradient} p-[3px] shadow-md transition-transform duration-300 group-hover:scale-[1.03]`}
+                    className={`relative h-28 w-24 rounded-full bg-gradient-to-tr ${member.gradient} p-[2.5px] shadow-sm transition-transform duration-300 group-hover:scale-[1.03]`}
                   >
-                    <div className="h-full w-full overflow-hidden rounded-full bg-white p-[3px] dark:bg-[#09090B]">
+                    <div className="h-full w-full overflow-hidden rounded-full bg-white p-[2px] dark:bg-[#09090B]">
                       {member.photo ? (
                         <img
                           src={member.photo}
@@ -969,36 +965,39 @@ export default function HomePage() {
                 </div>
 
                 {/* Name & Role */}
-                <h3 className="font-display text-base font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
+                <h3 className="font-display text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
                   {member.name}
                 </h3>
                 <span
-                  className={`mt-2 inline-block rounded-full px-3 py-1 text-[11px] font-semibold leading-tight ${member.badgeClass}`}
+                  className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold leading-tight ${member.badgeClass}`}
                 >
                   {member.role}
                 </span>
 
-                {/* Bio */}
-                <p className="mt-3.5 flex-1 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                {/* Compact Bio */}
+                <p className="mt-2.5 flex-1 text-[11px] leading-relaxed text-neutral-600 dark:text-zinc-400">
                   {member.bio}
                 </p>
 
-                {/* Direct Contact Links */}
-                <div className="mt-5 flex w-full flex-col gap-2 border-t border-neutral-100 pt-4 dark:border-zinc-800/80">
+                {/* Compact Direct Contact Row */}
+                <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-1.5 border-t border-neutral-100 pt-3 dark:border-zinc-800/80">
                   <a
                     href={member.telHref}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
+                    title={member.phone}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
                   >
-                    <Phone className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{member.phone}</span>
+                    <Phone className="h-3 w-3 shrink-0" />
+                    <span>{member.phone}</span>
                   </a>
                   {member.email && (
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
+                      title={member.email}
+                      aria-label={`Email ${member.name}`}
+                      className="inline-flex items-center gap-1 rounded-lg bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
                     >
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{member.email}</span>
+                      <Mail className="h-3 w-3 shrink-0" />
+                      <span className="max-w-[140px] truncate">{member.email}</span>
                     </a>
                   )}
                 </div>
