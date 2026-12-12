@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --bg: #FAFAFA;
+  --bg-subtle: #F4F4F5;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+  --fg: #0A0A0A;
+  --fg-muted: #52525B;
+  --fg-faint: #71717A;
+  --rv-accent: #0A0A0A;
+}
+
+.dark {
+  --bg: #09090B;
+  --bg-subtle: #111113;
+  --surface: #141417;
+  --border: #27272A;
+  --fg: #FAFAFA;
+  --fg-muted: #A1A1AA;
+  --fg-faint: #71717A;
+  --rv-accent: #FAFAFA;
+}
+
+/* Eye-comfort background tones (Proofolio-inspired) */
+[data-palette="warm-paper"] {
+  --bg: #F3EEE4;
+  --bg-subtle: #EBE4D6;
+  --surface: #FDFBF7;
+  --border: #E2DCCF;
+  --fg: #1C1917;
+  --fg-muted: #57534E;
+}
+
+[data-palette="slate"] {
+  --bg: #121316;
+  --bg-subtle: #16181D;
+  --surface: #191B20;
+  --border: #292A30;
+}
+
+[data-palette="olbongo"] {
+  --bg: #0A0F0D;
+  --bg-subtle: #0D1411;
+  --surface: #111814;
+  --border: #1C2720;
+}
+
+[data-palette="espresso"] {
+  --bg: #161311;
+  --bg-subtle: #1B1714;
+  --surface: #1F1A17;
+  --border: #2F2723;
+}
+
+[data-palette="midnight"] {
+  --bg: #0C1017;
+  --bg-subtle: #0F141D;
+  --surface: #131822;
+  --border: #212938;
+}
+
+/* Accessibility text scaling */
+[data-text="small"] { font-size: 92%; }
+[data-text="large"] { font-size: 108%; }
+[data-text="xlarge"] { font-size: 116%; }
+
+/* Reduced motion */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Higher contrast */
+[data-contrast="more"] {
+  --border: #52525B;
+}
+.dark[data-contrast="more"] {
+  --border: #71717A;
+}
+
+/* Surface materials (Clean / Frosted / Liquid) */
+.rv-surface {
+  background-color: var(--surface);
+  border-color: var(--border);
+}
+[data-glass="frosted"] .rv-surface {
+  background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+  backdrop-filter: blur(12px);
+}
+[data-glass="liquid"] .rv-surface {
+  background-color: color-mix(in oklab, var(--surface) 64%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.rv-page {
+  background-color: var(--bg);
+  color: var(--fg);
+}
+
+.rv-accent-bg {
+  background-color: var(--rv-accent);
+  color: #FFFFFF;
+}
+.dark:not([data-accent]) .rv-accent-bg {
+  background-color: #FFFFFF;
+  color: #0A0A0A;
+}
+
+/* Receipt serrated bottom edge */
+.receipt-serrated {
+  position: relative;
+}
+.receipt-serrated::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background: radial-gradient(circle at 8px 8px, transparent 6px, #FFFFFF 6.5px);
+  background-size: 16px 8px;
+  background-repeat: repeat-x;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Prevent iOS Safari & mobile browsers from auto-zooming the screen when focusing inputs < 16px */
+@media (max-width: 768px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #3F3F46;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #0A0A0A !important;
+  }
+}

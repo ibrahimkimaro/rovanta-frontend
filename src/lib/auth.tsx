@@ -1,0 +1,633 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Clock, LogOut, ShieldCheck, ShieldAlert, X } from "lucide-react";
+import { apiFetch, getApiUrl, registerUnauthorizedHandler, UserPublic } from "./api";
+import { applyAppearance, DEFAULT_APPEARANCE, syncEnabled, type Appearance } from "./appearance";
+import { disconnectRealtime, playChime } from "./realtime";
+
+const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours absolute session limit
+const IDLE_PROMPT_MS = 5 * 60 * 1000; // 5 minutes of zero gestures -> show "Stay signed in?" dialog
+const IDLE_GRACE_MS = 60 * 1000; // 60 seconds to click "Stay Signed In" before auto-logout
+const IDLE_TOTAL_MS = IDLE_PROMPT_MS + IDLE_GRACE_MS; // 6 minutes total idle -> auto-exit
+const REFRESH_BEFORE_EXPIRY_MS = 30 * 60 * 1000; // refresh active session 30m before 24h JWT expiry
+
+const KEY_TOKEN = "rovanta_token";
+const KEY_CHAT_TOKEN = "rovanta_chat_token";
+const KEY_EXPIRES_AT = "rovanta_session_expires_at";
+const KEY_LAST_ACTIVITY = "rovanta_last_activity_at";
+
+const PROTECTED_PREFIXES = ["/owner", "/renter", "/driver", "/admin", "/support", "/messages", "/settings", "/dashboard"];
+
+interface AuthResponsePayload {
+  access_token: string;
+  chat_token: string;
+  session_timeout_seconds?: number;
+  expires_at?: number | null;
+  user: UserPublic;
+}
+
+interface AuthCtx {
+  user: UserPublic | null;
+  token: string | null;
+  chatToken: string | null;
+  loading: boolean;
+  sessionTimeoutMs: number;
+  login: (email: string, password: string) => Promise<UserPublic>;
+  register: (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    account_type: "individual" | "business" | "driver";
+    business_name?: string;
+    tin_number?: string;
+    city: string;
+    preferred_language: "en" | "sw";
+  }) => Promise<UserPublic>;
+  logout: () => void;
+  updateLocalUser: (u: UserPublic) => void;
+  refreshChatToken: () => Promise<string | null>;
+}
+
+const AuthContext = createContext<AuthCtx>({
+  user: null,
+  token: null,
+  chatToken: null,
+  loading: true,
+  sessionTimeoutMs: SESSION_TIMEOUT_MS,
+  login: async () => {
+    throw new Error("AuthProvider missing");
+  },
+  register: async () => {
+    throw new Error("AuthProvider missing");
+  },
+  logout: () => {},
+  updateLocalUser: () => {},
+  refreshChatToken: async () => null,
+});
+
+function isProtectedPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  return PROTECTED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function decodeJwtExpMs(token: string): number | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearCachedAuthStorage(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(KEY_TOKEN);
+    window.localStorage.removeItem(KEY_CHAT_TOKEN);
+    window.localStorage.removeItem(KEY_EXPIRES_AT);
+    window.localStorage.removeItem(KEY_LAST_ACTIVITY);
+    window.sessionStorage.clear();
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function syncSavedAppearance(u: UserPublic) {
+  const saved = (u.preferences as { appearance?: Partial<Appearance> } | undefined)?.appearance;
+  if (saved && syncEnabled()) {
+    applyAppearance({ ...DEFAULT_APPEARANCE, ...saved });
+  }
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const [user, setUser] = useState<UserPublic | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [chatToken, setChatToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [warningSecondsLeft, setWarningSecondsLeft] = useState<number | null>(null);
+  const [kycBanner, setKycBanner] = useState<{
+    status: string;
+    note?: string | null;
+    reviewedBy?: string | null;
+  } | null>(null);
+
+  const tokenRef = useRef<string | null>(null);
+  const lastActivityRef = useRef<number>(Date.now());
+  const expiresAtRef = useRef<number>(0);
+  const timeoutMsRef = useRef<number>(SESSION_TIMEOUT_MS);
+  const refreshingRef = useRef<boolean>(false);
+  const exitingRef = useRef<boolean>(false);
+
+  const persistSession = useCallback((res: AuthResponsePayload) => {
+    const now = Date.now();
+    const timeoutMs =
+      res.session_timeout_seconds && res.session_timeout_seconds >= 60
+        ? res.session_timeout_seconds * 1000
+        : SESSION_TIMEOUT_MS;
+    const jwtExpMs = decodeJwtExpMs(res.access_token);
+    const expMs = res.expires_at ? res.expires_at * 1000 : jwtExpMs || now + timeoutMs;
+
+    timeoutMsRef.current = timeoutMs;
+    lastActivityRef.current = now;
+    expiresAtRef.current = expMs;
+    tokenRef.current = res.access_token;
+    exitingRef.current = false;
+
+    setToken(res.access_token);
+    setChatToken(res.chat_token);
+    setUser((prev) => {
+      if (prev && JSON.stringify(prev) === JSON.stringify(res.user)) {
+        return prev;
+      }
+      syncSavedAppearance(res.user);
+      return res.user;
+    });
+    setWarningSecondsLeft(null);
+
+    try {
+      window.localStorage.setItem(KEY_TOKEN, res.access_token);
+      window.localStorage.setItem(KEY_CHAT_TOKEN, res.chat_token);
+      window.localStorage.setItem(KEY_EXPIRES_AT, String(expMs));
+      window.localStorage.setItem(KEY_LAST_ACTIVITY, String(now));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const performExit = useCallback(
+    (timedOut: boolean) => {
+      if (exitingRef.current) return;
+      exitingRef.current = true;
+
+      const activeToken = tokenRef.current;
+      if (activeToken) {
+        // Best-effort server-side session revocation in Redis
+        fetch(`${getApiUrl()}/api/auth/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${activeToken}` },
+          keepalive: true,
+        }).catch(() => {});
+      }
+
+      tokenRef.current = null;
+      expiresAtRef.current = 0;
+      setToken(null);
+      setChatToken(null);
+      setUser(null);
+      setWarningSecondsLeft(null);
+      clearCachedAuthStorage();
+      disconnectRealtime();
+
+      if (timedOut) {
+        const current = typeof window !== "undefined" ? window.location.pathname : pathname || "";
+        if (current !== "/auth") {
+          const nextParam = isProtectedPath(current) ? `&next=${encodeURIComponent(current)}` : "";
+          router.replace(`/auth?reason=session_timeout${nextParam}`);
+        }
+      }
+
+      setTimeout(() => {
+        exitingRef.current = false;
+      }, 600);
+    },
+    [pathname, router]
+  );
+
+  // Global 401 handler: any expired/revoked token triggers immediate auto-exit + login redirect
+  useEffect(() => {
+    registerUnauthorizedHandler(() => {
+      if (tokenRef.current) {
+        performExit(true);
+      }
+    });
+    return () => registerUnauthorizedHandler(null);
+  }, [performExit]);
+
+  // Initial hydration: strictly verify cached session hasn't exceeded 5-minute timeout
+  useEffect(() => {
+    const savedToken = window.localStorage.getItem(KEY_TOKEN);
+    const savedChat = window.localStorage.getItem(KEY_CHAT_TOKEN);
+    const savedLastAct = Number(window.localStorage.getItem(KEY_LAST_ACTIVITY) || "0");
+    const savedExpires = Number(window.localStorage.getItem(KEY_EXPIRES_AT) || "0");
+
+    if (!savedToken) {
+      setLoading(false);
+      return;
+    }
+
+    const now = Date.now();
+    const jwtExpMs = decodeJwtExpMs(savedToken);
+    const effectiveExp = savedExpires || jwtExpMs || 0;
+    const isCacheExpired =
+      (effectiveExp > 0 && now >= effectiveExp) ||
+      (savedLastAct > 0 && now - savedLastAct >= IDLE_TOTAL_MS) ||
+      (jwtExpMs !== null && now >= jwtExpMs);
+
+    if (isCacheExpired) {
+      clearCachedAuthStorage();
+      disconnectRealtime();
+      setToken(null);
+      setChatToken(null);
+      setUser(null);
+      setLoading(false);
+      if (isProtectedPath(window.location.pathname)) {
+        router.replace(`/auth?reason=session_timeout&next=${encodeURIComponent(window.location.pathname)}`);
+      }
+      return;
+    }
+
+    tokenRef.current = savedToken;
+    lastActivityRef.current = savedLastAct || now;
+    expiresAtRef.current = effectiveExp || now + SESSION_TIMEOUT_MS;
+    setToken(savedToken);
+    if (savedChat) setChatToken(savedChat);
+
+    apiFetch<UserPublic>("/api/auth/me", {}, savedToken)
+      .then((u) => {
+        setUser(u);
+        syncSavedAppearance(u);
+        // Renew active session on valid return within 5-minute window
+        return apiFetch<AuthResponsePayload>("/api/auth/refresh", { method: "POST" }, savedToken);
+      })
+      .then((refreshed) => {
+        persistSession(refreshed);
+      })
+      .catch(() => {
+        clearCachedAuthStorage();
+        disconnectRealtime();
+        tokenRef.current = null;
+        setToken(null);
+        setChatToken(null);
+        setUser(null);
+        if (isProtectedPath(window.location.pathname)) {
+          router.replace(`/auth?reason=session_timeout&next=${encodeURIComponent(window.location.pathname)}`);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [persistSession, router]);
+
+  const extendActiveSession = useCallback(async () => {
+    const activeToken = tokenRef.current;
+    if (!activeToken || refreshingRef.current) return;
+    refreshingRef.current = true;
+    try {
+      const res = await apiFetch<AuthResponsePayload>("/api/auth/refresh", { method: "POST" }, activeToken);
+      persistSession(res);
+    } catch {
+      // 401 handler triggers auto-exit automatically
+    } finally {
+      refreshingRef.current = false;
+    }
+  }, [persistSession]);
+
+  // Real user activity listeners + wake/focus + cross-tab sync + 1s timeout countdown
+  useEffect(() => {
+    if (!user || !token) return;
+
+    let lastWrite = 0;
+    const recordActivity = () => {
+      const now = Date.now();
+      // If absolute 24h expired OR total idle expired while tab slept, exit immediately
+      if (
+        now - lastActivityRef.current >= IDLE_TOTAL_MS ||
+        (expiresAtRef.current > 0 && now >= expiresAtRef.current)
+      ) {
+        performExit(true);
+        return;
+      }
+      // Once the 5-minute inactivity dialog is showing, require explicit click on "Stay Signed In"
+      if (now - lastActivityRef.current >= IDLE_PROMPT_MS) {
+        return;
+      }
+      lastActivityRef.current = now;
+      if (now - lastWrite >= 1000) {
+        lastWrite = now;
+        try {
+          window.localStorage.setItem(KEY_LAST_ACTIVITY, String(now));
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const checkSessionNow = () => {
+      const now = Date.now();
+      const storedAct = Number(window.localStorage.getItem(KEY_LAST_ACTIVITY) || "0");
+      if (storedAct > lastActivityRef.current) {
+        lastActivityRef.current = storedAct;
+      }
+      const storedExp = Number(window.localStorage.getItem(KEY_EXPIRES_AT) || "0");
+      if (storedExp > expiresAtRef.current) {
+        expiresAtRef.current = storedExp;
+      }
+
+      const idleElapsed = now - lastActivityRef.current;
+      const idleRemaining = IDLE_TOTAL_MS - idleElapsed;
+      const tokenRemaining = expiresAtRef.current > 0 ? expiresAtRef.current - now : timeoutMsRef.current;
+
+      // Hard exit if 24h absolute session expired OR user ignored the 5-min inactivity dialog for 60s
+      if (tokenRemaining <= 0 || idleRemaining <= 0) {
+        performExit(true);
+        return;
+      }
+
+      if (idleElapsed >= IDLE_PROMPT_MS) {
+        setWarningSecondsLeft(Math.max(1, Math.ceil(idleRemaining / 1000)));
+      } else {
+        setWarningSecondsLeft(null);
+        if (tokenRemaining <= REFRESH_BEFORE_EXPIRY_MS && !refreshingRef.current) {
+          extendActiveSession();
+        }
+      }
+    };
+
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        checkSessionNow();
+      }
+    };
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY_TOKEN && !e.newValue) {
+        // Signed out or timed out in another tab
+        performExit(true);
+      } else if (e.key === KEY_LAST_ACTIVITY && e.newValue) {
+        const ts = Number(e.newValue);
+        if (ts > lastActivityRef.current) {
+          lastActivityRef.current = ts;
+          setWarningSecondsLeft(null);
+        }
+      } else if (e.key === KEY_EXPIRES_AT && e.newValue) {
+        const ts = Number(e.newValue);
+        if (ts > expiresAtRef.current) expiresAtRef.current = ts;
+      }
+    };
+
+    const events: Array<keyof WindowEventMap> = [
+      "pointerdown",
+      "mousedown",
+      "keydown",
+      "touchstart",
+      "scroll",
+      "mousemove",
+    ];
+    events.forEach((ev) => window.addEventListener(ev, recordActivity, { passive: true }));
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+    window.addEventListener("focus", onVisibilityOrFocus);
+    window.addEventListener("storage", onStorage);
+
+    const intervalId = setInterval(checkSessionNow, 1000);
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, recordActivity));
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
+      window.removeEventListener("focus", onVisibilityOrFocus);
+      window.removeEventListener("storage", onStorage);
+      clearInterval(intervalId);
+    };
+  }, [user, token, performExit, extendActiveSession]);
+
+  // Real-time KYC Verification SSE Stream: uses short-lived ephemeral ticket (no JWT in URL)
+  useEffect(() => {
+    if (!user || !token) return;
+    let cancelled = false;
+    let es: EventSource | null = null;
+
+    (async () => {
+      try {
+        const t = await apiFetch<{ ticket: string }>(
+          "/api/auth/realtime-ticket",
+          { method: "POST", body: JSON.stringify({ scope: "user_stream" }) },
+          token
+        );
+        if (cancelled) return;
+        const url = `${getApiUrl()}/api/auth/kyc-stream?ticket=${encodeURIComponent(t.ticket)}`;
+        es = new EventSource(url);
+
+        es.addEventListener("kyc_status_changed", (ev: MessageEvent) => {
+          try {
+            const parsed = JSON.parse(ev.data) as {
+              data?: {
+                verification_status?: string;
+                previous_status?: string;
+                doc_type?: string;
+                doc_label?: string;
+                doc_status?: string;
+                kyc_review_note?: string | null;
+                kyc_reviewed_at?: string | null;
+                kyc_submitted_at?: string | null;
+                reviewed_by?: string | null;
+                user?: UserPublic;
+              };
+            };
+            const d = parsed?.data;
+            if (!d) return;
+
+            setUser((prev) => {
+              if (!prev) return prev;
+              if (d.user) return { ...prev, ...d.user };
+              return {
+                ...prev,
+                verification_status: d.verification_status || prev.verification_status,
+                kyc_review_note:
+                  d.kyc_review_note !== undefined ? d.kyc_review_note : prev.kyc_review_note,
+                kyc_reviewed_at:
+                  d.kyc_reviewed_at !== undefined ? d.kyc_reviewed_at : prev.kyc_reviewed_at,
+                kyc_submitted_at:
+                  d.kyc_submitted_at !== undefined ? d.kyc_submitted_at : prev.kyc_submitted_at,
+              };
+            });
+
+            // Notify DocumentVerificationCard & any open KYC listeners to refresh in real time
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new CustomEvent("rovanta:kyc-sync", { detail: d }));
+            }
+
+            // Pop live notification banner when an Admin reviews the user's NIDA / Licence / Insurance / LATRA
+            if (d.reviewed_by && (d.doc_status || d.verification_status)) {
+              playChime();
+              setKycBanner({
+                status: d.doc_status || d.verification_status || "VERIFIED",
+                note: d.kyc_review_note,
+                reviewedBy: d.reviewed_by,
+              });
+            }
+          } catch {
+            // ignore parse errors
+          }
+        });
+      } catch {
+        // ignore ticket/SSE connection errors on transient network glitches
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      es?.close();
+    };
+  }, [user?.id, token]);
+
+  const login = useCallback(async (email: string, password: string): Promise<UserPublic> => {
+    const res = await apiFetch<AuthResponsePayload>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
+  const register = useCallback(async (payload: {
+    full_name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    account_type: "individual" | "business" | "driver";
+    business_name?: string;
+    tin_number?: string;
+    city: string;
+    preferred_language: "en" | "sw";
+  }): Promise<UserPublic> => {
+    const res = await apiFetch<AuthResponsePayload>("/api/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
+  const logout = useCallback(() => {
+    performExit(false);
+  }, [performExit]);
+
+  const updateLocalUser = useCallback((u: UserPublic) => {
+    setUser(u);
+  }, []);
+
+  const refreshChatToken = useCallback(async () => {
+    if (!tokenRef.current) return null;
+    try {
+      const res = await apiFetch<{ token: string }>("/api/auth/chat-token", {}, tokenRef.current);
+      setChatToken(res.token);
+      window.localStorage.setItem(KEY_CHAT_TOKEN, res.token);
+      return res.token;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const contextValue = useMemo<AuthCtx>(
+    () => ({
+      user,
+      token,
+      chatToken,
+      loading,
+      sessionTimeoutMs: SESSION_TIMEOUT_MS,
+      login,
+      register,
+      logout,
+      updateLocalUser,
+      refreshChatToken,
+    }),
+    [user, token, chatToken, loading, login, register, logout, updateLocalUser, refreshChatToken]
+  );
+
+  return (
+    <AuthContext.Provider value={contextValue}>
+      {children}
+
+      {/* Real-Time Admin KYC Verification Decision Toast */}
+      {user && kycBanner && (
+        <div
+          className={`fixed bottom-5 right-5 z-[65] flex w-[calc(100%-2.5rem)] max-w-sm items-start gap-3 rounded-2xl border p-4 text-xs shadow-2xl backdrop-blur-md ${
+            kycBanner.status === "VERIFIED"
+              ? "border-emerald-400/60 bg-emerald-950/95 text-emerald-50"
+              : kycBanner.status === "REJECTED" || kycBanner.status === "SUSPENDED"
+              ? "border-rose-400/60 bg-rose-950/95 text-rose-50"
+              : "border-amber-400/60 bg-[#0A0A0A]/95 text-white"
+          }`}
+        >
+          {kycBanner.status === "VERIFIED" ? (
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+          ) : (
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-xs font-bold">
+              {kycBanner.status === "VERIFIED"
+                ? "Identity Verified by Admin ✓"
+                : `Verification Update: ${kycBanner.status.replace(/_/g, " ")}`}
+            </p>
+            <p className="mt-0.5 text-[11px] opacity-85">
+              {kycBanner.note ||
+                (kycBanner.status === "VERIFIED"
+                  ? "Your NIDA / Driving Licence has been approved in real time."
+                  : "Please check your Account Settings to review your KYC details.")}
+            </p>
+            {kycBanner.reviewedBy && (
+              <p className="mt-1 text-[10px] opacity-65">Reviewed live by {kycBanner.reviewedBy}</p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setKycBanner(null)}
+            aria-label="Dismiss KYC notification"
+            className="rounded-full p-1 opacity-75 hover:opacity-100 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Unobtrusive 60-Second Session Timeout Countdown Banner */}
+      {user && warningSecondsLeft !== null && (
+        <div className="fixed left-1/2 top-4 z-[60] flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-amber-400/50 bg-[#0A0A0A]/95 px-4 py-3 text-xs text-white shadow-2xl backdrop-blur-md">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Clock className="h-4 w-4 shrink-0 text-amber-400" />
+            <div className="min-w-0">
+              <p className="font-semibold">
+                Session expiring in <span className="font-mono text-amber-400">{warningSecondsLeft}s</span>
+              </p>
+              <p className="text-[11px] text-zinc-400">Auto-sign out after 5 minutes of inactivity.</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                lastActivityRef.current = Date.now();
+                window.localStorage.setItem(KEY_LAST_ACTIVITY, String(lastActivityRef.current));
+                setWarningSecondsLeft(null);
+                extendActiveSession();
+              }}
+              className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[#0A0A0A] hover:opacity-90 cursor-pointer"
+            >
+              Stay In
+            </button>
+            <button
+              type="button"
+              onClick={() => performExit(true)}
+              aria-label="Sign out now"
+              className="rounded-full border border-white/20 p-1.5 text-zinc-300 hover:text-white cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  return useContext(AuthContext);
+}

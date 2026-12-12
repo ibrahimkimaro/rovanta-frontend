@@ -1,0 +1,1003 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Search,
+  ShieldCheck,
+  FileCheck2,
+  Wallet,
+  KeyRound,
+  ArrowRight,
+  MessageSquare,
+  CheckCircle2,
+  XCircle,
+  Check,
+  Lock,
+  Gauge,
+  Scale,
+  Award,
+  ChevronDown,
+  MapPin,
+  Phone,
+  Mail,
+  Send,
+  Building2,
+  CarFront,
+  Mountain,
+  QrCode,
+  FileSignature,
+  Camera,
+} from "lucide-react";
+import { apiFetch, FALLBACK_VEHICLES, Vehicle } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
+import { useCurrency } from "@/lib/currency";
+import { VehicleCard } from "@/components/VehicleCard";
+import { ALL_VEHICLE_CATEGORIES, TANZANIA_REGIONS, VEHICLE_CATEGORY_NAMES } from "@/lib/vehicleCategories";
+
+const CITIES = TANZANIA_REGIONS;
+const CATEGORIES = VEHICLE_CATEGORY_NAMES;
+const CATEGORY_GROUPS = Array.from(new Set(ALL_VEHICLE_CATEGORIES.map((c) => c.group)));
+
+const MAINTAIN_ICONS = [Lock, Wallet, Award, Gauge, MessageSquare, Scale];
+const PILLAR_ICONS = [CarFront, Mountain, Building2];
+const STAGE_ICONS = [QrCode, Wallet, FileSignature, Camera];
+
+export default function HomePage() {
+  const router = useRouter();
+  const { t } = useI18n();
+  const { formatPrice } = useCurrency();
+
+  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
+  const [livePlans, setLivePlans] = useState<
+    Array<{
+      id: string;
+      code: string;
+      name: string;
+      target_role: string;
+      description: string;
+      monthly_price_tzs: number;
+      annual_price_tzs: number;
+      features?: { highlights?: string[] };
+    }>
+  >([]);
+  const [liveRules, setLiveRules] = useState<Record<string, number>>({});
+  const [planRoleFilter, setPlanRoleFilter] = useState<"all" | "individual_owner" | "fleet_owner" | "driver">("all");
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeStage, setActiveStage] = useState(0);
+  const [annualBilling, setAnnualBilling] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  // Hero search state
+  const [heroQuery, setHeroQuery] = useState("");
+  const [city, setCity] = useState("All");
+  const [category, setCategory] = useState("All");
+  const [mode, setMode] = useState("all");
+
+  // Contact form state
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactTopic, setContactTopic] = useState("fleet");
+  const [contactMsg, setContactMsg] = useState("");
+  const [contactSent, setContactSent] = useState(false);
+
+  useEffect(() => {
+    apiFetch<Vehicle[]>("/api/vehicles")
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setVehicles(data);
+      })
+      .catch(() => { });
+    apiFetch<{
+      plans?: Array<{
+        id: string;
+        code: string;
+        name: string;
+        target_role: string;
+        description: string;
+        monthly_price_tzs: number;
+        annual_price_tzs: number;
+        features?: { highlights?: string[] };
+      }>;
+      commission_rules?: Array<{ service_type: string; provider_commission_pct: number }>;
+    }>("/api/monetization/plans")
+      .then((res) => {
+        if (Array.isArray(res?.plans) && res.plans.length > 0) setLivePlans(res.plans);
+        if (Array.isArray(res?.commission_rules)) {
+          const map: Record<string, number> = {};
+          for (const r of res.commission_rules) map[r.service_type] = r.provider_commission_pct;
+          setLiveRules(map);
+        }
+      })
+      .catch(() => { });
+  }, []);
+
+  const filtered =
+    activeCategory === "All"
+      ? vehicles
+      : vehicles.filter((v) => v.category === activeCategory);
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (heroQuery.trim()) params.set("q", heroQuery.trim());
+    if (city !== "All") params.set("city", city);
+    if (category !== "All") params.set("category", category);
+    if (mode !== "all") params.set("rental_mode", mode);
+    router.push(`/explore${params.toString() ? `?${params.toString()}` : ""}`);
+  };
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactSent(true);
+    setContactName("");
+    setContactEmail("");
+    setContactMsg("");
+  };
+
+  const stage = t.home.systemStages[activeStage];
+  const StageIcon = STAGE_ICONS[activeStage] || QrCode;
+
+  return (
+    <div className="overflow-x-clip bg-white text-[#0A0A0A] dark:bg-[#09090B] dark:text-[#FAFAFA]">
+      {/* 1. CINEMATIC HERO */}
+      <section className="relative overflow-hidden border-b border-neutral-200 bg-[#09090B] dark:border-zinc-800">
+        <div className="absolute inset-0">
+          <img
+            src="/images/hero-tanzania.jpg"
+            alt="Toyota Land Cruiser Prado on a paved highway in northern Tanzania"
+            className="h-full w-full object-cover object-center opacity-70"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/55 to-[#09090B]/35" />
+        </div>
+
+        <div className="relative mx-auto max-w-full px-4 pb-24 pt-24 sm:px-6 sm:pb-28 sm:pt-32 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl"
+          >
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
+              {t.hero.eyebrow}
+            </p>
+            <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl lg:text-[60px]">
+              {t.hero.title}
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+              {t.hero.subtitle}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <Link
+                href="/hire-driver"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-sm transition-colors hover:bg-emerald-500/30"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Need a Driver for Your Own Car? Hire a Verified Pro Driver
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/auth?mode=register&role=driver"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                Become a Pro Driver
+              </Link>
+            </div>
+          </motion.div>
+
+          {/* Enhanced Horizontal Vehicle Search Bar (All Tanzania Regions + All Vehicle Types) */}
+          <motion.form
+            onSubmit={handleHeroSearch}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-10 grid max-w-6xl grid-cols-1 gap-2.5 rounded-2xl border border-white/15 bg-white p-2.5 shadow-2xl sm:grid-cols-2 lg:grid-cols-12 dark:bg-[#141417] dark:border-zinc-700/80"
+          >
+            <label className="flex flex-col rounded-xl px-3.5 py-2 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors lg:col-span-3">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                Search Vehicle
+              </span>
+              <input
+                type="text"
+                value={heroQuery}
+                onChange={(e) => setHeroQuery(e.target.value)}
+                placeholder="Prado, Tractor, Boat, Bajaji…"
+                className="mt-1 bg-transparent text-sm font-medium text-[#0A0A0A] placeholder:text-neutral-400 dark:text-white focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col rounded-xl px-3.5 py-2 lg:col-span-3 lg:border-l lg:border-neutral-200 dark:lg:border-zinc-800 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                Tanzania Region ({CITIES.length - 1})
+              </span>
+              <select
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="mt-1 bg-transparent text-sm font-medium text-[#0A0A0A] dark:text-white focus:outline-none cursor-pointer"
+              >
+                {CITIES.map((c) => (
+                  <option key={c} value={c} className="text-[#0A0A0A]">
+                    {c === "All" ? t.hero.allCities : c}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col rounded-xl px-3.5 py-2 lg:col-span-2 lg:border-l lg:border-neutral-200 dark:lg:border-zinc-800 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                Vehicle Type ({ALL_VEHICLE_CATEGORIES.length})
+              </span>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="mt-1 bg-transparent text-sm font-medium text-[#0A0A0A] dark:text-white focus:outline-none cursor-pointer"
+              >
+                <option value="All" className="text-[#0A0A0A]">
+                  {t.hero.allCategories}
+                </option>
+                {CATEGORY_GROUPS.map((grp) => (
+                  <optgroup key={grp} label={grp} className="text-[#0A0A0A]">
+                    {ALL_VEHICLE_CATEGORIES.filter((c) => c.group === grp).map((c) => (
+                      <option key={c.id} value={c.id} className="text-[#0A0A0A]">
+                        {c.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col rounded-xl px-3.5 py-2 lg:col-span-2 lg:border-l lg:border-neutral-200 dark:lg:border-zinc-800 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                {t.hero.modeLabel}
+              </span>
+              <select
+                value={mode}
+                onChange={(e) => setMode(e.target.value)}
+                className="mt-1 bg-transparent text-sm font-medium text-[#0A0A0A] dark:text-white focus:outline-none cursor-pointer"
+              >
+                <option value="all" className="text-[#0A0A0A]">{t.hero.anyMode}</option>
+                <option value="self_drive" className="text-[#0A0A0A]">{t.hero.selfDrive}</option>
+                <option value="chauffeur" className="text-[#0A0A0A]">{t.hero.chauffeur}</option>
+              </select>
+            </label>
+
+            <button
+              type="submit"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#0A0A0A] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A] cursor-pointer lg:col-span-2"
+            >
+              <Search className="h-4 w-4" />
+              {t.hero.searchBtn}
+            </button>
+          </motion.form>
+        </div>
+      </section>
+
+      {/* 2. TRUST STRIP */}
+      <section className="border-b border-neutral-200 bg-[#FAFAFA] dark:border-zinc-800 dark:bg-[#111113]">
+        <div className="mx-auto grid max-w-full grid-cols-1 gap-4 px-4 py-5 sm:grid-cols-2 lg:grid-cols-4 sm:px-6 lg:px-8">
+          {[
+            { icon: ShieldCheck, text: t.trust.verified },
+            { icon: FileCheck2, text: t.trust.compliance },
+            { icon: Wallet, text: t.trust.payments },
+            { icon: KeyRound, text: t.trust.handover },
+          ].map(({ icon: Icon, text }, i) => (
+            <div key={i} className="flex items-center gap-3 text-xs font-medium text-neutral-700 dark:text-zinc-300">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span>{text}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. INTERACTIVE 4-STAGE SYSTEM EXPLAINER ("HOW THE SYSTEM WORKS") */}
+      <section id="how-it-works" className="mx-auto max-w-full px-4 py-24 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45 }}
+          className="max-w-3xl"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
+            {t.home.systemEyebrow}
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            {t.home.systemTitle}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-base">
+            {t.home.systemSub}
+          </p>
+        </motion.div>
+
+        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left Interactive Stepper */}
+          <div className="space-y-2.5 lg:col-span-5">
+            {t.home.systemStages.map((st, idx) => {
+              const active = activeStage === idx;
+              return (
+                <button
+                  key={st.step}
+                  type="button"
+                  onClick={() => setActiveStage(idx)}
+                  className={`flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all cursor-pointer ${active
+                    ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                    : "border-neutral-200 bg-white text-[#0A0A0A] hover:border-neutral-400 dark:border-zinc-800 dark:bg-[#111113] dark:text-white dark:hover:border-zinc-600"
+                    }`}
+                >
+                  <span
+                    className={`font-mono text-xs font-bold pt-0.5 ${active ? "opacity-75" : "text-neutral-400 dark:text-zinc-500"
+                      }`}
+                  >
+                    {st.step}
+                  </span>
+                  <div>
+                    <p
+                      className={`text-[11px] font-semibold uppercase tracking-wider ${active ? "opacity-75" : "text-neutral-500 dark:text-zinc-400"
+                        }`}
+                    >
+                      {st.tag}
+                    </p>
+                    <p className="mt-1 font-display text-sm font-semibold leading-snug">
+                      {st.title}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Live System Detail Card */}
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStage}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.24 }}
+                className="flex h-full flex-col justify-between rounded-3xl border border-neutral-200 bg-[#FAFAFA] p-8 dark:border-zinc-800 dark:bg-[#111113]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                      <StageIcon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-xs font-semibold uppercase tracking-widest text-neutral-400 dark:text-zinc-500">
+                      STAGE {stage.step} / 04
+                    </span>
+                  </div>
+
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-zinc-400">
+                    {stage.tag}
+                  </p>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em]">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
+                    {stage.desc}
+                  </p>
+
+                  <ul className="mt-6 space-y-3 border-t border-neutral-200 pt-6 dark:border-zinc-800">
+                    {stage.bullets.map((b, i) => (
+                      <li key={i} className="flex items-start gap-3 text-sm font-medium">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-5 dark:border-zinc-800">
+                  <div className="flex gap-1.5">
+                    {t.home.systemStages.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveStage(idx)}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${activeStage === idx
+                          ? "w-8 bg-[#0A0A0A] dark:bg-white"
+                          : "w-2 bg-neutral-300 dark:bg-zinc-700"
+                          }`}
+                        aria-label={`Stage ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+                  <Link
+                    href="/auth?mode=register"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+                  >
+                    {t.nav.getStarted}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. PROBLEMS WE SOLVE (BEFORE VS. ROVANTA) */}
+      <section
+        id="problems"
+        className="border-y border-neutral-200 bg-[#FAFAFA] py-24 dark:border-zinc-800 dark:bg-[#111113]"
+      >
+        <div className="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
+              {t.home.problemsEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {t.home.problemsTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-base">
+              {t.home.problemsSub}
+            </p>
+          </div>
+
+          <div className="mt-12 overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#09090B]">
+            <div className="hidden grid-cols-12 border-b border-neutral-200 bg-neutral-50 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-wider dark:border-zinc-800 dark:bg-zinc-900 md:grid">
+              <span className="col-span-5 text-neutral-500 dark:text-zinc-400">
+                {t.home.beforeLabel}
+              </span>
+              <span className="col-span-7 text-[#0A0A0A] dark:text-white">
+                {t.home.afterLabel}
+              </span>
+            </div>
+
+            <div className="divide-y divide-neutral-200 dark:divide-zinc-800">
+              {t.home.problems.map((row, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-30px" }}
+                  transition={{ duration: 0.35, delay: idx * 0.04 }}
+                  className="grid grid-cols-1 gap-4 px-6 py-5 md:grid-cols-12 md:items-center"
+                >
+                  <div className="flex items-start gap-3 md:col-span-5">
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-neutral-400 dark:text-zinc-500" />
+                    <p className="text-sm text-neutral-500 line-through decoration-neutral-300 dark:text-zinc-400 dark:decoration-zinc-700">
+                      {row.issue}
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3 md:col-span-7">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                      <Check className="h-3 w-3" />
+                    </span>
+                    <p className="text-sm font-medium leading-relaxed">{row.solution}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. ATMOSPHERIC HIGHLANDS BACKGROUND — THREE MARKETS */}
+      <section className="relative overflow-hidden bg-[#09090B] py-24 text-white">
+        <div className="absolute inset-0">
+          <img
+            src="/images/bg-highlands.jpg"
+            alt="Northern Tanzania misty highland track"
+            className="h-full w-full object-cover object-center opacity-40 grayscale-[35%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#09090B]/85 via-[#09090B]/70 to-[#09090B]/92" />
+        </div>
+
+        <div className="relative mx-auto max-w-full px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+              {t.home.pillarsEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {t.home.pillarsTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
+              {t.home.pillarsSub}
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {t.home.pillars.map((pillar, idx) => {
+              const Icon = PILLAR_ICONS[idx] || CarFront;
+              return (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.42, delay: idx * 0.08 }}
+                  className="rounded-2xl border border-white/15 bg-white/[0.06] p-7 backdrop-blur-md transition-colors hover:bg-white/[0.1]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full border border-white/20 px-3 py-1 text-[11px] font-medium text-white/90">
+                      {pillar.tag}
+                    </span>
+                    <Icon className="h-5 w-5 text-white/80" />
+                  </div>
+                  <h3 className="mt-6 font-display text-xl font-semibold">{pillar.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-300">{pillar.desc}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. LIVE VERIFIED FLEET */}
+      <section className="mx-auto max-w-full px-4 py-24 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">
+              {t.home.fleetHeading}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-neutral-600 dark:text-zinc-400">
+              {t.home.fleetSub}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors cursor-pointer ${activeCategory === cat
+                  ? "text-white dark:text-[#0A0A0A]"
+                  : "border border-neutral-200 bg-white text-neutral-600 hover:text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-white"
+                  }`}
+              >
+                {activeCategory === cat && (
+                  <motion.span
+                    layoutId="home-cat-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#0A0A0A] dark:bg-white"
+                  />
+                )}
+                <span className="relative z-10">
+                  {cat === "All" ? t.hero.allCategories : cat}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.slice(0, 6).map((v, i) => (
+            <VehicleCard key={v.id} vehicle={v} index={i} />
+          ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-6 py-3 text-sm font-medium transition-colors hover:border-[#0A0A0A] dark:border-zinc-700 dark:hover:border-white"
+          >
+            {t.home.viewAll}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* 7. WHAT WE MAINTAIN 24/7 */}
+      <section className="border-y border-neutral-200 bg-[#FAFAFA] py-24 dark:border-zinc-800 dark:bg-[#111113]">
+        <div className="mx-auto max-w-full px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
+              {t.home.maintainEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {t.home.maintainTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-base">
+              {t.home.maintainSub}
+            </p>
+          </div>
+
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {t.home.maintains.map((item, idx) => {
+              const Icon = MAINTAIN_ICONS[idx] || ShieldCheck;
+              return (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-30px" }}
+                  transition={{ duration: 0.4, delay: idx * 0.04 }}
+                  className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#09090B]"
+                >
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-5 font-display text-base font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
+                    {item.desc}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. BILLING & PRICING PLANS */}
+      <section id="pricing" className="mx-auto max-w-full px-4 py-24 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
+              {t.home.pricingEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {t.home.pricingTitle}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-base">
+              {t.home.pricingSub}
+            </p>
+          </div>
+
+          {/* Monthly / Annual Billing Switch */}
+          <div className="inline-flex rounded-full border border-neutral-200 bg-neutral-100 p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-900">
+            <button
+              type="button"
+              onClick={() => setAnnualBilling(false)}
+              className={`rounded-full px-4 py-2 transition-colors cursor-pointer ${!annualBilling
+                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                : "text-neutral-600 dark:text-zinc-400"
+                }`}
+            >
+              {t.home.monthlyLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => setAnnualBilling(true)}
+              className={`rounded-full px-4 py-2 transition-colors cursor-pointer ${annualBilling
+                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                : "text-neutral-600 dark:text-zinc-400"
+                }`}
+            >
+              {t.home.annualLabel}
+            </button>
+          </div>
+        </div>
+
+        {/* Role Filter Pills for Live SaaS Plans */}
+        {livePlans.length > 0 && (
+          <div className="mt-8 flex flex-wrap gap-2">
+            {(
+              [
+                { id: "all", label: "All Plans" },
+                { id: "individual_owner", label: "Vehicle Owners" },
+                { id: "fleet_owner", label: "Fleet & Business" },
+                { id: "driver", label: "Pro Drivers" },
+              ] as const
+            ).map((rf) => (
+              <button
+                key={rf.id}
+                type="button"
+                onClick={() => setPlanRoleFilter(rf.id)}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  planRoleFilter === rf.id
+                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                    : "border border-neutral-200 text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-800 dark:text-zinc-400"
+                }`}
+              >
+                {rf.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {(livePlans.length > 0
+            ? livePlans
+                .filter((p) => planRoleFilter === "all" || p.target_role === planRoleFilter)
+                .map((p) => ({
+                  id: p.id,
+                  badge: p.target_role.replace("_", " "),
+                  name: p.name,
+                  desc: p.description,
+                  monthlyTzs: p.monthly_price_tzs,
+                  annualTzs: p.annual_price_tzs,
+                  highlighted: p.code === "owner_pro" || p.code === "driver_pro",
+                  commission: `${p.target_role === "driver" ? liveRules.driver_service ?? 12 : liveRules.vehicle_rental ?? 8}% per confirmed booking`,
+                  features: Array.isArray(p.features?.highlights) ? p.features.highlights : [],
+                  cta: p.monthly_price_tzs === 0 ? "Start Free" : `Get ${p.name}`,
+                  ctaType: p.target_role === "driver" ? "driver" : "owner",
+                }))
+            : t.home.plans.map((pl) => ({ ...pl, annualTzs: Math.round(pl.monthlyTzs * 10) }))
+          ).map((plan) => {
+            const highlighted = "highlighted" in plan && Boolean(plan.highlighted);
+            const effectiveTzs = annualBilling
+              ? plan.annualTzs
+              : plan.monthlyTzs;
+
+            return (
+              <div
+                key={plan.id}
+                className={`flex flex-col justify-between rounded-3xl border p-8 transition-all ${highlighted
+                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white shadow-2xl dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                  : "border-neutral-200 bg-white text-[#0A0A0A] dark:border-zinc-800 dark:bg-[#111113] dark:text-white"
+                  }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`text-xs font-semibold uppercase tracking-wider ${highlighted
+                        ? "text-white/70 dark:text-neutral-600"
+                        : "text-neutral-500 dark:text-zinc-400"
+                        }`}
+                    >
+                      {plan.badge}
+                    </span>
+                    {highlighted && (
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+                        {t.home.mostPopular}
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 className="mt-3 font-display text-2xl font-semibold">{plan.name}</h3>
+                  <p
+                    className={`mt-2 text-xs leading-relaxed ${highlighted
+                      ? "text-white/75 dark:text-neutral-600"
+                      : "text-neutral-600 dark:text-zinc-400"
+                      }`}
+                  >
+                    {plan.desc}
+                  </p>
+
+                  <div className="mt-6 flex items-baseline gap-1">
+                    <span className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums">
+                      {effectiveTzs === 0 ? "Free" : formatPrice(effectiveTzs)}
+                    </span>
+                    {effectiveTzs > 0 && (
+                      <span
+                        className={`text-xs ${highlighted
+                          ? "text-white/70 dark:text-neutral-600"
+                          : "text-neutral-500 dark:text-zinc-400"
+                          }`}
+                      >
+                        {annualBilling ? "/year" : t.home.perMonth}
+                      </span>
+                    )}
+                  </div>
+
+                  <p
+                    className={`mt-2 inline-block rounded-lg px-2.5 py-1 text-xs font-semibold ${highlighted
+                      ? "bg-white/10 text-white dark:bg-neutral-100 dark:text-[#0A0A0A]"
+                      : "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-zinc-200"
+                      }`}
+                  >
+                    {t.home.commissionNote} {plan.commission}
+                  </p>
+
+                  <ul
+                    className={`mt-6 space-y-3 border-t pt-6 text-sm ${highlighted
+                      ? "border-white/15 dark:border-neutral-200"
+                      : "border-neutral-200 dark:border-zinc-800"
+                      }`}
+                  >
+                    {plan.features.map((feat, i) => (
+                      <li key={i} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span
+                          className={
+                            highlighted
+                              ? "text-white/90 dark:text-neutral-800"
+                              : "text-neutral-700 dark:text-zinc-300"
+                          }
+                        >
+                          {feat}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <Link
+                  href={plan.ctaType === "contact" ? "/#contact" : "/auth?mode=register"}
+                  className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-opacity hover:opacity-85 ${highlighted
+                    ? "bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white"
+                    : "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                    }`}
+                >
+                  {plan.ctaType === "contact" ? t.home.contactSales : t.home.choosePlan}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 9. FAQ ACCORDION */}
+      <section
+        id="faq"
+        className="border-t border-neutral-200 bg-[#FAFAFA] py-24 dark:border-zinc-800 dark:bg-[#111113]"
+      >
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
+              {t.home.faqEyebrow}
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.03em]">
+              {t.home.faqTitle}
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600 dark:text-zinc-400">{t.home.faqSub}</p>
+          </div>
+
+          <div className="mt-10 divide-y divide-neutral-200 overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#09090B]">
+            {t.home.faqs.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer"
+                  >
+                    <span className="font-display text-sm font-semibold sm:text-base">
+                      {faq.q}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-neutral-500 transition-transform duration-300 ${isOpen ? "rotate-180 text-[#0A0A0A] dark:text-white" : ""
+                        }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22 }}
+                        className="overflow-hidden"
+                      >
+                        <p className="px-6 pb-5 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. GET IN TOUCH WITH DAR ES SALAAM COASTAL BACKGROUND */}
+      <section
+        id="contact"
+        className="relative overflow-hidden border-t border-neutral-200 bg-[#09090B] py-24 text-white dark:border-zinc-800"
+      >
+        <div className="absolute inset-0">
+          <img
+            src="/images/bg-dar-coast.jpg"
+            alt="Dar es Salaam coastal road at dusk"
+            className="h-full w-full object-cover object-center opacity-45 grayscale-[30%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/80 to-[#09090B]/88" />
+        </div>
+
+        <div className="relative mx-auto grid max-w-full grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-zinc-400">
+              {t.home.contactEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+              {t.home.contactTitle}
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-zinc-300 sm:text-base">
+              {t.home.contactSub}
+            </p>
+
+            <div className="mt-8 space-y-4 text-sm">
+              {[
+                { icon: MapPin, title: t.home.contactDar, sub: t.home.contactDarAddr },
+                { icon: MapPin, title: t.home.contactArusha, sub: t.home.contactArushaAddr },
+                { icon: Phone, title: "+255 754 201 880 · WhatsApp & Voice", sub: t.home.contactHours },
+                { icon: Mail, title: "hello@rovanta.co.tz", sub: t.home.contactDirect },
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-start gap-3.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
+                    <item.icon className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-semibold text-white">{item.title}</p>
+                    <p className="text-xs text-zinc-400">{item.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <div className="rounded-3xl border border-white/15 bg-white p-6 text-[#0A0A0A] shadow-2xl dark:bg-[#111113] dark:text-white dark:border-zinc-800 sm:p-8">
+              {contactSent ? (
+                <div className="py-12 text-center">
+                  <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-4 font-display text-xl font-semibold">
+                    {t.home.formSentTitle}
+                  </h3>
+                  <p className="mt-2 text-sm text-neutral-600 dark:text-zinc-400">
+                    {t.home.formSentDesc}
+                  </p>
+                  <button
+                    onClick={() => setContactSent(false)}
+                    className="mt-6 rounded-full border border-neutral-300 px-5 py-2 text-xs font-semibold dark:border-zinc-700 cursor-pointer"
+                  >
+                    Send another message
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleContactSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <label className="text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                      {t.home.formName}
+                      <input
+                        required
+                        value={contactName}
+                        onChange={(e) => setContactName(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                      />
+                    </label>
+                    <label className="text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                      {t.home.formEmail}
+                      <input
+                        required
+                        value={contactEmail}
+                        onChange={(e) => setContactEmail(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                    {t.home.formTopic}
+                    <select
+                      value={contactTopic}
+                      onChange={(e) => setContactTopic(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+                    >
+                      <option value="fleet">{t.home.topicFleet}</option>
+                      <option value="corporate">{t.home.topicCorporate}</option>
+                      <option value="renter">{t.home.topicRenter}</option>
+                      <option value="partner">{t.home.topicPartner}</option>
+                    </select>
+                  </label>
+
+                  <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                    {t.home.formMessage}
+                    <textarea
+                      required
+                      rows={4}
+                      value={contactMsg}
+                      onChange={(e) => setContactMsg(e.target.value)}
+                      placeholder={t.home.formMessagePh}
+                      className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] placeholder:text-neutral-400 focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                    />
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A0A0A] py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
+                  >
+                    <Send className="h-4 w-4" />
+                    {t.home.formSend}
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
