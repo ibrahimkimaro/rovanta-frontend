@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
-const backendTarget = process.env.BACKEND_INTERNAL_URL || "http://backend:8000";
-const realtimeTarget = process.env.REALTIME_CHAT_URL || "http://realtime-chat:4000";
+const backendTarget =
+  process.env.BACKEND_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.VERCEL ? "https://revanta-backend.onrender.com" : "http://backend:8000");
+const realtimeTarget =
+  process.env.REALTIME_CHAT_URL ||
+  (process.env.VERCEL ? "https://revanta-backend.onrender.com" : "http://realtime-chat:4000");
 
 const nextConfig: NextConfig = {
   images: {

@@ -32,9 +32,11 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Crisp Monochrome Wordmark */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0A0A0A] text-white font-display text-sm font-bold tracking-tight transition-transform duration-300 group-hover:scale-[1.03] dark:bg-white dark:text-[#0A0A0A]">
-            R
-          </span>
+          <img
+            src="/logo.jpg"
+            alt="ROVANTA"
+            className="h-9 w-9 rounded-xl object-cover shadow-xs transition-transform duration-300 group-hover:scale-[1.04]"
+          />
           <div className="flex flex-col leading-none">
             <span className="font-display text-[17px] font-bold tracking-[-0.035em] text-[#0A0A0A] dark:text-white">
               ROVANTA
