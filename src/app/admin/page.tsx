@@ -73,6 +73,7 @@ import {
   type VerificationCountsByType,
   type VerificationDocRecord,
   type VerificationDocTypeKey,
+  type VerificationReviewStatus,
 } from "@/components/admin/VerificationQueueView";
 import {
   AdminTrafficReportsView,
@@ -573,8 +574,9 @@ export default function AdminPanelPage() {
 
   const reviewVerificationDoc = async (
     doc: VerificationDocRecord,
-    status: "VERIFIED" | "REJECTED" | "PENDING_REVIEW" | "EXPIRED",
-    adminNote: string
+    status: VerificationReviewStatus,
+    adminNote: string,
+    checklist?: Record<string, boolean>
   ) => {
     if (!token) return;
     try {
@@ -582,7 +584,11 @@ export default function AdminPanelPage() {
         `/api/verifications/admin/${doc.id}/review`,
         {
           method: "PATCH",
-          body: JSON.stringify({ status, admin_note: adminNote }),
+          body: JSON.stringify({
+            status,
+            admin_note: adminNote,
+            verification_checklist: checklist,
+          }),
         },
         token
       );
@@ -1792,6 +1798,7 @@ export default function AdminPanelPage() {
               liveConnected={liveConnected}
               highlightedDocId={highlightedDocId}
               onReviewDocument={reviewVerificationDoc}
+              onReload={loadAll}
             />
           )}
 
