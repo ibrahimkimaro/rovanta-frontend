@@ -316,6 +316,8 @@ export default function AdminPanelPage() {
 
   // User KYC Review & Edit Drawer
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [deleteTargetUser, setDeleteTargetUser] = useState<AdminUserRow | null>(null);
+  const [deletingUser, setDeletingUser] = useState(false);
 
   // Inline modals / drawers
   const [lockVehicleId, setLockVehicleId] = useState<string | null>(null);
@@ -620,6 +622,28 @@ export default function AdminPanelPage() {
       await loadAll();
     } catch (e) {
       setErrMsg(e instanceof Error ? e.message : "User update failed");
+    }
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!token || !deleteTargetUser) return;
+    setDeletingUser(true);
+    try {
+      await apiFetch<{ ok: boolean }>(
+        `/api/admin/users/${deleteTargetUser.id}`,
+        { method: "DELETE" },
+        token
+      );
+      const removed = deleteTargetUser;
+      setUsers((prev) => prev.filter((row) => row.id !== removed.id));
+      if (selectedUserId === removed.id) setSelectedUserId(null);
+      setDeleteTargetUser(null);
+      notify(`Deleted user ${removed.full_name} (${removed.email})`);
+      await loadAll();
+    } catch (e) {
+      setErrMsg(e instanceof Error ? e.message : "Failed to delete user");
+    } finally {
+      setDeletingUser(false);
     }
   };
 
@@ -2105,6 +2129,16 @@ export default function AdminPanelPage() {
                                     <CheckCircle2 className="h-3 w-3" /> Verify
                                   </button>
                                 )}
+                                {u.id !== user.id && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeleteTargetUser(u)}
+                                    title={`Delete ${u.full_name}`}
+                                    className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-600 hover:text-white dark:border-rose-900/80 dark:bg-rose-950/40 dark:text-rose-400 dark:hover:bg-rose-600 dark:hover:text-white transition-colors cursor-pointer"
+                                  >
+                                    <Trash2 className="h-3 w-3" /> Delete
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -2789,6 +2823,52 @@ export default function AdminPanelPage() {
         onClose={() => setSelectedUserId(null)}
         onSavePatch={updateUser}
       />
+
+      {/* Confirm Permanent User Deletion Modal */}
+      {deleteTargetUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#111113]">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-display text-base font-bold text-[#0A0A0A] dark:text-white">
+                  Delete User Permanently?
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                  You are about to permanently remove{" "}
+                  <strong className="text-[#0A0A0A] dark:text-white">
+                    {deleteTargetUser.full_name}
+                  </strong>{" "}
+                  ({deleteTargetUser.email}). This action cascades and removes their profile,
+                  owned vehicles, bookings, and driver records. This cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingUser}
+                onClick={() => setDeleteTargetUser(null)}
+                className="rounded-xl border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletingUser}
+                onClick={confirmDeleteUser}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {deletingUser ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
