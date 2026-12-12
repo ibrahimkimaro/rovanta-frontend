@@ -192,13 +192,14 @@ function AuthContent() {
       </div>
 
       {/* Right Standalone Auth Form */}
-      <div className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:col-span-7">
+      <div className="flex flex-col justify-between px-5 py-4 sm:px-10 lg:col-span-7 lg:h-screen lg:overflow-y-auto">
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
+            <img src="/logo.jpg" alt="ROVANTA" className="h-6 w-6 rounded-md object-cover lg:hidden" />
             Home
           </Link>
           <div className="flex items-center gap-2">
@@ -219,10 +220,10 @@ function AuthContent() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mx-auto my-8 w-full max-w-md"
+          transition={{ duration: 0.25 }}
+          className={`mx-auto my-auto w-full py-2 ${mode === "register" ? "max-w-lg" : "max-w-md"}`}
         >
           {sessionTimedOut && (
             <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
@@ -266,182 +267,175 @@ function AuthContent() {
 
           {/* Independent Account Role Selector ONLY on Register */}
           {mode === "register" && (
-            <div className="mt-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
-                {lang === "sw" ? "Aina ya Akaunti (Huru)" : "Independent Account Type"}
-              </p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
+            <div className="mt-3">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setRegisterRole("renter")}
-                  className={`rounded-xl border p-2.5 text-left transition-all cursor-pointer ${registerRole === "renter"
+                  className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${registerRole === "renter"
                     ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
                     : "border-neutral-200 bg-neutral-50 text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     }`}
                 >
-                  <UserRound className="h-4 w-4 mb-1" />
-                  <p className="text-[11px] font-bold">
-                    {lang === "sw" ? "Mteja" : "Customer"}
-                  </p>
-                  <p className="mt-0.5 text-[10px] opacity-75">
-                    {lang === "sw" ? "Kodi chombo au dereva" : "Rent any vehicle or driver"}
+                  <div className="flex items-center gap-1.5">
+                    <UserRound className="h-3.5 w-3.5 shrink-0" />
+                    <span className="text-[11px] font-bold">{lang === "sw" ? "Mteja" : "Customer"}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[10px] opacity-75">
+                    {lang === "sw" ? "Kodi chombo / dereva" : "Rent vehicle / driver"}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRegisterRole("driver")}
-                  className={`rounded-xl border p-2.5 text-left transition-all cursor-pointer ${registerRole === "driver"
+                  className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${registerRole === "driver"
                     ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
                     : "border-neutral-200 bg-neutral-50 text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     }`}
                 >
-                  <UserCheck className="h-4 w-4 mb-1" />
-                  <p className="text-[11px] font-bold">
-                    {lang === "sw" ? "Dereva" : "Pro Driver"}
-                  </p>
-                  <p className="mt-0.5 text-[10px] opacity-75">
-                    {lang === "sw" ? "Endesha vyombo vya wateja" : "Drive customer vehicles"}
+                  <div className="flex items-center gap-1.5">
+                    <UserCheck className="h-3.5 w-3.5 shrink-0" />
+                    <span className="text-[11px] font-bold">{lang === "sw" ? "Dereva" : "Pro Driver"}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[10px] opacity-75">
+                    {lang === "sw" ? "Endesha vyombo" : "Drive customer cars"}
                   </p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRegisterRole("owner")}
-                  className={`rounded-xl border p-2.5 text-left transition-all cursor-pointer ${registerRole === "owner"
+                  className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer ${registerRole === "owner"
                     ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
                     : "border-neutral-200 bg-neutral-50 text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
                     }`}
                 >
-                  <Building2 className="h-4 w-4 mb-1" />
-                  <p className="text-[11px] font-bold">
-                    {lang === "sw" ? "Mmiliki" : "Vehicle Owner"}
-                  </p>
-                  <p className="mt-0.5 text-[10px] opacity-75">
-                    {lang === "sw" ? "Orodhesha vyombo vyako" : "List vehicles & billing"}
+                  <div className="flex items-center gap-1.5">
+                    <Building2 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="text-[11px] font-bold">{lang === "sw" ? "Mmiliki" : "Owner"}</span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[10px] opacity-75">
+                    {lang === "sw" ? "Orodhesha vyombo" : "List fleet & earn"}
                   </p>
                 </button>
               </div>
-              {registerRole !== "renter" ? (
-                <p className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-200">
-                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {registerRole !== "renter" && (
+                <p className="mt-2 flex items-center gap-1.5 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-1.5 text-[10px] text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/35 dark:text-amber-200">
+                  <Clock className="h-3 w-3 shrink-0" />
                   <span>
-                    For security, new {registerRole === "owner" ? "Vehicle Owner" : "Pro Driver"} accounts start{" "}
-                    <strong>UNVERIFIED</strong> with a <strong>24-hour (1 day)</strong> window to submit your{" "}
-                    {registerRole === "owner" ? "vehicle & identity details" : "driving licence & KYC documents"}.
+                    Starts <strong>UNVERIFIED</strong> with a <strong>24h</strong> window to submit your{" "}
+                    {registerRole === "owner" ? "vehicle & KYC details" : "driving licence & KYC"}.
                   </span>
-                </p>
-              ) : (
-                <p className="mt-2.5 flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] text-emerald-800 dark:text-emerald-300">
-                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-                  <span>Renters get instant access to browse cars, trucks, motorcycles, bicycles, tractors, boats &amp; aircraft.</span>
                 </p>
               )}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+          <form onSubmit={handleSubmit} className="mt-3.5 space-y-2.5">
             {mode === "register" && (
               <>
-                <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
-                  {t.auth.fullName}
-                  <input
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
-                  />
-                </label>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
+                    {t.auth.fullName}
+                    <input
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                    />
+                  </label>
+                  <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
+                    {t.auth.phone}
+                    <input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+255 7XX XXX XXX"
+                      className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                    />
+                  </label>
+                </div>
 
                 {registerRole === "owner" && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
                       {t.auth.businessName}
                       <input
                         required
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="Masaki Motors Ltd"
-                        className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                        className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
                       />
                     </label>
-                    <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
+                    <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
                       {t.auth.tinNumber}
                       <input
                         value={tinNumber}
                         onChange={(e) => setTinNumber(e.target.value)}
                         placeholder="134-892-410"
-                        className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                        className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
                       />
                     </label>
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
-                    {t.auth.phone}
-                    <input
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+255 7XX XXX XXX"
-                      className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900"
-                    />
-                  </label>
-                  <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
-                    {t.auth.city}
-                    <select
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm dark:border-zinc-800 dark:bg-zinc-900"
-                    >
-                      {["Dar es Salaam", "Arusha", "Zanzibar", "Dodoma", "Moshi", "Mwanza"].map((c) => (
-                        <option key={c} value={c}>{c}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
+                <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
+                  {t.auth.city}
+                  <select
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+                  >
+                    {["Dar es Salaam", "Arusha", "Zanzibar", "Dodoma", "Kilimanjaro (Moshi)", "Mwanza", "Mbeya", "Morogoro", "Tanga", "Iringa"].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
               </>
             )}
 
-            {(mode === "login" || mode === "register" || mode === "forgot" || (mode === "reset" && !resetToken)) && (
-              <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
-                {t.auth.email}
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
-                />
-              </label>
-            )}
+            <div className={mode === "register" ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2" : "space-y-3"}>
+              {(mode === "login" || mode === "register" || mode === "forgot" || (mode === "reset" && !resetToken)) && (
+                <label className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
+                  {t.auth.email}
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                  />
+                </label>
+              )}
 
-            {(mode === "login" || mode === "register") && (
-              <div className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
-                <div className="flex items-center justify-between">
-                  <span>{t.auth.password}</span>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("forgot");
-                        setError(null);
-                        setInfoNotice(null);
-                      }}
-                      className="text-[11px] font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white cursor-pointer"
-                    >
-                      Forgot password?
-                    </button>
-                  )}
+              {(mode === "login" || mode === "register") && (
+                <div className="block text-[11px] font-medium text-neutral-600 dark:text-zinc-400">
+                  <div className="flex items-center justify-between">
+                    <span>{t.auth.password}</span>
+                    {mode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("forgot");
+                          setError(null);
+                          setInfoNotice(null);
+                        }}
+                        className="text-[11px] font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white cursor-pointer"
+                      >
+                        Forgot password?
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
+                  />
                 </div>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
-                />
-              </div>
-            )}
+              )}
+            </div>
 
             {mode === "reset" && !resetToken && (
               <label className="block text-xs font-medium text-neutral-600 dark:text-zinc-400">
