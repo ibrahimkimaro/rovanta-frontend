@@ -38,8 +38,29 @@ interface AiUsageLog {
   provider: string;
   model: string;
   latency_ms: number;
-  prompt_preview: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
   ok: boolean;
+}
+
+interface GeminiModel {
+  id: string;
+  display_name: string;
+  description: string;
+  input_token_limit: number;
+  output_token_limit: number;
+  version: string;
+  tier: string;
+}
+
+interface AiLimits {
+  max_tokens_per_reply: number;
+  temperature: number;
+  rate_limit_rpm_per_user: number;
+  guest_rpm_limit: number;
+  daily_token_limit_per_user: number;
+  monthly_token_limit_per_user: number;
 }
 
 interface AiConfigPayload {
@@ -47,6 +68,7 @@ interface AiConfigPayload {
   ollama: { base_url: string; model: string };
   gemini: { api_key: string; model: string; base_url: string; has_api_key?: boolean };
   huggingface: { api_key: string; model: string; base_url: string; has_api_key?: boolean };
+  limits: AiLimits;
 }
 
 interface AiMonitoringResponse {
@@ -61,6 +83,11 @@ interface AiMonitoringResponse {
     avg_latency_ms: number;
     success_rate: number;
     provider_counts: Record<string, number>;
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
+    provider_tokens: Record<string, number>;
+    period_days: number;
   };
   recent_logs: AiUsageLog[];
 }
@@ -99,8 +126,18 @@ export function AdminAiMonitoringView({
   const [ollamaModel, setOllamaModel] = useState("qwen2.5:7b");
   const [geminiKey, setGeminiKey] = useState("");
   const [geminiModel, setGeminiModel] = useState("gemini-3.5-flash-lite");
+  const [geminiModels, setGeminiModels] = useState<GeminiModel[]>([]);
+  const [discoveringGeminiModels, setDiscoveringGeminiModels] = useState(false);
   const [hfKey, setHfKey] = useState("");
   const [hfModel, setHfModel] = useState("Qwen/Qwen2.5-72B-Instruct");
+  const [limits, setLimits] = useState<AiLimits>({
+    max_tokens_per_reply: 1024,
+    temperature: 0.3,
+    rate_limit_rpm_per_user: 12,
+    guest_rpm_limit: 6,
+    daily_token_limit_per_user: 60000,
+    monthly_token_limit_per_user: 600000,
+  });
   const [showKeys, setShowKeys] = useState(false);
 
   const [benchmarkingModel, setBenchmarkingModel] = useState<string | null>(null);
@@ -118,6 +155,7 @@ export function AdminAiMonitoringView({
       setGeminiKey(res.config.gemini?.api_key || "");
       setHfModel(res.config.huggingface?.model || "Qwen/Qwen2.5-72B-Instruct");
       setHfKey(res.config.huggingface?.api_key || "");
+      setLimits(res.config.limits);
     } catch (e) {
       onNotify(e instanceof Error ? e.message : "Failed to load AI monitoring");
     } finally {
@@ -143,6 +181,7 @@ export function AdminAiMonitoringView({
             ollama: { base_url: ollamaUrl.trim(), model: targetOllamaModel.trim() },
             gemini: { api_key: geminiKey.trim(), model: geminiModel.trim() },
             huggingface: { api_key: hfKey.trim(), model: hfModel.trim() },
+            limits,
           }),
         },
         token
@@ -153,6 +192,23 @@ export function AdminAiMonitoringView({
       onNotify(e instanceof Error ? e.message : "Failed to save AI config");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDiscoverGeminiModels = async () => {
+    setDiscoveringGeminiModels(true);
+    try {
+      const res = await apiFetch<{ ok: boolean; models: GeminiModel[] }>(
+        "/api/ai/admin/gemini/models",
+        {},
+        token
+      );
+      setGeminiModels(res.models);
+      onNotify(`Loaded ${res.models.length} Gemini models available to this API key`);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : "Could not load Gemini models");
+    } finally {
+      setDiscoveringGeminiModels(false);
     }
   };
 
@@ -294,18 +350,37 @@ export function AdminAiMonitoringView({
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111113]">
-          <p className="text-[11px] text-neutral-500">AI Chat Turns (Session)</p>
+          <p className="text-[11px] text-neutral-500">AI Chat Turns (30 days)</p>
           <p className="mt-1 font-display text-lg font-bold tabular-nums">{data?.stats.total_requests || 0}</p>
           <p className="mt-0.5 text-[10px] text-emerald-600 dark:text-emerald-400">
-            {data?.stats.success_rate ?? 100}% LLM success rate
+            {data?.stats.success_rate ?? 100}% successful
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111113]">
-          <p className="text-[11px] text-neutral-500">Average Response Latency</p>
+          <p className="text-[11px] text-neutral-500">App-Measured Tokens</p>
           <p className="mt-1 font-display text-lg font-bold tabular-nums">
-            {data?.stats.avg_latency_ms ? `${(data.stats.avg_latency_ms / 1000).toFixed(1)}s` : "—"}
+            {(data?.stats.total_tokens || 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[10px] text-neutral-400">Direct async HTTP (zero MCP)</p>
+          <p className="mt-0.5 text-[10px] text-neutral-400">Google project totals are in AI Studio</p>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111113]">
+        <h3 className="font-display text-sm font-bold">Provider usage in this app (last 30 days)</h3>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {Object.entries(data?.stats.provider_counts || {}).length ? (
+            Object.entries(data?.stats.provider_counts || {}).map(([name, count]) => (
+              <div key={name} className="rounded-xl bg-neutral-50 p-3 dark:bg-zinc-900">
+                <p className="text-[10px] font-semibold uppercase text-neutral-500">{name}</p>
+                <p className="mt-1 font-mono text-sm font-bold">{count.toLocaleString()} requests</p>
+                <p className="mt-0.5 text-[10px] text-neutral-500">
+                  {(data?.stats.provider_tokens[name] || 0).toLocaleString()} tokens
+                </p>
+              </div>
+            ))
+          ) : (
+            <p className="col-span-full text-xs text-neutral-500">No provider usage recorded yet.</p>
+          )}
         </div>
       </div>
 
@@ -418,22 +493,28 @@ export function AdminAiMonitoringView({
                   onChange={(e) => setGeminiModel(e.target.value)}
                   className="h-9 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-900"
                 >
-                  {Array.from(
-                    new Set([
-                      "gemini-3.5-flash-lite",
-                      "gemini-3.5-flash",
-                      "gemini-2.5-flash",
-                      "gemini-2.5-pro",
-                      geminiModel,
-                    ])
-                  )
-                    .filter(Boolean)
-                    .map((gName) => (
-                      <option key={gName} value={gName}>
-                        {gName}
-                      </option>
-                    ))}
+                  {Array.from(new Set([geminiModel, ...geminiModels.map((model) => model.id)])).filter(Boolean).map((gName) => (
+                    <option key={gName} value={gName}>
+                      {gName}
+                    </option>
+                  ))}
                 </select>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[10px] text-neutral-500">
+                  {geminiModels.find((model) => model.id === geminiModel)
+                    ? `Context ${geminiModels.find((model) => model.id === geminiModel)?.input_token_limit.toLocaleString()} in / ${geminiModels.find((model) => model.id === geminiModel)?.output_token_limit.toLocaleString()} out`
+                    : "Refresh the list to load models and Google-reported token context limits."}
+                </p>
+                <button
+                  type="button"
+                  disabled={discoveringGeminiModels || !data?.config.gemini.has_api_key}
+                  onClick={handleDiscoverGeminiModels}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-[10px] font-semibold disabled:opacity-50 dark:border-zinc-700 cursor-pointer"
+                >
+                  {discoveringGeminiModels ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
+                  Load models from Google
+                </button>
               </div>
             </div>
 
@@ -468,6 +549,53 @@ export function AdminAiMonitoringView({
                   className="h-9 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-zinc-900"
                 />
               </div>
+            </div>
+
+            <div className="rounded-xl border border-neutral-200/80 p-3 dark:border-zinc-800">
+              <p className="flex items-center gap-1.5 font-semibold">
+                <Sliders className="h-3.5 w-3.5" /> Per-user AI limits
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    ["rate_limit_rpm_per_user", "Signed-in requests / min"],
+                    ["guest_rpm_limit", "Guest requests / min"],
+                    ["max_tokens_per_reply", "Max reply tokens"],
+                    ["daily_token_limit_per_user", "Daily tokens / user"],
+                    ["monthly_token_limit_per_user", "Monthly tokens / user"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <label key={key} className="space-y-1 text-[10px] text-neutral-500">
+                    {label}
+                    <input
+                      type="number"
+                      min={1}
+                      value={limits[key]}
+                      onChange={(event) =>
+                        setLimits((current) => ({ ...current, [key]: Number(event.target.value) }))
+                      }
+                      className="h-9 w-full rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[11px] text-neutral-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    />
+                  </label>
+                ))}
+                <label className="space-y-1 text-[10px] text-neutral-500">
+                  Temperature
+                  <input
+                    type="number"
+                    min={0}
+                    max={2}
+                    step={0.1}
+                    value={limits.temperature}
+                    onChange={(event) =>
+                      setLimits((current) => ({ ...current, temperature: Number(event.target.value) }))
+                    }
+                    className="h-9 w-full rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 font-mono text-[11px] text-neutral-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  />
+                </label>
+              </div>
+              <p className="mt-2 text-[10px] text-neutral-500">
+                Token limits are enforced by this app using provider-reported usage. Gemini model context limits are separate from Google project quotas.
+              </p>
             </div>
 
             <button
@@ -580,8 +708,11 @@ export function AdminAiMonitoringView({
       {/* Recent AI Activity Log */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111113]">
         <h3 className="flex items-center gap-2 font-display text-sm font-bold">
-          <Activity className="h-4 w-4" /> Recent ROVANTA AI Requests
+          <Activity className="h-4 w-4" /> Recent ROVANTA AI Usage
         </h3>
+        <p className="mt-1 text-[10px] text-neutral-500">
+          App-recorded requests and tokens only. Check Google AI Studio for project-wide quotas, billing, and usage from other clients.
+        </p>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-neutral-200 text-[10px] uppercase text-neutral-500 dark:border-zinc-800">
@@ -590,14 +721,15 @@ export function AdminAiMonitoringView({
                 <th className="py-2 pr-3">User</th>
                 <th className="py-2 pr-3">Provider / Model</th>
                 <th className="py-2 pr-3">Latency</th>
-                <th className="py-2">Prompt Preview</th>
+                <th className="py-2 pr-3">Tokens in / out</th>
+                <th className="py-2">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100 dark:divide-zinc-800/70">
               {!data?.recent_logs.length ? (
                 <tr>
-                  <td colSpan={5} className="py-6 text-center text-neutral-400">
-                    No AI chat requests recorded yet in this session.
+                  <td colSpan={6} className="py-6 text-center text-neutral-400">
+                    No AI usage has been recorded yet.
                   </td>
                 </tr>
               ) : (
@@ -616,8 +748,11 @@ export function AdminAiMonitoringView({
                     <td className="py-2 pr-3 font-mono text-[11px] tabular-nums whitespace-nowrap">
                       {(l.latency_ms / 1000).toFixed(1)}s
                     </td>
-                    <td className="py-2 max-w-xs truncate text-neutral-600 dark:text-zinc-400">
-                      {l.prompt_preview}
+                    <td className="py-2 pr-3 font-mono text-[11px] tabular-nums whitespace-nowrap">
+                      {l.prompt_tokens.toLocaleString()} / {l.completion_tokens.toLocaleString()} ({l.total_tokens.toLocaleString()} total)
+                    </td>
+                    <td className={`py-2 font-semibold ${l.ok ? "text-emerald-600" : "text-rose-600"}`}>
+                      {l.ok ? "OK" : "Failed"}
                     </td>
                   </tr>
                 ))
