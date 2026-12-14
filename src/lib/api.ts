@@ -1,11 +1,24 @@
+const PRODUCTION_RENDER_API = "https://revanta-backend.onrender.com";
+
 export function getApiUrl(): string {
+  const configured = (process.env.NEXT_PUBLIC_API_URL || "").trim().replace(/\/+$/, "");
   if (typeof window !== "undefined") {
+    if (configured && /^https?:\/\//i.test(configured)) {
+      return configured;
+    }
+    if (window.location.hostname.endsWith(".vercel.app")) {
+      return PRODUCTION_RENDER_API;
+    }
     if (window.location.protocol === "https:") {
       return "";
     }
     return `${window.location.protocol}//${window.location.hostname}:8000`;
   }
-  return process.env.BACKEND_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || "http://backend:8000";
+  return (
+    process.env.BACKEND_INTERNAL_URL ||
+    configured ||
+    (process.env.VERCEL ? PRODUCTION_RENDER_API : "http://backend:8000")
+  );
 }
 
 export const API_URL = getApiUrl();

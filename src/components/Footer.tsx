@@ -14,9 +14,11 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0A0A0A] text-white font-display text-sm font-bold dark:bg-white dark:text-[#0A0A0A]">
-                R
-              </span>
+              <img
+                src="/logo.jpg"
+                alt="ROVANTA"
+                className="h-9 w-9 rounded-xl object-cover shadow-xs"
+              />
               <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
                 ROVANTA
               </span>

@@ -1,0 +1,17 @@
+{
+  "name": "ROVANTA — Drive · Ride · Rent",
+  "short_name": "ROVANTA",
+  "description": "Tanzania Vehicle Rental, Direct Payments & Verified Pro Driver Marketplace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -116,11 +116,14 @@ export function unreadTotal(inbox: Pick<InboxState, "unread">): number {
 }
 
 export function resolveSocketUrl(): string {
-  const explicitWs = process.env.NEXT_PUBLIC_CHAT_WS_URL;
+  const explicitWs = (process.env.NEXT_PUBLIC_CHAT_WS_URL || "").trim();
   if (typeof window !== "undefined") {
-    // When deployed on Vercel + Render, NEXT_PUBLIC_CHAT_WS_URL points directly to Render wss://.../socket
+    // When deployed on Vercel + Render, connect directly to Render wss://.../socket
     if (explicitWs && explicitWs.startsWith("wss://")) {
       return explicitWs;
+    }
+    if (window.location.hostname.endsWith(".vercel.app")) {
+      return "wss://revanta-backend.onrender.com/socket";
     }
     if (window.location.protocol === "https:") {
       return `wss://${window.location.host}/socket`;
