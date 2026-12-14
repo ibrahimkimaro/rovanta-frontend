@@ -51,6 +51,7 @@ export function RovantaAiWidget() {
         "Hello! I'm ROVANTA AI. Ask me in English or Kiswahili about available vehicles, hiring a verified Pro Driver",
     },
   ]);
+  const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -62,8 +63,6 @@ export function RovantaAiWidget() {
 
   // Keep auth page completely distraction-free
   if (pathname?.startsWith("/auth")) return null;
-
-  const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
 
   const handleConsentDecision = async (granted: boolean) => {
     if (!token) return;
