@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { LayoutShell } from "@/components/LayoutShell";
+import { RovantaAiWidget } from "@/components/ai/RovantaAiWidget";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,6 +37,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#FAF9F6] text-[#141615] font-sans antialiased">
         <Providers>
           <LayoutShell>{children}</LayoutShell>
+          <RovantaAiWidget />
         </Providers>
       </body>
     </html>

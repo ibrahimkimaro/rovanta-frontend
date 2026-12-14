@@ -90,6 +90,7 @@ import {
   type AdminSupportOverview,
   type SupportAgentRow,
 } from "@/components/admin/AdminSupportManagementView";
+import { AdminAiMonitoringView } from "@/components/admin/AdminAiMonitoringView";
 import { AdminProDriversPanel } from "@/components/admin/AdminProDriversPanel";
 import { AdminMonetizationView } from "@/components/admin/AdminMonetizationView";
 
@@ -111,6 +112,7 @@ type AdminTab =
   | "finance_plans"
   | "finance_rules"
   | "broadcast"
+  | "ai_monitoring"
   | "settings"
   | "audit";
 
@@ -366,6 +368,7 @@ export default function AdminPanelPage() {
         "rbac",
         "legal",
         "broadcast",
+        "ai_monitoring",
         "settings",
         "audit",
       ].includes(t)
@@ -841,9 +844,8 @@ export default function AdminPanelPage() {
     }
     if (
       userSearch.trim() &&
-      !`${u.full_name} ${u.email} ${u.phone || ""} ${u.business_name || ""} ${u.city || ""} ${
-        u.nida_or_passport || ""
-      } ${u.driving_licence_no || ""} ${u.tin_number || ""}`
+      !`${u.full_name} ${u.email} ${u.phone || ""} ${u.business_name || ""} ${u.city || ""} ${u.nida_or_passport || ""
+        } ${u.driving_licence_no || ""} ${u.tin_number || ""}`
         .toLowerCase()
         .includes(userSearch.toLowerCase())
     )
@@ -879,30 +881,31 @@ export default function AdminPanelPage() {
     icon: React.ComponentType<{ className?: string }>;
     badge?: number;
   }> = [
-    { id: "overview", label: lang === "sw" ? "Muhtasari & Grafu" : "Command Overview", icon: Activity },
-    {
-      id: "users",
-      label: lang === "sw" ? "Watumiaji & Uhakiki" : "Users & KYC",
-      icon: Users,
-      badge: pendingUsers.length || overview?.kpis.users_pending || undefined,
-    },
-    {
-      id: "vehicles",
-      label: lang === "sw" ? "Vyombo & Sheria" : "Vehicles & Audits",
-      icon: Car,
-      badge: overview?.kpis.vehicles_unverified || undefined,
-    },
-    {
-      id: "bookings",
-      label: lang === "sw" ? "Oda, Amana & Migogoro" : "Bookings & Disputes",
-      icon: Scale,
-      badge: overview?.kpis.bookings_disputed || undefined,
-    },
-    { id: "pro_drivers", label: lang === "sw" ? "Madereva Wataalamu" : "Pro Drivers", icon: UserCheck },
-    { id: "broadcast", label: lang === "sw" ? "Matangazo Rasmi" : "Broadcast Notices", icon: Megaphone },
-    { id: "settings", label: lang === "sw" ? "Kamisheni & Mipangilio" : "Commissions & Rules", icon: Sliders },
-    { id: "audit", label: lang === "sw" ? "Kumbukumbu (Audit)" : "Immutable Audit Logs", icon: ScrollText },
-  ];
+      { id: "overview", label: lang === "sw" ? "Muhtasari & Grafu" : "Command Overview", icon: Activity },
+      {
+        id: "users",
+        label: lang === "sw" ? "Watumiaji & Uhakiki" : "Users & KYC",
+        icon: Users,
+        badge: pendingUsers.length || overview?.kpis.users_pending || undefined,
+      },
+      {
+        id: "vehicles",
+        label: lang === "sw" ? "Vyombo & Sheria" : "Vehicles & Audits",
+        icon: Car,
+        badge: overview?.kpis.vehicles_unverified || undefined,
+      },
+      {
+        id: "bookings",
+        label: lang === "sw" ? "Oda, Amana & Migogoro" : "Bookings & Disputes",
+        icon: Scale,
+        badge: overview?.kpis.bookings_disputed || undefined,
+      },
+      { id: "pro_drivers", label: lang === "sw" ? "Madereva Wataalamu" : "Pro Drivers", icon: UserCheck },
+      { id: "ai_monitoring", label: lang === "sw" ? "AI & Mipangilio" : "AI Monitoring", icon: Sparkles },
+      { id: "broadcast", label: lang === "sw" ? "Matangazo Rasmi" : "Broadcast Notices", icon: Megaphone },
+      { id: "settings", label: lang === "sw" ? "Kamisheni & Mipangilio" : "Commissions & Rules", icon: Sliders },
+      { id: "audit", label: lang === "sw" ? "Kumbukumbu (Audit)" : "Immutable Audit Logs", icon: ScrollText },
+    ];
 
   const tabTitleMap: Record<AdminTab, string> = {
     overview: "Command Overview",
@@ -922,6 +925,7 @@ export default function AdminPanelPage() {
     finance_plans: "Finance & Plans / Edit Price Plans & Features",
     finance_rules: "Finance & Plans / Interest & Commission Calculator",
     broadcast: "Broadcast Official Notices",
+    ai_monitoring: "AI Monitoring & Provider Control",
     settings: "Commissions & Platform Rules",
     audit: "Immutable Audit Logs",
   };
@@ -951,9 +955,8 @@ export default function AdminPanelPage() {
             <div className="flex items-center justify-between text-[11px] font-semibold">
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className={`h-2 w-2 rounded-full ${
-                    liveConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
-                  }`}
+                  className={`h-2 w-2 rounded-full ${liveConnected ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                    }`}
                 />
                 {liveConnected ? "Real-Time Sync Live" : "Connecting Sync..."}
               </span>
@@ -970,24 +973,33 @@ export default function AdminPanelPage() {
           </div>
 
           <nav className="mt-5 space-y-1">
-            {/* 1. Command Overview */}
-            {navItems.slice(0, 1).map((item) => {
+            {/* 1. Command Overview & 2. Users & KYC */}
+            {navItems.slice(0, 2).map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                    active
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${active
                       ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                       : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                  }`}
+                    }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4" />
                     {item.label}
                   </span>
+                  {item.badge !== undefined && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${active
+                          ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0A0A0A]"
+                          : "bg-amber-500/20 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300"
+                        }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -997,11 +1009,10 @@ export default function AdminPanelPage() {
               <button
                 type="button"
                 onClick={() => setAnalyticsMenuOpen((v) => !v)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  tab === "traffic" || tab === "reports"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${tab === "traffic" || tab === "reports"
                     ? "bg-neutral-100 font-semibold text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <BarChart3 className="h-4 w-4" />
@@ -1026,11 +1037,10 @@ export default function AdminPanelPage() {
                         key={sub.id}
                         type="button"
                         onClick={() => setTab(sub.id)}
-                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                          active
+                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${active
                             ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
                             : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                        }`}
+                          }`}
                       >
                         <SubIcon className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{sub.label}</span>
@@ -1046,11 +1056,10 @@ export default function AdminPanelPage() {
               <button
                 type="button"
                 onClick={() => setVerificationMenuOpen((v) => !v)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  tab === "verification"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${tab === "verification"
                     ? "bg-neutral-100 font-semibold text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <BadgeCheck className="h-4 w-4" />
@@ -1084,11 +1093,10 @@ export default function AdminPanelPage() {
                           setActiveDocType(sub.key);
                           setTab("verification");
                         }}
-                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                          subActive
+                        className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${subActive
                             ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
                             : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                        }`}
+                          }`}
                       >
                         <span className="flex items-center gap-2 truncate">
                           <SubIcon className="h-3.5 w-3.5 shrink-0" />
@@ -1096,11 +1104,10 @@ export default function AdminPanelPage() {
                         </span>
                         {pendingForSub > 0 && (
                           <span
-                            className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
-                              subActive
+                            className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${subActive
                                 ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0A0A0A]"
                                 : "bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                            }`}
+                              }`}
                           >
                             {pendingForSub}
                           </span>
@@ -1117,11 +1124,10 @@ export default function AdminPanelPage() {
               <button
                 type="button"
                 onClick={() => setSupportMenuOpen((v) => !v)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  tab === "support_tickets" || tab === "support_team"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${tab === "support_tickets" || tab === "support_team"
                     ? "bg-neutral-100 font-semibold text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Headphones className="h-4 w-4" />
@@ -1153,11 +1159,10 @@ export default function AdminPanelPage() {
                         key={sub.id}
                         type="button"
                         onClick={() => setTab(sub.id)}
-                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                          active
+                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${active
                             ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
                             : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                        }`}
+                          }`}
                       >
                         <SubIcon className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{sub.label}</span>
@@ -1180,11 +1185,10 @@ export default function AdminPanelPage() {
               <button
                 type="button"
                 onClick={() => setFinanceMenuOpen((v) => !v)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  tab === "finance" || tab === "finance_plans" || tab === "finance_rules"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${tab === "finance" || tab === "finance_plans" || tab === "finance_rules"
                     ? "bg-neutral-100 font-semibold text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Coins className="h-4 w-4" />
@@ -1207,11 +1211,10 @@ export default function AdminPanelPage() {
                       key={sub.id}
                       type="button"
                       onClick={() => setTab(sub.id)}
-                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                        tab === sub.id
+                      className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${tab === sub.id
                           ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
                           : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                      }`}
+                        }`}
                     >
                       <span className="truncate">{sub.label}</span>
                     </button>
@@ -1225,11 +1228,10 @@ export default function AdminPanelPage() {
               <button
                 type="button"
                 onClick={() => setSecurityMenuOpen((v) => !v)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                  tab === "security" || tab === "rbac" || tab === "legal"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${tab === "security" || tab === "rbac" || tab === "legal"
                     ? "bg-neutral-100 font-semibold text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <ShieldAlert className="h-4 w-4" />
@@ -1262,11 +1264,10 @@ export default function AdminPanelPage() {
                         key={sub.id}
                         type="button"
                         onClick={() => setTab(sub.id)}
-                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                          active
+                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer ${active
                             ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
                             : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                        }`}
+                          }`}
                       >
                         <SubIcon className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{sub.label}</span>
@@ -1278,18 +1279,17 @@ export default function AdminPanelPage() {
             </div>
 
             {/* 3. Remaining Core Admin Menus */}
-            {navItems.slice(1).map((item) => {
+            {navItems.slice(2).map((item) => {
               const Icon = item.icon;
               const active = tab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setTab(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${
-                    active
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors cursor-pointer ${active
                       ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                       : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                  }`}
+                    }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4" />
@@ -1297,11 +1297,10 @@ export default function AdminPanelPage() {
                   </span>
                   {item.badge !== undefined && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                        active
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${active
                           ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0A0A0A]"
                           : "bg-amber-500/20 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300"
-                      }`}
+                        }`}
                     >
                       {item.badge}
                     </span>
@@ -1367,11 +1366,10 @@ export default function AdminPanelPage() {
             <div className="flex items-center gap-2.5">
               {/* Live Real-time Sync Status Pill */}
               <span
-                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${
-                  liveConnected
+                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold sm:inline-flex ${liveConnected
                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                     : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                }`}
+                  }`}
                 title="Real-time KYC & Admin synchronization stream"
               >
                 {liveConnected ? (
@@ -1422,21 +1420,19 @@ export default function AdminPanelPage() {
           <div className="flex gap-1.5 overflow-x-auto px-4 py-2">
             <button
               onClick={() => setTab("overview")}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                tab === "overview"
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${tab === "overview"
                   ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                   : "border border-neutral-200 text-neutral-600 dark:border-zinc-800 dark:text-zinc-400"
-              }`}
+                }`}
             >
               Overview
             </button>
             <button
               onClick={() => setTab("verification")}
-              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                tab === "verification"
+              className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${tab === "verification"
                   ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                   : "border border-neutral-200 text-neutral-600 dark:border-zinc-800 dark:text-zinc-400"
-              }`}
+                }`}
             >
               Verification{totalPendingDocs ? ` (${totalPendingDocs})` : ""}
             </button>
@@ -1444,11 +1440,10 @@ export default function AdminPanelPage() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${
-                  tab === item.id
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${tab === item.id
                     ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                     : "border border-neutral-200 text-neutral-600 dark:border-zinc-800 dark:text-zinc-400"
-                }`}
+                  }`}
               >
                 {item.label}
                 {item.badge ? ` (${item.badge})` : ""}
@@ -1461,11 +1456,10 @@ export default function AdminPanelPage() {
                 <button
                   key={sub.key}
                   onClick={() => setActiveDocType(sub.key)}
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    activeDocType === sub.key
+                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${activeDocType === sub.key
                       ? "bg-emerald-600 text-white"
                       : "bg-neutral-100 text-neutral-600 dark:bg-zinc-900 dark:text-zinc-400"
-                  }`}
+                    }`}
                 >
                   {sub.shortLabel}
                   {verificationCounts[sub.key]?.pending
@@ -1651,17 +1645,15 @@ export default function AdminPanelPage() {
                   <button
                     key={i}
                     onClick={m.onJump}
-                    className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${
-                      m.accent
+                    className={`rounded-xl border p-4 text-left transition-colors cursor-pointer ${m.accent
                         ? "border-amber-400/60 bg-amber-50/70 hover:border-amber-500 dark:border-amber-500/40 dark:bg-amber-950/30"
                         : "border-neutral-200 bg-white hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-[#111113] dark:hover:border-white"
-                    }`}
+                      }`}
                   >
                     <p className="text-[11px] text-neutral-500 dark:text-zinc-400">{m.label}</p>
                     <p
-                      className={`mt-1 font-display text-xl font-bold tabular-nums ${
-                        m.accent ? "text-amber-700 dark:text-amber-400" : ""
-                      }`}
+                      className={`mt-1 font-display text-xl font-bold tabular-nums ${m.accent ? "text-amber-700 dark:text-amber-400" : ""
+                        }`}
                     >
                       {m.val}
                     </p>
@@ -1734,11 +1726,10 @@ export default function AdminPanelPage() {
                           </div>
                         </div>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                            svc.ok
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${svc.ok
                               ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                               : "bg-red-500/15 text-red-700 dark:text-red-400"
-                          }`}
+                            }`}
                         >
                           {svc.ok ? "Healthy" : "Down"}
                         </span>
@@ -1789,6 +1780,10 @@ export default function AdminPanelPage() {
           )}
 
           {/* ================= 1B. DEDICATED VERIFICATION SUBMENU (NIDA, DRIVING LICENCE, INSURANCE, LATRA) ================= */}
+          {tab === "ai_monitoring" && token && (
+            <AdminAiMonitoringView token={token} onNotify={notify} />
+          )}
+
           {tab === "verification" && token && (
             <VerificationQueueView
               activeDocType={activeDocType}
@@ -1839,11 +1834,10 @@ export default function AdminPanelPage() {
                     {pendingUsers.map((u) => (
                       <div
                         key={`pending-${u.id}`}
-                        className={`flex flex-col justify-between gap-3 rounded-xl border bg-white p-4 shadow-xs transition-all dark:bg-[#111113] ${
-                          highlightedUserId === u.id
+                        className={`flex flex-col justify-between gap-3 rounded-xl border bg-white p-4 shadow-xs transition-all dark:bg-[#111113] ${highlightedUserId === u.id
                             ? "border-amber-500 ring-2 ring-amber-400/50"
                             : "border-neutral-200 dark:border-zinc-800"
-                        }`}
+                          }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1887,8 +1881,8 @@ export default function AdminPanelPage() {
                             {u.kyc_submitted_at
                               ? `Submitted ${timeAgo(u.kyc_submitted_at)}`
                               : u.created_at
-                              ? `Joined ${timeAgo(u.created_at)}`
-                              : "Awaiting review"}
+                                ? `Joined ${timeAgo(u.created_at)}`
+                                : "Awaiting review"}
                           </span>
                           <div className="flex items-center gap-1.5">
                             <button
@@ -1960,19 +1954,17 @@ export default function AdminPanelPage() {
                           key={st}
                           type="button"
                           onClick={() => setUserStatusFilter(st)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            active
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${active
                               ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                               : "border border-neutral-200 text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-white"
-                          }`}
+                            }`}
                         >
                           <span>{st.replace(/_/g, " ")}</span>
                           <span
-                            className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${
-                              active
+                            className={`rounded-full px-1.5 py-0.2 text-[10px] font-mono ${active
                                 ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0A0A0A]"
                                 : "bg-neutral-100 text-neutral-500 dark:bg-zinc-800 dark:text-zinc-300"
-                            }`}
+                              }`}
                           >
                             {cnt}
                           </span>
@@ -2007,11 +1999,10 @@ export default function AdminPanelPage() {
                         filteredUsers.map((u) => (
                           <tr
                             key={u.id}
-                            className={`transition-colors hover:bg-neutral-50/80 dark:hover:bg-zinc-900/50 ${
-                              highlightedUserId === u.id
+                            className={`transition-colors hover:bg-neutral-50/80 dark:hover:bg-zinc-900/50 ${highlightedUserId === u.id
                                 ? "bg-amber-50/70 dark:bg-amber-950/30"
                                 : ""
-                            }`}
+                              }`}
                           >
                             <td className="px-4 py-3.5">
                               <div className="flex items-center gap-3">
@@ -2175,11 +2166,10 @@ export default function AdminPanelPage() {
                   <button
                     key={f}
                     onClick={() => setVehicleFilter(f)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                      vehicleFilter === f
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${vehicleFilter === f
                         ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                         : "border border-neutral-200 dark:border-zinc-800"
-                    }`}
+                      }`}
                   >
                     {f}
                   </button>
@@ -2331,11 +2321,10 @@ export default function AdminPanelPage() {
                   <button
                     key={s}
                     onClick={() => setBookingFilter(s)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
-                      bookingFilter === s
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${bookingFilter === s
                         ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                         : "border border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#111113]"
-                    }`}
+                      }`}
                   >
                     {s}
                   </button>
@@ -2767,11 +2756,10 @@ export default function AdminPanelPage() {
                   <button
                     key={ent}
                     onClick={() => setAuditEntityFilter(ent)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase cursor-pointer ${
-                      auditEntityFilter === ent
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase cursor-pointer ${auditEntityFilter === ent
                         ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                         : "border border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#111113]"
-                    }`}
+                      }`}
                   >
                     {ent}
                   </button>
