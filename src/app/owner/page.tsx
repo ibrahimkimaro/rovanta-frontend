@@ -1544,7 +1544,7 @@ function OwnerPortalInner() {
             <ProviderBillingAndPlansView roleScope="owner" />
           )}
 
-          {/* TAB 8: PROOFOLIO-INSPIRED SETTINGS */}
+          {/* TAB 8: SETTINGS */}
           {tab === "settings" && (
             <SettingsView portalRole="owner" onUserUpdated={(u) => updateLocalUser(u)} />
           )}

@@ -208,8 +208,8 @@ export function SettingsView({
                 onClick={() => setTab(id)}
                 aria-current={active ? "page" : undefined}
                 className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${active
-                    ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
-                    : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                  ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
+                  : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -420,6 +420,10 @@ function AccountSection({
               <input value={fullName} onChange={(e) => setFullName(e.target.value)} required className={fieldCls} />
             </div>
             <div>
+              <label className={labelCls}>Phone number</label>
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+255 7…" className={fieldCls} />
+            </div>
+            <div>
               <label className={labelCls}>
                 <span className="inline-flex items-center gap-1">
                   <Mail className="h-3 w-3" /> Email address
@@ -433,10 +437,6 @@ function AccountSection({
                 placeholder="you@example.com"
                 className={fieldCls}
               />
-            </div>
-            <div>
-              <label className={labelCls}>Phone number</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+255 7…" className={fieldCls} />
             </div>
             <div>
               <label className={labelCls}>Primary operating city</label>
@@ -522,8 +522,8 @@ function AccountSection({
                   type="button"
                   onClick={() => setLang(code)}
                   className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer ${lang === code
-                      ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
-                      : "border-neutral-200 dark:border-zinc-800"
+                    ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                    : "border-neutral-200 dark:border-zinc-800"
                     }`}
                 >
                   <span>{code === "en" ? "English" : "Kiswahili"}</span>
@@ -541,8 +541,8 @@ function AccountSection({
                   type="button"
                   onClick={() => setCurrency(curr)}
                   className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold cursor-pointer ${currency === curr
-                      ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
-                      : "border-neutral-200 dark:border-zinc-800"
+                    ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                    : "border-neutral-200 dark:border-zinc-800"
                     }`}
                 >
                   <span>{curr === "TZS" ? "TZS (TSh)" : "USD ($)"}</span>
@@ -641,10 +641,10 @@ function SecuritySection({ portalRole }: { portalRole: "owner" | "renter" | "dri
                     <span
                       key={i}
                       className={`h-1.5 flex-1 rounded-full ${i <= score
-                          ? score >= 3
-                            ? "bg-emerald-500"
-                            : "bg-amber-500"
-                          : "bg-neutral-200 dark:bg-zinc-800"
+                        ? score >= 3
+                          ? "bg-emerald-500"
+                          : "bg-amber-500"
+                        : "bg-neutral-200 dark:bg-zinc-800"
                         }`}
                     />
                   ))}
@@ -690,7 +690,7 @@ function SecuritySection({ portalRole }: { portalRole: "owner" | "renter" | "dri
   );
 }
 
-// ---------- Appearance (Proofolio-inspired) ----------
+// ---------- Appearance ----------
 function AppearanceSection({ portalRole }: { portalRole: "owner" | "renter" | "driver" }) {
   const { token } = useAuth();
   const [a, setA] = useState<Appearance>(readAppearance);
@@ -1067,8 +1067,8 @@ function PrivacySection({ portalRole }: { portalRole: "owner" | "renter" | "driv
                   persistPref({ storefront_visibility: id });
                 }}
                 className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors cursor-pointer ${storefrontVis === id
-                    ? "border-[#0A0A0A] dark:border-white"
-                    : "border-neutral-200 dark:border-zinc-800"
+                  ? "border-[#0A0A0A] dark:border-white"
+                  : "border-neutral-200 dark:border-zinc-800"
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />

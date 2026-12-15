@@ -26,9 +26,11 @@ import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import {
   ALL_VEHICLE_CATEGORIES,
+  VEHICLE_CATEGORY_GROUPS,
   VEHICLE_FUEL_TYPES,
   VEHICLE_OPERATING_ZONES,
   VEHICLE_TRANSMISSIONS,
+  type VehicleCategoryOption,
 } from "@/lib/vehicleCategories";
 
 interface VehicleEditorDialogProps {
@@ -39,14 +41,7 @@ interface VehicleEditorDialogProps {
 }
 
 const CATEGORIES = ALL_VEHICLE_CATEGORIES;
-const CATEGORY_GROUPS = [
-  "All",
-  "Cars & Road",
-  "Commercial & Farm",
-  "Two-Wheelers",
-  "Marine & Water",
-  "Aviation & Air",
-] as const;
+const CATEGORY_GROUPS = ["All", ...VEHICLE_CATEGORY_GROUPS] as const;
 
 const CITIES = ["Dar es Salaam", "Arusha", "Zanzibar", "Dodoma", "Moshi", "Mwanza"];
 
@@ -100,7 +95,9 @@ export function VehicleEditorDialog({
   const { formatPrice } = useCurrency();
 
   const [step, setStep] = useState(0);
-  const [catGroup, setCatGroup] = useState<(typeof CATEGORY_GROUPS)[number]>("All");
+  const [categories, setCategories] = useState<VehicleCategoryOption[]>(CATEGORIES);
+  const [categoryGroups, setCategoryGroups] = useState<string[]>([...CATEGORY_GROUPS]);
+  const [catGroup, setCatGroup] = useState<string>("All");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -145,6 +142,29 @@ export function VehicleEditorDialog({
   const [nextServiceKm, setNextServiceKm] = useState(47000);
   const [descEn, setDescEn] = useState("");
   const [descSw, setDescSw] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    apiFetch<{ groups?: string[]; categories?: VehicleCategoryOption[] }>(
+      "/api/vehicles/categories"
+    )
+      .then((res) => {
+        if (cancelled) return;
+        const list = Array.isArray(res?.categories) ? res.categories : [];
+        if (list.length) {
+          setCategories(list);
+          const groups = Array.from(new Set(list.map((c) => c.group)));
+          setCategoryGroups(["All", ...groups]);
+        }
+      })
+      .catch(() => {
+        // Keep built-in category catalog if the live catalog cannot be loaded.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -290,7 +310,7 @@ export function VehicleEditorDialog({
     if (!token) return;
     if (!canProceedStep0) {
       setStep(0);
-      setError("Please fill in vehicle title, make, model, and plate number.");
+      setError("Please fill in vehicle title, make, model, and plate number, and select a category.");
       return;
     }
     setSaving(true);
@@ -435,7 +455,7 @@ export function VehicleEditorDialog({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={lblCls}>Vehicle Category (Land · Sea · Air)</span>
                     <div className="flex flex-wrap gap-1">
-                      {CATEGORY_GROUPS.map((g) => (
+                      {categoryGroups.map((g) => (
                         <button
                           key={g}
                           type="button"
@@ -452,7 +472,7 @@ export function VehicleEditorDialog({
                     </div>
                   </div>
                   <div className="mt-2.5 grid max-h-48 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
-                    {CATEGORIES.filter((c) => catGroup === "All" || c.group === catGroup).map((cat) => (
+                    {categories.filter((c) => catGroup === "All" || c.group === catGroup).map((cat) => (
                       <button
                         key={cat.id}
                         type="button"
@@ -498,6 +518,9 @@ export function VehicleEditorDialog({
                       placeholder="e.g., Toyota Prado TX-L, Massey Ferguson Tractor, Yamaha Speedboat, Cessna Charter..."
                       className={inputCls}
                     />
+                    <p className="mt-1 text-[11px] text-neutral-500">
+                      Write your own descriptive title. Search, filtering, and AI matching primarily use the selected Vehicle Category above.
+                    </p>
                   </div>
                   <div>
                     <label className={lblCls}>Make / Manufacturer *</label>

@@ -35,11 +35,13 @@ import { apiFetch, FALLBACK_VEHICLES, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { VehicleCard } from "@/components/VehicleCard";
-import { ALL_VEHICLE_CATEGORIES, TANZANIA_REGIONS, VEHICLE_CATEGORY_NAMES } from "@/lib/vehicleCategories";
+import {
+  ALL_VEHICLE_CATEGORIES,
+  TANZANIA_REGIONS,
+  type VehicleCategoryOption,
+} from "@/lib/vehicleCategories";
 
 const CITIES = TANZANIA_REGIONS;
-const CATEGORIES = VEHICLE_CATEGORY_NAMES;
-const CATEGORY_GROUPS = Array.from(new Set(ALL_VEHICLE_CATEGORIES.map((c) => c.group)));
 
 const MAINTAIN_ICONS = [Lock, Wallet, Award, Gauge, MessageSquare, Scale];
 const PILLAR_ICONS = [CarFront, Mountain, Building2];
@@ -124,6 +126,7 @@ export default function HomePage() {
   const { formatPrice } = useCurrency();
 
   const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
+  const [categories, setCategories] = useState<VehicleCategoryOption[]>(ALL_VEHICLE_CATEGORIES);
   const [livePlans, setLivePlans] = useState<
     Array<{
       id: string;
@@ -173,6 +176,13 @@ export default function HomePage() {
         if (Array.isArray(data) && data.length > 0) setVehicles(data);
       })
       .catch(() => { });
+    apiFetch<{ categories?: VehicleCategoryOption[] }>("/api/vehicles/categories")
+      .then((res) => {
+        if (Array.isArray(res?.categories) && res.categories.length > 0) {
+          setCategories(res.categories);
+        }
+      })
+      .catch(() => { });
     apiFetch<{
       plans?: Array<{
         id: string;
@@ -196,6 +206,8 @@ export default function HomePage() {
       })
       .catch(() => { });
   }, []);
+
+  const categoryGroups = Array.from(new Set(categories.map((c) => c.group)));
 
   const filtered =
     activeCategory === "All"
@@ -310,7 +322,7 @@ export default function HomePage() {
 
             <label className="flex flex-col rounded-xl px-3.5 py-2 lg:col-span-2 lg:border-l lg:border-neutral-200 dark:lg:border-zinc-800 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
-                Vehicle Type ({ALL_VEHICLE_CATEGORIES.length})
+                Vehicle Type ({categories.length})
               </span>
               <select
                 value={category}
@@ -320,9 +332,9 @@ export default function HomePage() {
                 <option value="All" className="text-[#0A0A0A]">
                   {t.hero.allCategories}
                 </option>
-                {CATEGORY_GROUPS.map((grp) => (
+                {categoryGroups.map((grp) => (
                   <optgroup key={grp} label={grp} className="text-[#0A0A0A]">
-                    {ALL_VEHICLE_CATEGORIES.filter((c) => c.group === grp).map((c) => (
+                    {categories.filter((c) => c.group === grp).map((c) => (
                       <option key={c.id} value={c.id} className="text-[#0A0A0A]">
                         {c.label}
                       </option>
@@ -632,11 +644,10 @@ export default function HomePage() {
                 key={cat}
                 type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  activeCategory === cat
-                    ? "text-white dark:text-[#0A0A0A]"
-                    : "border border-neutral-200 bg-white text-neutral-600 hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-white dark:hover:text-white"
-                }`}
+                className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${activeCategory === cat
+                  ? "text-white dark:text-[#0A0A0A]"
+                  : "border border-neutral-200 bg-white text-neutral-600 hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-white dark:hover:text-white"
+                  }`}
               >
                 {activeCategory === cat && (
                   <motion.span
@@ -655,16 +666,15 @@ export default function HomePage() {
               value={activeCategory}
               onChange={(e) => setActiveCategory(e.target.value)}
               aria-label="Filter by vehicle category"
-              className={`h-8 rounded-full border px-3.5 text-xs font-medium outline-none transition-colors cursor-pointer ${
-                !["All", "SUV", "Safari 4x4", "Sedan", "Luxury"].includes(activeCategory)
-                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
-                  : "border-neutral-200 bg-white text-neutral-700 hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-white"
-              }`}
+              className={`h-8 rounded-full border px-3.5 text-xs font-medium outline-none transition-colors cursor-pointer ${!["All", "SUV", "Safari 4x4", "Sedan", "Luxury"].includes(activeCategory)
+                ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                : "border-neutral-200 bg-white text-neutral-700 hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-white"
+                }`}
             >
-              <option value="All">More Types ({CATEGORIES.length - 1})</option>
-              {CATEGORY_GROUPS.map((grp) => (
+              <option value="All">More Types ({categories.length})</option>
+              {categoryGroups.map((grp) => (
                 <optgroup key={grp} label={grp}>
-                  {ALL_VEHICLE_CATEGORIES.filter((c) => c.group === grp).map((c) => (
+                  {categories.filter((c) => c.group === grp).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.label}
                     </option>
@@ -788,11 +798,10 @@ export default function HomePage() {
                 key={rf.id}
                 type="button"
                 onClick={() => setPlanRoleFilter(rf.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  planRoleFilter === rf.id
-                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
-                    : "border border-neutral-200 text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-800 dark:text-zinc-400"
-                }`}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${planRoleFilter === rf.id
+                  ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  : "border border-neutral-200 text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-800 dark:text-zinc-400"
+                  }`}
               >
                 {rf.label}
               </button>
@@ -803,20 +812,20 @@ export default function HomePage() {
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {(livePlans.length > 0
             ? livePlans
-                .filter((p) => planRoleFilter === "all" || p.target_role === planRoleFilter)
-                .map((p) => ({
-                  id: p.id,
-                  badge: p.target_role.replace("_", " "),
-                  name: p.name,
-                  desc: p.description,
-                  monthlyTzs: p.monthly_price_tzs,
-                  annualTzs: p.annual_price_tzs,
-                  highlighted: p.code === "owner_pro" || p.code === "driver_pro",
-                  commission: `${p.target_role === "driver" ? liveRules.driver_service ?? 12 : liveRules.vehicle_rental ?? 8}% per confirmed booking`,
-                  features: Array.isArray(p.features?.highlights) ? p.features.highlights : [],
-                  cta: p.monthly_price_tzs === 0 ? "Start Free" : `Get ${p.name}`,
-                  ctaType: p.target_role === "driver" ? "driver" : "owner",
-                }))
+              .filter((p) => planRoleFilter === "all" || p.target_role === planRoleFilter)
+              .map((p) => ({
+                id: p.id,
+                badge: p.target_role.replace("_", " "),
+                name: p.name,
+                desc: p.description,
+                monthlyTzs: p.monthly_price_tzs,
+                annualTzs: p.annual_price_tzs,
+                highlighted: p.code === "owner_pro" || p.code === "driver_pro",
+                commission: `${p.target_role === "driver" ? liveRules.driver_service ?? 12 : liveRules.vehicle_rental ?? 8}% per confirmed booking`,
+                features: Array.isArray(p.features?.highlights) ? p.features.highlights : [],
+                cta: p.monthly_price_tzs === 0 ? "Start Free" : `Get ${p.name}`,
+                ctaType: p.target_role === "driver" ? "driver" : "owner",
+              }))
             : t.home.plans.map((pl) => ({ ...pl, annualTzs: Math.round(pl.monthlyTzs * 10) }))
           ).map((plan) => {
             const highlighted = "highlighted" in plan && Boolean(plan.highlighted);
@@ -1065,11 +1074,10 @@ export default function HomePage() {
                   type="button"
                   onClick={() => setTeamIndex(idx)}
                   aria-label={`Show ${m.name}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    teamIndex === idx
-                      ? "w-6 bg-[#0A0A0A] dark:bg-white"
-                      : "w-1.5 bg-neutral-300 hover:bg-neutral-500 dark:bg-zinc-700 dark:hover:bg-zinc-500"
-                  }`}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${teamIndex === idx
+                    ? "w-6 bg-[#0A0A0A] dark:bg-white"
+                    : "w-1.5 bg-neutral-300 hover:bg-neutral-500 dark:bg-zinc-700 dark:hover:bg-zinc-500"
+                    }`}
                 />
               ))}
             </div>
@@ -1163,8 +1171,8 @@ export default function HomePage() {
               {[
                 { icon: MapPin, title: t.home.contactDar, sub: t.home.contactDarAddr },
                 { icon: MapPin, title: t.home.contactArusha, sub: t.home.contactArushaAddr },
-                { icon: Phone, title: "+255 754 201 880 · WhatsApp & Voice", sub: t.home.contactHours },
-                { icon: Mail, title: "hello@rovanta.co.tz", sub: t.home.contactDirect },
+                { icon: Phone, title: "+255 628 726 374 · WhatsApp & Voice", sub: t.home.contactHours },
+                { icon: Mail, title: "info@rovanta.co.tz", sub: t.home.contactDirect },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">

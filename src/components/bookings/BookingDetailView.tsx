@@ -13,6 +13,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  Download,
   FileSignature,
   Fuel,
   Globe,
@@ -368,6 +369,41 @@ export function BookingDetailView({ bookingId, portalRole }: BookingDetailViewPr
       notify(`Car-specific agreement generated for ${updated.vehicle_title}`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Could not generate agreement");
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleDownloadAgreement = async () => {
+    if (!token || !booking) return;
+    setBusyAction("download-agreement");
+    setErrorMsg(null);
+    try {
+      const response = await fetch(
+        `${getApiUrl()}/api/bookings/${booking.id}/agreement-file`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }
+      );
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try {
+          const payload = await response.json();
+          detail = payload.detail || detail;
+        } catch {
+          // Non-JSON errors use the status message above.
+        }
+        throw new Error(detail);
+      }
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `rental-agreement-${booking.booking_ref}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Could not download signed agreement");
     } finally {
       setBusyAction(null);
     }
@@ -1074,6 +1110,17 @@ export function BookingDetailView({ bookingId, portalRole }: BookingDetailViewPr
                   >
                     {copiedKey === "hash" ? "Copied" : "Copy Hash"}
                   </button>
+                  {booking.agreement_pdf_available && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadAgreement}
+                      disabled={busyAction === "download-agreement"}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-600/30 px-2.5 py-0.5 text-[10px] font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                      <Download className="h-3 w-3" />
+                      {busyAction === "download-agreement" ? "Preparing…" : "Download Agreement"}
+                    </button>
+                  )}
                 </div>
               )}
 

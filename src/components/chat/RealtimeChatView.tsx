@@ -192,7 +192,7 @@ export function RealtimeChatView({
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
   const [peerQuery, setPeerQuery] = useState("");
   const [activePeer, setActivePeer] = useState<ConversationSummary | null>(initialPeer || null);
-  // Proofolio/WhatsApp-style mobile view switch: false = contact list, true = full-screen thread
+  // Mobile view switch: false = contact list, true = full-screen thread
   const [showMobileChat, setShowMobileChat] = useState<boolean>(Boolean(initialPeer || initialTopic));
 
   // Action menus
@@ -770,7 +770,7 @@ export function RealtimeChatView({
     <>
       <div className="rv-surface flex h-[calc(100dvh-96px)] min-h-[480px] w-full overflow-hidden rounded-2xl border shadow-sm sm:h-[calc(100vh-140px)] sm:rounded-3xl">
         {/* ======================================================
-            LEFT PANE: Proofolio / WhatsApp Conversation Sidebar
+            LEFT PANE: Conversation Sidebar
             ====================================================== */}
         <div
           className={`w-full shrink-0 flex-col border-r border-neutral-200 dark:border-zinc-800 md:w-80 lg:w-96 ${

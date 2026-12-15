@@ -3,14 +3,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Clock, LogOut, ShieldCheck, ShieldAlert, X } from "lucide-react";
-import { apiFetch, getApiUrl, registerUnauthorizedHandler, UserPublic } from "./api";
+import {
+  apiFetch,
+  getApiUrl,
+  registerUnauthorizedHandler,
+  UserPublic,
+  VerificationChallenge,
+} from "./api";
 import { applyAppearance, DEFAULT_APPEARANCE, syncEnabled, type Appearance } from "./appearance";
 import { disconnectRealtime, playChime } from "./realtime";
 
 const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours absolute session limit
-const IDLE_PROMPT_MS = 5 * 60 * 1000; // 5 minutes of zero gestures -> show "Stay signed in?" dialog
-const IDLE_GRACE_MS = 60 * 1000; // 60 seconds to click "Stay Signed In" before auto-logout
-const IDLE_TOTAL_MS = IDLE_PROMPT_MS + IDLE_GRACE_MS; // 6 minutes total idle -> auto-exit
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10-minute inactivity limit before auto sign-out
+const IDLE_PROMPT_MS = IDLE_TIMEOUT_MS - 60 * 1000; // Show the "Stay In" prompt 60 seconds before sign-out
+const IDLE_GRACE_MS = 60 * 1000; // 60 seconds to click "Stay In" before auto-logout
+const IDLE_TOTAL_MS = IDLE_PROMPT_MS + IDLE_GRACE_MS; // 10 minutes total idle -> auto-exit
 const REFRESH_BEFORE_EXPIRY_MS = 30 * 60 * 1000; // refresh active session 30m before 24h JWT expiry
 
 const KEY_TOKEN = "rovanta_token";
@@ -34,18 +41,32 @@ interface AuthCtx {
   chatToken: string | null;
   loading: boolean;
   sessionTimeoutMs: number;
-  login: (email: string, password: string) => Promise<UserPublic>;
+  login: (
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ) => Promise<UserPublic | VerificationChallenge>;
   register: (payload: {
     full_name: string;
     email: string;
     password: string;
     phone?: string;
+    verification_channel: "email" | "phone";
     account_type: "individual" | "business" | "driver";
     business_name?: string;
     tin_number?: string;
     city: string;
     preferred_language: "en" | "sw";
-  }) => Promise<UserPublic>;
+  }) => Promise<VerificationChallenge>;
+  verifyAccount: (
+    email: string,
+    code: string,
+    rememberMe: boolean,
+  ) => Promise<UserPublic>;
+  verifyEmailToken: (
+    token: string,
+    rememberMe: boolean,
+  ) => Promise<UserPublic>;
   logout: () => void;
   updateLocalUser: (u: UserPublic) => void;
   refreshChatToken: () => Promise<string | null>;
@@ -61,6 +82,12 @@ const AuthContext = createContext<AuthCtx>({
     throw new Error("AuthProvider missing");
   },
   register: async () => {
+    throw new Error("AuthProvider missing");
+  },
+  verifyAccount: async () => {
+    throw new Error("AuthProvider missing");
+  },
+  verifyEmailToken: async () => {
     throw new Error("AuthProvider missing");
   },
   logout: () => {},
@@ -172,9 +199,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const activeToken = tokenRef.current;
       if (activeToken) {
         // Best-effort server-side session revocation in Redis
-        fetch(`${getApiUrl()}/api/auth/logout`, {
+        fetch(`${window.location.origin}/api/auth/logout`, {
           method: "POST",
           headers: { Authorization: `Bearer ${activeToken}` },
+          credentials: "include",
           keepalive: true,
         }).catch(() => {});
       }
@@ -213,67 +241,87 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => registerUnauthorizedHandler(null);
   }, [performExit]);
 
-  // Initial hydration: strictly verify cached session hasn't exceeded 5-minute timeout
+  // Restore remembered sessions before falling back to the short-lived browser cache.
   useEffect(() => {
     const savedToken = window.localStorage.getItem(KEY_TOKEN);
     const savedChat = window.localStorage.getItem(KEY_CHAT_TOKEN);
     const savedLastAct = Number(window.localStorage.getItem(KEY_LAST_ACTIVITY) || "0");
     const savedExpires = Number(window.localStorage.getItem(KEY_EXPIRES_AT) || "0");
-
-    if (!savedToken) {
-      setLoading(false);
-      return;
-    }
-
     const now = Date.now();
-    const jwtExpMs = decodeJwtExpMs(savedToken);
+    const jwtExpMs = savedToken ? decodeJwtExpMs(savedToken) : null;
     const effectiveExp = savedExpires || jwtExpMs || 0;
     const isCacheExpired =
+      !savedToken ||
       (effectiveExp > 0 && now >= effectiveExp) ||
       (savedLastAct > 0 && now - savedLastAct >= IDLE_TOTAL_MS) ||
       (jwtExpMs !== null && now >= jwtExpMs);
 
-    if (isCacheExpired) {
+    let cancelled = false;
+    const restoreSession = async () => {
+      try {
+        const remembered = await apiFetch<AuthResponsePayload>(
+          "/api/auth/refresh",
+          { method: "POST" },
+        );
+        if (!cancelled) persistSession(remembered);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const redirectToLogin = () => {
       clearCachedAuthStorage();
       disconnectRealtime();
+      tokenRef.current = null;
+      expiresAtRef.current = 0;
       setToken(null);
       setChatToken(null);
       setUser(null);
-      setLoading(false);
       if (isProtectedPath(window.location.pathname)) {
         router.replace(`/auth?reason=session_timeout&next=${encodeURIComponent(window.location.pathname)}`);
       }
-      return;
-    }
+    };
+    const hydrate = async () => {
+      const restored = await restoreSession();
+      if (cancelled) return;
+      if (restored) {
+        setLoading(false);
+        return;
+      }
+      if (isCacheExpired || !savedToken) {
+        redirectToLogin();
+        setLoading(false);
+        return;
+      }
 
-    tokenRef.current = savedToken;
-    lastActivityRef.current = savedLastAct || now;
-    expiresAtRef.current = effectiveExp || now + SESSION_TIMEOUT_MS;
-    setToken(savedToken);
-    if (savedChat) setChatToken(savedChat);
+      tokenRef.current = savedToken;
+      lastActivityRef.current = savedLastAct || now;
+      expiresAtRef.current = effectiveExp || now + SESSION_TIMEOUT_MS;
+      setToken(savedToken);
+      if (savedChat) setChatToken(savedChat);
 
-    apiFetch<UserPublic>("/api/auth/me", {}, savedToken)
-      .then((u) => {
+      try {
+        const u = await apiFetch<UserPublic>("/api/auth/me", {}, savedToken);
+        if (cancelled) return;
         setUser(u);
         syncSavedAppearance(u);
-        // Renew active session on valid return within 5-minute window
-        return apiFetch<AuthResponsePayload>("/api/auth/refresh", { method: "POST" }, savedToken);
-      })
-      .then((refreshed) => {
-        persistSession(refreshed);
-      })
-      .catch(() => {
-        clearCachedAuthStorage();
-        disconnectRealtime();
-        tokenRef.current = null;
-        setToken(null);
-        setChatToken(null);
-        setUser(null);
-        if (isProtectedPath(window.location.pathname)) {
-          router.replace(`/auth?reason=session_timeout&next=${encodeURIComponent(window.location.pathname)}`);
-        }
-      })
-      .finally(() => setLoading(false));
+        const refreshed = await apiFetch<AuthResponsePayload>(
+          "/api/auth/refresh",
+          { method: "POST" },
+          savedToken,
+        );
+        if (!cancelled) persistSession(refreshed);
+      } catch {
+        if (!cancelled) redirectToLogin();
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void hydrate();
+    return () => {
+      cancelled = true;
+    };
   }, [persistSession, router]);
 
   const extendActiveSession = useCallback(async () => {
@@ -284,11 +332,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await apiFetch<AuthResponsePayload>("/api/auth/refresh", { method: "POST" }, activeToken);
       persistSession(res);
     } catch {
-      // 401 handler triggers auto-exit automatically
+      performExit(true);
     } finally {
       refreshingRef.current = false;
     }
-  }, [persistSession]);
+  }, [persistSession, performExit]);
 
   // Real user activity listeners + wake/focus + cross-tab sync + 1s timeout countdown
   useEffect(() => {
@@ -305,7 +353,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         performExit(true);
         return;
       }
-      // Once the 5-minute inactivity dialog is showing, require explicit click on "Stay Signed In"
+      // Once the 10-minute inactivity dialog is showing, require explicit click on "Stay In"
       if (now - lastActivityRef.current >= IDLE_PROMPT_MS) {
         return;
       }
@@ -335,7 +383,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const idleRemaining = IDLE_TOTAL_MS - idleElapsed;
       const tokenRemaining = expiresAtRef.current > 0 ? expiresAtRef.current - now : timeoutMsRef.current;
 
-      // Hard exit if 24h absolute session expired OR user ignored the 5-min inactivity dialog for 60s
+      // Hard exit if the absolute 24h session expired OR the 10-minute inactivity window elapsed
       if (tokenRemaining <= 0 || idleRemaining <= 0) {
         performExit(true);
         return;
@@ -477,11 +525,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user?.id, token]);
 
-  const login = useCallback(async (email: string, password: string): Promise<UserPublic> => {
-    const res = await apiFetch<AuthResponsePayload>("/api/auth/login", {
+  const login = useCallback(async (
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ): Promise<UserPublic | VerificationChallenge> => {
+    const res = await apiFetch<AuthResponsePayload | VerificationChallenge>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember_me: rememberMe }),
     });
+    if ("verification_required" in res) return res;
     persistSession(res);
     return res.user;
   }, [persistSession]);
@@ -491,15 +544,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string;
     password: string;
     phone?: string;
+    verification_channel: "email" | "phone";
     account_type: "individual" | "business" | "driver";
     business_name?: string;
     tin_number?: string;
     city: string;
     preferred_language: "en" | "sw";
-  }): Promise<UserPublic> => {
-    const res = await apiFetch<AuthResponsePayload>("/api/auth/register", {
+  }): Promise<VerificationChallenge> => {
+    return await apiFetch<VerificationChallenge>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  }, []);
+
+  const verifyAccount = useCallback(async (
+    email: string,
+    code: string,
+    rememberMe: boolean,
+  ): Promise<UserPublic> => {
+    const res = await apiFetch<AuthResponsePayload>("/api/auth/verify-account", {
+      method: "POST",
+      body: JSON.stringify({ email, code, remember_me: rememberMe }),
+    });
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
+  const verifyEmailToken = useCallback(async (
+    token: string,
+    rememberMe: boolean,
+  ): Promise<UserPublic> => {
+    const res = await apiFetch<AuthResponsePayload>("/api/auth/verify-email", {
+      method: "POST",
+      body: JSON.stringify({ token, remember_me: rememberMe }),
     });
     persistSession(res);
     return res.user;
@@ -534,11 +611,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       sessionTimeoutMs: SESSION_TIMEOUT_MS,
       login,
       register,
+      verifyAccount,
+      verifyEmailToken,
       logout,
       updateLocalUser,
       refreshChatToken,
     }),
-    [user, token, chatToken, loading, login, register, logout, updateLocalUser, refreshChatToken]
+    [user, token, chatToken, loading, login, register, verifyAccount, verifyEmailToken, logout, updateLocalUser, refreshChatToken]
   );
 
   return (
@@ -597,7 +676,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               <p className="font-semibold">
                 Session expiring in <span className="font-mono text-amber-400">{warningSecondsLeft}s</span>
               </p>
-              <p className="text-[11px] text-zinc-400">Auto-sign out after 5 minutes of inactivity.</p>
+              <p className="text-[11px] text-zinc-400">Auto-sign out after 10 minutes of inactivity.</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">

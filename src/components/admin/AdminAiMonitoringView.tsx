@@ -350,10 +350,10 @@ export function AdminAiMonitoringView({
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111113]">
-          <p className="text-[11px] text-neutral-500">AI Chat Turns (30 days)</p>
+          <p className="text-[11px] text-neutral-500">AI Chat Turns (Session)</p>
           <p className="mt-1 font-display text-lg font-bold tabular-nums">{data?.stats.total_requests || 0}</p>
           <p className="mt-0.5 text-[10px] text-emerald-600 dark:text-emerald-400">
-            {data?.stats.success_rate ?? 100}% successful
+            requests in the last {data?.stats.period_days || 30} days
           </p>
         </div>
         <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#111113]">
@@ -361,7 +361,9 @@ export function AdminAiMonitoringView({
           <p className="mt-1 font-display text-lg font-bold tabular-nums">
             {(data?.stats.total_tokens || 0).toLocaleString()}
           </p>
-          <p className="mt-0.5 text-[10px] text-neutral-400">Google project totals are in AI Studio</p>
+          <p className="mt-0.5 text-[10px] text-neutral-400">
+            {data?.stats.success_rate ?? 100}% successful · Google project totals are in AI Studio
+          </p>
         </div>
       </div>
 

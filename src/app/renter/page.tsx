@@ -57,7 +57,11 @@ import {
   RoleSwitchMenuItems,
   useRoleSwitcher,
 } from "@/components/RoleSwitcher";
-import { VEHICLE_CATEGORY_NAMES } from "@/lib/vehicleCategories";
+import {
+  ALL_VEHICLE_CATEGORIES,
+  matchVehicleCategoryIds,
+  type VehicleCategoryOption,
+} from "@/lib/vehicleCategories";
 
 type RenterTab =
   | "home"
@@ -126,6 +130,8 @@ function RenterPortalInner() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [vehicleCategories, setVehicleCategories] =
+    useState<VehicleCategoryOption[]>(ALL_VEHICLE_CATEGORIES);
   const [trips, setTrips] = useState<Booking[]>([]);
   const [driverTrips, setDriverTrips] = useState<DriverBookingDetail[]>([]);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
@@ -226,6 +232,16 @@ function RenterPortalInner() {
   }, []);
 
   useEffect(() => {
+    apiFetch<{ categories?: VehicleCategoryOption[] }>("/api/vehicles/categories")
+      .then((res) => {
+        if (Array.isArray(res?.categories) && res.categories.length) {
+          setVehicleCategories(res.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (!token || !user || !hasRoleEnabled(user, "individual")) return;
     if (loadedUserIdRef.current === user.id) return;
     loadedUserIdRef.current = user.id;
@@ -307,23 +323,49 @@ function RenterPortalInner() {
     }
   };
 
+  const matchedSearchCategories = useMemo(
+    () => new Set(matchVehicleCategoryIds(searchQ, vehicleCategories)),
+    [searchQ, vehicleCategories]
+  );
+
   const filteredVehicles = useMemo(() => {
-    return vehicles.filter((v) => {
+    const qLower = searchQ.trim().toLowerCase();
+    const matched = vehicles.filter((v) => {
       if (searchCity !== "All" && v.city !== searchCity) return false;
-      if (searchCategory !== "All" && v.category !== searchCategory) return false;
-      if (searchMode !== "all" && v.rental_mode !== "both" && v.rental_mode !== searchMode) return false;
-      if (searchCrossBorder && !v.cross_border_allowed) return false;
-      if (
-        searchQ.trim() &&
-        !`${v.title} ${v.make} ${v.model} ${v.city} ${v.category}`
-          .toLowerCase()
-          .includes(searchQ.toLowerCase())
-      ) {
+      if (searchCategory !== "All" && v.category.toLowerCase() !== searchCategory.toLowerCase())
         return false;
+      if (searchMode !== "all" && v.rental_mode !== "both" && v.rental_mode !== searchMode)
+        return false;
+      if (searchCrossBorder && !v.cross_border_allowed) return false;
+      if (qLower) {
+        const cat = vehicleCategories.find(
+          (c) => c.id.toLowerCase() === v.category.toLowerCase()
+        );
+        const hay = `${v.title} ${v.make} ${v.model} ${v.city} ${v.category} ${cat?.label || ""} ${cat?.desc || ""}`.toLowerCase();
+        if (!hay.includes(qLower) && !matchedSearchCategories.has(v.category)) {
+          return false;
+        }
       }
       return true;
     });
-  }, [vehicles, searchCity, searchCategory, searchMode, searchCrossBorder, searchQ]);
+    if (qLower && matchedSearchCategories.size > 0) {
+      return [...matched].sort(
+        (a, b) =>
+          Number(matchedSearchCategories.has(b.category)) -
+          Number(matchedSearchCategories.has(a.category))
+      );
+    }
+    return matched;
+  }, [
+    vehicles,
+    searchCity,
+    searchCategory,
+    searchMode,
+    searchCrossBorder,
+    searchQ,
+    vehicleCategories,
+    matchedSearchCategories,
+  ]);
 
   const activeTrip = useMemo(
     () => trips.find((b) => ["ACTIVE", "READY_FOR_HANDOVER", "OWNER_APPROVED"].includes(b.status)) || null,
@@ -856,8 +898,11 @@ function RenterPortalInner() {
                   onChange={(e) => setSearchCategory(e.target.value)}
                   className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  {VEHICLE_CATEGORY_NAMES.map((c) => (
-                    <option key={c} value={c}>{c === "All" ? "All Vehicle Types" : c}</option>
+                  <option value="All">All Vehicle Types</option>
+                  {vehicleCategories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label || c.id}
+                    </option>
                   ))}
                 </select>
                 <select
@@ -1004,7 +1049,7 @@ function RenterPortalInner() {
             </div>
           )}
 
-          {/* TAB 6: PROOFOLIO-INSPIRED SETTINGS */}
+          {/* TAB 6: SETTINGS */}
           {tab === "settings" && (
             <SettingsView portalRole="renter" onUserUpdated={(u) => updateLocalUser(u)} />
           )}

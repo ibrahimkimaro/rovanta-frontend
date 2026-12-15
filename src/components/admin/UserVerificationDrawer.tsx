@@ -22,7 +22,11 @@ import {
   Car,
   Building2,
   Loader2,
+  KeyRound,
+  Send,
+  Unlock,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 export interface AdminUserRow {
   id: string;
@@ -31,6 +35,10 @@ export interface AdminUserRow {
   full_name: string;
   phone?: string | null;
   account_type: string;
+  account_verified?: boolean;
+  account_status?: "ACTIVE" | "SUSPENDED";
+  account_verification_channel?: "email" | "phone";
+  account_verification_expires_at?: string | null;
   verification_status: string;
   business_name?: string | null;
   tin_number?: string | null;
@@ -64,6 +72,7 @@ export interface AdminUserPatchPayload {
   driving_licence_no?: string;
   residential_address?: string;
   account_type?: string;
+  reopen_account_verification?: boolean;
 }
 
 const CITIES = ["Dar es Salaam", "Arusha", "Zanzibar", "Dodoma", "Moshi", "Mwanza"];
@@ -103,18 +112,32 @@ export function statusPillClasses(status: string): string {
 export function UserVerificationDrawer({
   targetUser,
   currentAdminId,
+  token,
   onClose,
   onSavePatch,
+  onNotify,
 }: {
   targetUser: AdminUserRow | null;
   currentAdminId: string;
+  token?: string;
   onClose: () => void;
   onSavePatch: (user: AdminUserRow, patch: AdminUserPatchPayload) => Promise<void>;
+  onNotify?: (msg: string) => void;
 }) {
   const [editMode, setEditMode] = useState(false);
   const [reviewNote, setReviewNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [otpSending, setOtpSending] = useState(false);
+  const [reopeningWindow, setReopeningWindow] = useState(false);
+  const [otpResult, setOtpResult] = useState<{
+    channel: "email" | "phone";
+    destination_masked: string;
+    expires_at: string;
+    delivery_accepted: boolean;
+    message: string;
+  } | null>(null);
+  const [otpError, setOtpError] = useState<string | null>(null);
 
   // Editable detail fields
   const [fullName, setFullName] = useState("");
@@ -140,6 +163,8 @@ export function UserVerificationDrawer({
     setLicenceDoc(targetUser.driving_licence_no || "");
     setTinDoc(targetUser.tin_number || "");
     setAddress(targetUser.residential_address || "");
+    setOtpResult(null);
+    setOtpError(null);
   }, [targetUser]);
 
   const copyText = (field: string, value: string) => {
@@ -193,6 +218,62 @@ export function UserVerificationDrawer({
     }
   };
 
+  const sendAccountOtp = async (channel: "email" | "phone") => {
+    if (!targetUser || !token) return;
+    setOtpSending(true);
+    setOtpError(null);
+    setOtpResult(null);
+    try {
+      const res = await apiFetch<{
+        channel: "email" | "phone";
+        destination_masked: string;
+        expires_at: string;
+        delivery_accepted: boolean;
+        message: string;
+      }>(
+        `/api/admin/users/${targetUser.id}/resend-account-otp`,
+        { method: "POST", body: JSON.stringify({ channel }) },
+        token
+      );
+      setOtpResult(res);
+      onNotify?.(
+        res.delivery_accepted
+          ? `Account verification OTP sent via ${channel === "phone" ? "SMS" : "email"} to ${res.destination_masked}.`
+          : "Verification OTP saved, but the provider did not accept delivery."
+      );
+    } catch (e) {
+      setOtpError(e instanceof Error ? e.message : "Could not send the verification OTP.");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const reopenVerificationWindow = async () => {
+    if (!targetUser || targetUser.account_verified) return;
+    setReopeningWindow(true);
+    setOtpError(null);
+    setOtpResult(null);
+    try {
+      await onSavePatch(targetUser, {
+        reopen_account_verification: true,
+        reason: "Account verification unsuspended; 2-minute window reopened.",
+      });
+      onNotify?.(
+        `${targetUser.full_name} unsuspended. A fresh 2-minute window is open and a new OTP was sent live — the user's screen counts down 60s, then shows the OTP input.`
+      );
+    } catch (e) {
+      setOtpError(e instanceof Error ? e.message : "Could not reopen the verification window.");
+    } finally {
+      setReopeningWindow(false);
+    }
+  };
+
+  const otpExpiry = targetUser?.account_verification_expires_at
+    ? new Date(targetUser.account_verification_expires_at)
+    : null;
+  const otpWindowOpen = Boolean(otpExpiry && otpExpiry.getTime() > Date.now());
+  const hasPhone = Boolean((targetUser?.phone || "").trim());
+
   const fieldCls =
     "mt-1 h-9 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs outline-none focus:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:focus:border-white";
 
@@ -228,6 +309,11 @@ export function UserVerificationDrawer({
                     <h2 className="truncate font-display text-base font-bold">
                       {targetUser.business_name || targetUser.full_name}
                     </h2>
+                    {targetUser.account_verified === false && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-red-500/30 bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-400">
+                        <Unlock className="h-2.5 w-2.5 rotate-180" /> ACCOUNT SUSPENDED
+                      </span>
+                    )}
                     <span
                       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ${statusPillClasses(
                         targetUser.verification_status
@@ -643,6 +729,132 @@ export function UserVerificationDrawer({
                   </div>
                 )}
               </div>
+
+              {/* Account Verification OTP Control (Email or SMS) */}
+              {token && (
+                <div className="rounded-2xl border border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 font-display text-sm font-semibold">
+                      <KeyRound className="h-4 w-4 text-blue-500" />
+                      Account Verification OTP
+                    </h3>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${targetUser.account_verified
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                        : "bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                        }`}
+                    >
+                      {targetUser.account_verified
+                        ? "Account verified"
+                        : otpWindowOpen
+                          ? "Account suspended · window open"
+                          : "Account suspended"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-neutral-500">
+                    Unverified accounts stay suspended until the user enters the code, opens the
+                    verification link, or an admin marks the account verified. Sending a code or
+                    unsuspending opens a fresh 2-minute window without verifying the account.
+                  </p>
+                  {!targetUser.account_verified && (
+                    <p className="mt-1 text-[11px] text-neutral-500">
+                      Current channel:{" "}
+                      <strong className="capitalize">
+                        {targetUser.account_verification_channel === "phone" ? "Phone (SMS)" : "Email"}
+                      </strong>
+                      {otpExpiry
+                        ? otpWindowOpen
+                          ? ` · Window open until ${formatDateTime(otpExpiry.toISOString())}`
+                          : ` · Window expired ${formatDateTime(otpExpiry.toISOString())}`
+                        : " · No active verification window"}
+                    </p>
+                  )}
+
+                  {targetUser.account_verified ? (
+                    <div className="mt-3 flex items-center gap-1.5 rounded-xl bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <ShieldCheck className="h-3.5 w-3.5" /> This account has completed OTP verification.
+                    </div>
+                  ) : (
+                    <>
+                    <button
+                      type="button"
+                      disabled={busy || otpSending || reopeningWindow}
+                      onClick={() => void reopenVerificationWindow()}
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/70 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/70 cursor-pointer"
+                    >
+                      {reopeningWindow ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Unlock className="h-3.5 w-3.5" />
+                      )}
+                      Unsuspend &amp; Reopen 2-Min OTP Window
+                    </button>
+                    <p className="mt-1 text-[10px] text-neutral-500">
+                      Lets the user request a new OTP code and enter it on the sign-in verification screen.
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <button
+                        type="button"
+                        disabled={otpSending}
+                        onClick={() => void sendAccountOtp("email")}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0A0A0A] px-3 py-2 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-40 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
+                      >
+                        {otpSending ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Send className="h-3.5 w-3.5" />
+                        )}
+                        <Mail className="h-3.5 w-3.5" /> Send via Email
+                      </button>
+                      <button
+                        type="button"
+                        disabled={otpSending || !hasPhone}
+                        onClick={() => void sendAccountOtp("phone")}
+                        title={hasPhone ? "Send OTP by SMS" : "Add a phone number first"}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-neutral-300 px-3 py-2 text-[11px] font-bold hover:border-[#0A0A0A] disabled:opacity-40 dark:border-zinc-700 dark:hover:border-white cursor-pointer"
+                      >
+                        {otpSending ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Send className="h-3.5 w-3.5" />
+                        )}
+                        <Phone className="h-3.5 w-3.5" /> Send via SMS
+                      </button>
+                    </div>
+                    </>
+                  )}
+
+                  {!hasPhone && !targetUser.account_verified && (
+                    <p className="mt-2 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
+                      No phone number on file — edit details above and save to enable SMS.
+                    </p>
+                  )}
+                  {otpError && (
+                    <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
+                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" /> {otpError}
+                    </p>
+                  )}
+                  {otpResult && (
+                    <p
+                      className={`mt-2 flex items-start gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold ${otpResult.delivery_accepted
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                        : "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                        }`}
+                    >
+                      {otpResult.delivery_accepted ? (
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      )}
+                      <span>
+                        {otpResult.delivery_accepted
+                          ? `Code sent via ${otpResult.channel === "phone" ? "SMS" : "email"} to ${otpResult.destination_masked}. Expires ${formatDateTime(otpResult.expires_at)}.`
+                          : "Code generated, but the provider did not accept delivery."}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           </motion.aside>
         </div>

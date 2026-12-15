@@ -29,7 +29,7 @@
   --rv-accent: #FAFAFA;
 }
 
-/* Eye-comfort background tones (Proofolio-inspired) */
+/* Eye-comfort background tones */
 [data-palette="warm-paper"] {
   --bg: #F3EEE4;
   --bg-subtle: #EBE4D6;
@@ -187,4 +187,16 @@ body {
     background: #FFFFFF !important;
     color: #0A0A0A !important;
   }
+}
+
+@keyframes otp-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.otp-shake {
+  animation: otp-shake 0.38s ease-in-out;
 }

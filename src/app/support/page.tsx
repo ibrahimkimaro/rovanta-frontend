@@ -25,6 +25,7 @@ import {
 import { apiFetch } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
+import { LiveSupportPanel } from "@/components/support/LiveSupportPanel";
 
 interface SupportMessageItem {
   id: string;
@@ -102,7 +103,7 @@ const CATEGORIES = [
 
 export default function IndependentSupportPortalPage() {
   const router = useRouter();
-  const { user, token, loading: authLoading, logout } = useAuth();
+  const { user, token, chatToken, loading: authLoading, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const tokenRef = useRef(token);
   tokenRef.current = token;
@@ -115,7 +116,7 @@ export default function IndependentSupportPortalPage() {
         user.staff_role === "super_admin")
   );
 
-  const [view, setView] = useState<"tickets" | "customers">("tickets");
+  const [view, setView] = useState<"tickets" | "customers" | "live">("tickets");
   const [scope, setScope] = useState<"all" | "mine" | "unassigned" | "escalated">("all");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [searchQ, setSearchQ] = useState("");
@@ -430,6 +431,17 @@ export default function IndependentSupportPortalPage() {
               >
                 <Users className="h-3.5 w-3.5" /> Assigned Customers ({assignedUsers.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setView("live")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer ${
+                  view === "live"
+                    ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                    : "border border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#111113]"
+                }`}
+              >
+                <Headphones className="h-3.5 w-3.5" /> Live Support
+              </button>
             </div>
             {view === "tickets" && (
               <div className="flex flex-wrap gap-1.5 text-xs">
@@ -502,6 +514,11 @@ export default function IndependentSupportPortalPage() {
               </table>
             </div>
           </div>
+        )}
+
+        {/* LIVE SUPPORT TAB (Staff realtime direct chat with suspended/unverified accounts) */}
+        {isStaff && view === "live" && (
+          <LiveSupportPanel token={token || ""} chatToken={chatToken} currentUserId={user.id} />
         )}
 
         {/* SPLIT-PANE TICKETS WORKSPACE */}

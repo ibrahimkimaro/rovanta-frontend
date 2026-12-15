@@ -6,10 +6,15 @@ import { Search, SlidersHorizontal, Globe } from "lucide-react";
 import { apiFetch, FALLBACK_VEHICLES, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { VehicleCard } from "@/components/VehicleCard";
-import { TANZANIA_REGIONS, VEHICLE_CATEGORY_NAMES, VEHICLE_OPERATING_ZONES } from "@/lib/vehicleCategories";
+import {
+  ALL_VEHICLE_CATEGORIES,
+  TANZANIA_REGIONS,
+  VEHICLE_OPERATING_ZONES,
+  matchVehicleCategoryIds,
+  type VehicleCategoryOption,
+} from "@/lib/vehicleCategories";
 
 const CITIES = TANZANIA_REGIONS;
-const CATEGORIES = VEHICLE_CATEGORY_NAMES;
 const ZONES = ["All", ...VEHICLE_OPERATING_ZONES];
 
 function ExploreContent() {
@@ -25,6 +30,19 @@ function ExploreContent() {
 
   const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<VehicleCategoryOption[]>(ALL_VEHICLE_CATEGORIES);
+
+  useEffect(() => {
+    apiFetch<{ categories?: VehicleCategoryOption[] }>("/api/vehicles/categories")
+      .then((res) => {
+        if (Array.isArray(res?.categories) && res.categories.length) {
+          setCategories(res.categories);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const categoryGroups = Array.from(new Set(categories.map((c) => c.group)));
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -39,6 +57,8 @@ function ExploreContent() {
     apiFetch<Vehicle[]>(`/api/vehicles?${params.toString()}`)
       .then((data) => setVehicles(data))
       .catch(() => {
+        const matchedCats = new Set(matchVehicleCategoryIds(q, categories));
+        const qLower = q.trim().toLowerCase();
         const res = FALLBACK_VEHICLES.filter((v) => {
           if (city !== "All" && v.city !== city) return false;
           if (category !== "All" && v.category !== category) return false;
@@ -46,11 +66,11 @@ function ExploreContent() {
           if (rentalMode !== "all" && v.rental_mode !== "both" && v.rental_mode !== rentalMode)
             return false;
           if (crossBorder && !v.cross_border_allowed) return false;
-          if (
-            q.trim() &&
-            !`${v.title} ${v.city} ${v.category}`.toLowerCase().includes(q.trim().toLowerCase())
-          )
-            return false;
+          if (qLower) {
+            const cat = categories.find((c) => c.id.toLowerCase() === v.category.toLowerCase());
+            const hay = `${v.title} ${v.make} ${v.model} ${v.city} ${v.category} ${cat?.label || ""}`.toLowerCase();
+            if (!hay.includes(qLower) && !matchedCats.has(v.category)) return false;
+          }
           return true;
         });
         setVehicles(res);
@@ -104,12 +124,20 @@ function ExploreContent() {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            aria-label="Vehicle category"
             className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm dark:border-zinc-800 dark:bg-zinc-900 md:col-span-2 cursor-pointer"
           >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c === "All" ? t.hero.allCategories : c}
-              </option>
+            <option value="All">{t.hero.allCategories}</option>
+            {categoryGroups.map((grp) => (
+              <optgroup key={grp} label={grp}>
+                {categories
+                  .filter((c) => c.group === grp)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </select>
 

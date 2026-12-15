@@ -34,6 +34,9 @@ export function resolveMediaUrl(url?: string | null): string | null {
 export interface UserPublic {
   id: string;
   email: string;
+  account_verified: boolean;
+  account_verification_channel?: "email" | "phone";
+  account_verification_expires_at?: string | null;
   username: string;
   full_name: string;
   phone?: string | null;
@@ -63,6 +66,25 @@ export interface UserPublic {
   assigned_support_agent_id?: string | null;
   preferences?: Record<string, unknown>;
   created_at?: string | null;
+}
+
+export interface VerificationChallenge {
+  verification_required: true;
+  verification_method?: "email_link" | "sms_otp" | string;
+  email: string;
+  channel: "email" | "phone";
+  destination_masked: string;
+  expires_at: string;
+  expired: boolean;
+  code_active?: boolean;
+  delivery_accepted: boolean;
+  delivery_error_code?: string | null;
+  delivery_error?: string | null;
+  message: string;
+  live_token?: string | null;
+  reopened?: boolean;
+  reopened_at?: string | null;
+  input_available_at?: string | null;
 }
 
 export interface VehicleAddon {
@@ -203,6 +225,7 @@ export interface Booking {
   owner_signature_data?: string | null;
   renter_signature_data?: string | null;
   agreement_hash?: string | null;
+  agreement_pdf_available?: boolean;
   custom_agreement_text?: string | null;
   invoice_items?: Array<{ label: string; amount_tzs: number }>;
   late_fee_per_day_tzs?: number;
@@ -337,6 +360,7 @@ export interface DigitalReceipt {
   confirmed_at: string;
   confirmed_by_name: string;
   statement: string;
+  pdf_available?: boolean;
   generated_at: string;
 }
 
@@ -774,6 +798,16 @@ export const FALLBACK_VEHICLES: Vehicle[] = [
 
 let unauthorizedHandler: (() => void) | null = null;
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 export function registerUnauthorizedHandler(fn: (() => void) | null): void {
   unauthorizedHandler = fn;
 }
@@ -790,10 +824,16 @@ export async function apiFetch<T>(
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }
-  const res = await fetch(`${getApiUrl()}${path}`, {
+  const authRoute = path.startsWith("/api/auth/");
+  const url =
+    authRoute && typeof window !== "undefined"
+      ? `${window.location.origin}${path}`
+      : `${getApiUrl()}${path}`;
+  const res = await fetch(url, {
     ...options,
     headers,
     cache: "no-store",
+    credentials: authRoute ? "include" : "same-origin",
   });
   if (!res.ok) {
     if (res.status === 401 && token && !path.startsWith("/api/auth/login") && !path.startsWith("/api/auth/logout")) {
@@ -806,7 +846,7 @@ export async function apiFetch<T>(
     } catch {
       // ignore json parse error
     }
-    throw new Error(msg);
+    throw new ApiError(msg, res.status);
   }
   return res.json();
 }

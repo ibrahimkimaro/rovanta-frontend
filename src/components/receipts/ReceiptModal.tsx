@@ -13,9 +13,10 @@ import {
   X,
   XCircle,
 } from "lucide-react";
-import { Booking, DigitalReceipt } from "@/lib/api";
+import { Booking, DigitalReceipt, getApiUrl } from "@/lib/api";
 import { useCurrency } from "@/lib/currency";
 import { QrCodeSvg } from "./QrCodeSvg";
+import { useAuth } from "@/lib/auth";
 
 interface ReceiptModalProps {
   booking: Booking | null;
@@ -43,7 +44,9 @@ function countDays(start: string, end: string): number {
 
 export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalProps) {
   const { formatPrice } = useCurrency();
+  const { token } = useAuth();
   const [toast, setToast] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const meta = useMemo(() => {
     if (!booking) return null;
@@ -131,6 +134,44 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
       showToast("Receipt copied to clipboard");
     } catch {
       showToast("Receipt details ready");
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!booking) return;
+    if (!token) {
+      showToast("Sign in to download the private receipt PDF.");
+      return;
+    }
+    setDownloadingPdf(true);
+    try {
+      const response = await fetch(
+        `${getApiUrl()}/api/payments/receipts/${booking.id}/file`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        }
+      );
+      if (!response.ok) {
+        let detail = `Request failed (${response.status})`;
+        try {
+          const payload = await response.json();
+          detail = payload.detail || detail;
+        } catch {
+          // Non-JSON errors use the status message above.
+        }
+        throw new Error(detail);
+      }
+      const blobUrl = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `payment-receipt-${booking.booking_ref}.pdf`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not download receipt PDF.");
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -511,10 +552,11 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => window.print()}
+                      onClick={meta.isOfficial ? handleDownloadPdf : () => window.print()}
+                      disabled={downloadingPdf}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white py-2 text-xs font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-white cursor-pointer"
                     >
-                      <Download className="h-3.5 w-3.5" /> PDF
+                      <Download className="h-3.5 w-3.5" /> {downloadingPdf ? "Loading…" : "PDF"}
                     </button>
                     <button
                       type="button"
