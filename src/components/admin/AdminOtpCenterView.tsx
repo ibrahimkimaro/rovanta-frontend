@@ -19,9 +19,28 @@ import {
 import { apiFetch } from "@/lib/api";
 import type { AdminUserPatchPayload, AdminUserRow } from "@/components/admin/UserVerificationDrawer";
 
+interface DeliverySummary {
+  status: string;
+  failure_code: string | null;
+  created_at: string | null;
+}
+
 interface ChannelStatus {
-  email: { enabled: boolean; ready: boolean; host: string; from: string | null };
-  sms: { provider: string | null; ready: boolean };
+  email: {
+    provider?: string;
+    enabled: boolean;
+    ready: boolean;
+    host?: string;
+    port?: number;
+    from: string | null;
+    frontend_url?: string;
+    last_delivery?: DeliverySummary | null;
+  };
+  sms: {
+    provider: string | null;
+    ready: boolean;
+    last_delivery?: DeliverySummary | null;
+  };
 }
 
 interface DeliveryLogRow {
@@ -358,17 +377,23 @@ export function AdminOtpCenterView({
     }
   };
 
-  const channelBadge = (ready: boolean) => (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${ready
-        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-        : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-        }`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${ready ? "bg-emerald-500" : "bg-amber-500"}`} />
-      {ready ? "Ready" : "Not configured"}
-    </span>
-  );
+  const channelBadge = (ready: boolean, lastDelivery?: DeliverySummary | null) => {
+    const failed = Boolean(ready && lastDelivery?.status === "failed");
+    const tone = !ready
+      ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+      : failed
+        ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400"
+        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400";
+    const dot = !ready ? "bg-amber-500" : failed ? "bg-red-500" : "bg-emerald-500";
+    return (
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${tone}`}
+      >
+        <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+        {!ready ? "Not configured" : failed ? "Last send failed" : "Configured"}
+      </span>
+    );
+  };
 
   const selectedPhoneMissing = Boolean(selectedUser && !(selectedUser.phone || "").trim());
   const selectedEmailMissing = Boolean(selectedUser && !(selectedUser.email || "").trim());
@@ -416,21 +441,31 @@ export function AdminOtpCenterView({
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
                 <Mail className="h-4 w-4" />
               </span>
-              Email Delivery (SMTP)
+              Email Delivery (Resend HTTPS)
             </span>
-            {channelBadge(emailReady)}
+            {channelBadge(emailReady, channelStatus?.email.last_delivery)}
           </div>
           <p className="mt-2 text-[11px] text-neutral-500">
             {channelStatus
               ? channelStatus.email.ready
-                ? `Host: ${channelStatus.email.host} · From: ${channelStatus.email.from || "default"}`
-                : `SMTP enabled: ${channelStatus.email.enabled ? "yes" : "no"} · Host: ${channelStatus.email.host || "not set"}`
-              : "Checking SMTP configuration..."}
+                ? `Provider: Resend · HTTPS ${channelStatus.email.host || "api.resend.com"}${channelStatus.email.port ? `:${channelStatus.email.port}` : ""} · From: ${channelStatus.email.from || "default"}${channelStatus.email.frontend_url ? ` · Frontend: ${channelStatus.email.frontend_url}` : ""}`
+                : "Resend is not configured yet"
+              : "Checking Resend configuration..."}
           </p>
+          {channelStatus?.email.ready && channelStatus.email.last_delivery?.status === "failed" && (
+            <p className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-[11px] text-red-700 dark:text-red-300">
+              The last email attempt failed
+              {channelStatus.email.last_delivery.failure_code
+                ? ` (${channelStatus.email.last_delivery.failure_code})`
+                : ""}
+              . &ldquo;Configured&rdquo; only means the Resend environment variables are present — check the
+              failure code, verify your sending domain in Resend, then send a test email.
+            </p>
+          )}
           {!emailReady && channelStatus && (
             <p className="mt-2 rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
-              Configure SMTP_ENABLED, SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM_EMAIL in the
-              backend environment to send email OTPs.
+              Configure RESEND_API_KEY, RESEND_FROM_EMAIL, RESEND_FROM_NAME and FRONTEND_URL in the
+              Render backend environment to send email over HTTPS (port 443).
             </p>
           )}
         </div>
@@ -443,13 +478,22 @@ export function AdminOtpCenterView({
               </span>
               Phone Delivery (SMS)
             </span>
-            {channelBadge(phoneReady)}
+            {channelBadge(phoneReady, channelStatus?.sms.last_delivery)}
           </div>
           <p className="mt-2 text-[11px] text-neutral-500">
             {channelStatus
               ? `Provider: ${channelStatus.sms.provider || "not set"}`
               : "Checking SMS configuration..."}
           </p>
+          {channelStatus?.sms.ready && channelStatus.sms.last_delivery?.status === "failed" && (
+            <p className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-[11px] text-red-700 dark:text-red-300">
+              The last SMS attempt failed
+              {channelStatus.sms.last_delivery.failure_code
+                ? ` (${channelStatus.sms.last_delivery.failure_code})`
+                : ""}
+              . Check the backend logs or the delivery log below.
+            </p>
+          )}
           {!phoneReady && channelStatus && (
             <p className="mt-2 rounded-xl bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-300">
               Configure SMS_PROVIDER=africastalking, SMS_AFRICAS_TALKING_USERNAME,
