@@ -11,11 +11,33 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://rovanta-kappa.vercel.app").replace(/\/+$/, "");
+
 export const metadata: Metadata = {
-  title: "ROVANTA — Tanzania Vehicle Rental & Mobility Platform",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "ROVANTA — Tanzania Vehicle Rental & Professional Driver Marketplace",
+    template: "%s | ROVANTA Tanzania",
+  },
   description:
-    "Rent verified vehicles across Dar es Salaam, Arusha, Zanzibar, Dodoma, and Moshi. Transparent pricing, LATRA & insurance compliance, and live direct chat.",
+    "Rent verified vehicles across Dar es Salaam, Arusha, Zanzibar, Dodoma, Moshi & Mwanza or hire a verified professional driver for your own car. Transparent pricing, digital agreements, direct Mobile Money & Cash payments, and QR receipts.",
   manifest: "/manifest.json",
+  verification: {
+    google: "PY3MqgqGSglI9VOmyhCduFta23VjYcl95ZnQb6Fkysk",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_TZ",
+    url: SITE_URL,
+    siteName: "ROVANTA",
+    title: "ROVANTA — Tanzania Vehicle Rental & Professional Driver Marketplace",
+    description:
+      "Rent verified vehicles or hire a vetted professional driver across Tanzania with transparent pricing, digital agreements, and QR receipts.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

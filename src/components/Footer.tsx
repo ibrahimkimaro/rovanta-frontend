@@ -73,6 +73,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/contact" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
+                  {t.nav.contact}
+                </Link>
+              </li>
+              <li>
                 <Link href="/legal/protection" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
                   What If Something Goes Wrong?
                 </Link>
