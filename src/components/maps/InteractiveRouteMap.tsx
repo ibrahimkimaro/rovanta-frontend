@@ -231,14 +231,14 @@ export function InteractiveRouteMap({
         type: "line",
         source: "rovanta-route",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.95 },
+        paint: { "line-color": "#ffffff", "line-width": 10, "line-opacity": 0.95 },
       });
       map.addLayer({
         id: "rovanta-route-line",
         type: "line",
         source: "rovanta-route",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#0A0A0A", "line-width": 5 },
+        paint: { "line-color": "#2563EB", "line-width": 5.5, "line-opacity": 0.95 },
       });
 
       map.addSource("rovanta-trail", {
@@ -405,6 +405,17 @@ export function InteractiveRouteMap({
           properties: {},
           geometry: res.geometry,
         });
+        // Fit viewport cleanly to the computed shortest road path
+        const coords = res.geometry?.coordinates;
+        if (Array.isArray(coords) && coords.length >= 2) {
+          const rBounds = new maplibregl.LngLatBounds();
+          coords.forEach(([cLng, cLat]) => rBounds.extend([cLng, cLat]));
+          map.fitBounds(rBounds, {
+            padding: { top: 120, bottom: 84, left: 48, right: 48 },
+            maxZoom: 15,
+            duration: 550,
+          });
+        }
         setRouteInfo({
           distanceKm: res.distance_km,
           durationMin: res.duration_min,
@@ -667,7 +678,10 @@ export function InteractiveRouteMap({
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2">
           {routeInfo && (
             <div className="flex items-center gap-2 rounded-2xl bg-[#0A0A0A]/95 px-3.5 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur">
-              <Navigation className="h-3.5 w-3.5 text-emerald-400" />
+              <Navigation className="h-3.5 w-3.5 text-sky-400" />
+              <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-sky-300">
+                Shortest Path
+              </span>
               <span className="font-mono font-bold">{routeInfo.distanceKm} km</span>
               <span className="opacity-40">·</span>
               <span>~{routeInfo.durationMin} min</span>

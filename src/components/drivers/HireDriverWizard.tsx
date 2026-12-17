@@ -25,6 +25,7 @@ import {
 import { apiFetch, getApiUrl, Vehicle } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
+import { useI18n } from "@/lib/i18n";
 import {
   BOOKING_TYPES,
   CustomerVehicle,
@@ -51,6 +52,7 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
   const router = useRouter();
   const { user, token } = useAuth();
   const { formatPrice } = useCurrency();
+  const { lang } = useI18n();
   const tokenRef = useRef(token);
   tokenRef.current = token;
 
@@ -497,15 +499,18 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
   );
 
   const STEPS = [
-    { n: 1 as const, label: "Route & Map" },
-    { n: 2 as const, label: "Your Vehicle" },
-    { n: 3 as const, label: "Choose Driver" },
-    { n: 4 as const, label: "Confirm & Book" },
+    { n: 1 as const, label: lang === "sw" ? "Njia na Ramani" : "Route & Map" },
+    { n: 2 as const, label: lang === "sw" ? "Gari Lako" : "Your Vehicle" },
+    { n: 3 as const, label: lang === "sw" ? "Chagua Dereva" : "Choose Driver" },
+    { n: 4 as const, label: lang === "sw" ? "Thibitisha" : "Confirm & Book" },
   ];
+
+  const activeStepMeta = STEPS.find((s) => s.n === step) || STEPS[0];
+  const selectedBookingMeta = BOOKING_TYPES.find((bt) => bt.id === bookingType) || BOOKING_TYPES[0];
 
   return (
     <div className="space-y-5">
-      {/* Stepper Header */}
+      {/* Stepper Header — Clean Numbered Circles on Mobile + Full Labels on Desktop */}
       <div className="rv-surface rounded-2xl border p-3.5 shadow-xs sm:p-4">
         <div className="grid grid-cols-4 gap-2">
           {STEPS.map((s) => {
@@ -516,7 +521,8 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
                 key={s.n}
                 type="button"
                 onClick={() => setStep(s.n)}
-                className={`flex items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                aria-label={`${s.n}. ${s.label}`}
+                className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2 text-center transition-colors cursor-pointer sm:justify-start sm:px-2.5 sm:text-left ${
                   active
                     ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                     : done
@@ -525,7 +531,7 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
                 }`}
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold sm:h-5 sm:w-5 sm:text-[10px] ${
                     done
                       ? "bg-emerald-600 text-white"
                       : active
@@ -535,11 +541,17 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
                 >
                   {done ? <Check className="h-3 w-3" /> : s.n}
                 </span>
-                <span className="truncate text-[11px] font-semibold sm:text-xs">{s.label}</span>
+                <span className="hidden truncate text-xs font-semibold sm:inline">{s.label}</span>
               </button>
             );
           })}
         </div>
+        {/* Clean Mobile Active Step Caption (no ugly truncated text) */}
+        <p className="mt-2 text-center text-[11px] font-semibold text-neutral-600 dark:text-zinc-300 sm:hidden">
+          {lang === "sw"
+            ? `Hatua ${activeStepMeta.n} kati ya 4 · ${activeStepMeta.label}`
+            : `Step ${activeStepMeta.n} of 4 · ${activeStepMeta.label}`}
+        </p>
       </div>
 
       {error && (
@@ -553,48 +565,46 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
           ==================================================================== */}
       {step === 1 && (
         <div className="space-y-5">
-          {/* Booking Types Grid */}
+          {/* Compact Driver Service Type Dropdown */}
           <section className="rv-surface rounded-2xl border p-4 shadow-xs sm:p-6 space-y-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-                Your Car · Verified Professional Driver
+                {lang === "sw" ? "Gari Lako · Dereva Mtaalamu Aliyethibitishwa" : "Your Car · Verified Professional Driver"}
               </p>
-              <h2 className="mt-0.5 font-display text-lg font-bold">1. Select Driver Service Type</h2>
+              <h2 className="mt-0.5 font-display text-lg font-bold">
+                {lang === "sw" ? "1. Chagua Aina ya Huduma ya Dereva" : "1. Select Driver Service Type"}
+              </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {BOOKING_TYPES.map((bt) => {
-                const active = bookingType === bt.id;
-                return (
-                  <button
-                    key={bt.id}
-                    type="button"
-                    onClick={() => {
-                      setBookingType(bt.id);
-                      if (bt.id === "HALF_DAY") setDurationHours(5);
-                      else if (bt.id === "FULL_DAY") setDurationHours(10);
-                      else if (bt.id === "MULTI_STOP") setPinMode("stop");
-                    }}
-                    className={`rounded-2xl border p-3 text-left transition-all cursor-pointer ${
-                      active
-                        ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
-                        : "border-neutral-200 bg-neutral-50 hover:border-neutral-400 dark:border-zinc-800 dark:bg-zinc-900"
-                    }`}
-                  >
-                    <p className="text-xs font-bold">{bt.label}</p>
-                    <p className={`mt-0.5 text-[10px] leading-snug ${active ? "opacity-80" : "text-neutral-500"}`}>
-                      {bt.hint}
-                    </p>
-                  </button>
-                );
-              })}
+            <div className="space-y-1.5">
+              <select
+                value={bookingType}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setBookingType(val);
+                  if (val === "HALF_DAY") setDurationHours(5);
+                  else if (val === "FULL_DAY") setDurationHours(10);
+                  else if (val === "MULTI_STOP") setPinMode("stop");
+                }}
+                aria-label="Driver Service Type"
+                className="h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm font-semibold text-[#0A0A0A] outline-none transition-colors focus:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white cursor-pointer"
+              >
+                {BOOKING_TYPES.map((bt) => (
+                  <option key={bt.id} value={bt.id}>
+                    {bt.label} — {bt.hint}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-neutral-500 dark:text-zinc-400">
+                {selectedBookingMeta.hint}
+              </p>
             </div>
 
             {/* Dynamic Date / Time / Duration Inputs */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="block text-xs font-semibold text-neutral-600 dark:text-zinc-300">
                 <span className="inline-flex items-center gap-1">
-                  <Calendar className="h-3 w-3" /> Booking Date *
+                  <Calendar className="h-3 w-3" /> {lang === "sw" ? "Tarehe ya Safari *" : "Booking Date *"}
                 </span>
                 <input
                   type="date"

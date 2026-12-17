@@ -25,6 +25,7 @@ import { getApiUrl, apiFetch, resolveMediaUrl, Vehicle } from "@/lib/api";
 import { ImageCropDialog } from "@/components/media/ImageCropDialog";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
+import { useI18n } from "@/lib/i18n";
 import {
   ALL_VEHICLE_CATEGORIES,
   VEHICLE_CATEGORY_GROUPS,
@@ -94,6 +95,7 @@ export function VehicleEditorDialog({
 }: VehicleEditorDialogProps) {
   const { token } = useAuth();
   const { formatPrice } = useCurrency();
+  const { lang } = useI18n();
 
   const [step, setStep] = useState(0);
   const [categories, setCategories] = useState<VehicleCategoryOption[]>(CATEGORIES);
@@ -392,17 +394,27 @@ export function VehicleEditorDialog({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
           transition={{ duration: 0.2 }}
-          className="rv-surface flex max-h-[80dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl sm:max-h-[88vh] sm:rounded-3xl"
+          className="rv-surface flex max-h-[88dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl sm:max-h-[92vh] sm:min-h-[680px] sm:rounded-3xl"
         >
           {/* Sticky Dialog Header */}
           <div className="shrink-0 border-b border-neutral-200 px-4 py-3 dark:border-zinc-800 sm:px-6 sm:py-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-                  {editingVehicle ? "Edit Fleet Listing" : "New Fleet Listing"}
+                  {editingVehicle
+                    ? lang === "sw"
+                      ? "Hariri Gari Lako"
+                      : "Edit Fleet Listing"
+                    : lang === "sw"
+                    ? "Chombo Kipya"
+                    : "New Fleet Listing"}
                 </p>
                 <h2 className="truncate font-display text-base font-bold tracking-tight sm:text-lg">
-                  {editingVehicle ? editingVehicle.title : "Add Vehicle to Your Fleet"}
+                  {editingVehicle
+                    ? editingVehicle.title
+                    : lang === "sw"
+                    ? "Ongeza Chombo Kwenye Meli Yako"
+                    : "Add Vehicle to Your Fleet"}
                 </h2>
               </div>
               <button
@@ -421,6 +433,8 @@ export function VehicleEditorDialog({
                 const Icon = s.icon;
                 const active = step === s.id;
                 const done = step > s.id;
+                const swLabels = ["Taarifa na Aina", "Picha na Sifa", "Bei na Ziada", "Vyeti na Chapisha"];
+                const label = lang === "sw" ? swLabels[s.id] || s.label : s.label;
                 return (
                   <button
                     key={s.id}
@@ -437,12 +451,17 @@ export function VehicleEditorDialog({
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-current/15">
                       {done ? <Check className="h-3 w-3" /> : <Icon className="h-3 w-3" />}
                     </span>
-                    <span className="hidden truncate sm:inline">{s.label}</span>
+                    <span className="hidden truncate sm:inline">{label}</span>
                     <span className="sm:hidden">{s.id + 1}</span>
                   </button>
                 );
               })}
             </div>
+            <p className="mt-1.5 text-center text-[11px] font-semibold text-neutral-600 dark:text-zinc-300 sm:hidden">
+              {lang === "sw"
+                ? `Hatua ${step + 1} kati ya 4 · ${["Taarifa na Aina", "Picha na Sifa", "Bei na Ziada", "Vyeti na Chapisha"][step]}`
+                : `Step ${step + 1} of 4 · ${STEPS[step]?.label}`}
+            </p>
           </div>
 
           {/* Scrollable Step Body */}
