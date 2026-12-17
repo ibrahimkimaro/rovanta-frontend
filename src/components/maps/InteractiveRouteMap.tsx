@@ -70,8 +70,31 @@ interface RouteResponse {
   provider: string;
 }
 
-// OpenFreeMap Positron vector style — 100% free, zero API key, crisp Uber-style vector streets
-const UBER_CLEAN_STYLE = "https://tiles.openfreemap.org/styles/positron";
+// Reliable OpenStreetMap raster style — 100% free, zero API key, works on every browser & CSP
+const UBER_CLEAN_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "© OpenStreetMap contributors",
+    },
+  },
+  layers: [
+    {
+      id: "osm-tiles",
+      type: "raster",
+      source: "osm",
+      minzoom: 0,
+      maxzoom: 19,
+      paint: {
+        "raster-saturation": -0.22,
+        "raster-contrast": 0.06,
+      },
+    },
+  ],
+};
 
 function createUberPin(kind: "pickup" | "destination" | "stop", label: string): HTMLElement {
   const wrap = document.createElement("div");
@@ -637,7 +660,7 @@ export function InteractiveRouteMap({
       )}
 
       {/* Full-Bleed MapLibre GL Canvas */}
-      <div ref={containerRef} className={expanded ? "h-full w-full" : `w-full ${heightClass}`} />
+      <div ref={containerRef} className={expanded ? "h-full w-full" : `min-h-[420px] w-full ${heightClass}`} />
 
       {/* Uber-Style Bottom Floating Trip Telemetry Pill */}
       {(routeInfo || availableDrivers.length > 0 || gpsAccuracyM !== null) && (
