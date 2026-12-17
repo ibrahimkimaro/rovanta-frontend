@@ -37,6 +37,7 @@ import { apiFetch, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { VehicleCard } from "@/components/VehicleCard";
+import { OwnerEarningsCalculator } from "@/components/OwnerEarningsCalculator";
 import {
   ALL_VEHICLE_CATEGORIES,
   TANZANIA_REGIONS,
@@ -66,8 +67,8 @@ const ROVANTA_TEAM: TeamMember[] = [
   {
     name: "Ibrahim Issa Kimaro",
     role: "Founder & Chief Executive Officer (CEO)",
-    bio: "Leads ROVANTA's vision and strategic direction, building East Africa's most trusted vehicle rental and professional driver marketplace.",
-    phone: "0628 726 374",
+    bio: "Leads ROVANTA's vision and strategic direction, building Tanzania's transparent vehicle rental and professional driver marketplace.",
+    phone: "+255 628 726 374",
     telHref: "tel:+255628726374",
     email: "ibrahimkimaro01@gmail.com",
     photo: "/rovanta%20team/No1.jpeg",
@@ -90,7 +91,7 @@ const ROVANTA_TEAM: TeamMember[] = [
     name: "Johnson Herman Mjwahuzi",
     role: "Chief Technology Officer (CTO)",
     bio: "Architects ROVANTA's secure cloud platform, real-time messaging, digital rental agreements, and live trip tracking infrastructure.",
-    phone: "0762 916 047",
+    phone: "+255 762 916 047",
     telHref: "tel:+255762916047",
     email: "johnsonherman371@gmail.com",
     photo: "/rovanta%20team/no.3.jpeg",
@@ -112,7 +113,7 @@ const ROVANTA_TEAM: TeamMember[] = [
     name: "Saidi Munir Mdee",
     role: "Head of Operations",
     bio: "Oversees fleet quality standards, driver verification workflows, and seamless daily vehicle handover and support operations.",
-    phone: "0657 609 243",
+    phone: "+255 657 609 243",
     telHref: "tel:+255657609243",
     email: "mdeesaid90@gmail.com",
     photo: "/rovanta%20team/No.5.jpeg",
@@ -268,18 +269,31 @@ export default function HomePage() {
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
               {t.hero.subtitle}
             </p>
+            {/* Above-the-Fold 3-Way Lead Capture CTAs */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/hire-driver"
                 className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-sm transition-colors hover:bg-emerald-500/30"
               >
                 <ShieldCheck className="h-3.5 w-3.5" />
-                Need a Driver for Your Own Car? Hire a Verified Pro Driver
+                Hire a Pro Driver
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
+                href="/auth?mode=register&role=owner"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0A0A0A] transition-opacity hover:opacity-90"
+              >
+                Onboard My Vehicle
+              </Link>
+              <Link
+                href="/#contact"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                Corporate &amp; LPO
+              </Link>
+              <Link
                 href="/auth?mode=register&role=driver"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white/85 backdrop-blur-sm transition-colors hover:bg-white/15"
               >
                 Become a Pro Driver
               </Link>
@@ -1179,16 +1193,25 @@ export default function HomePage() {
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4">
                 <Link
-                  href="/legal"
+                  href="/legal/protection"
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0A0A0A] hover:opacity-90"
                 >
-                  Terms, PDPA Privacy &amp; Policies <ArrowRight className="h-3.5 w-3.5" />
+                  What if something goes wrong? <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/legal"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                >
+                  Terms &amp; PDPA Privacy
                 </Link>
               </div>
             </div>
           </div>
         </div>
       </section>
+
+      {/* 8.8 INTERACTIVE OWNER EARNINGS CALCULATOR */}
+      <OwnerEarningsCalculator />
 
       {/* 9. FAQ ACCORDION (All answers always in HTML DOM for SEO & screen readers) */}
       <section

@@ -73,6 +73,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/legal/protection" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
+                  What If Something Goes Wrong?
+                </Link>
+              </li>
+              <li>
                 <Link href="/legal" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
                   Terms, Privacy &amp; Policies
                 </Link>

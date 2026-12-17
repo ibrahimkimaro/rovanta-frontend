@@ -104,7 +104,7 @@ export function VehicleCard({
               </>
             ) : (
               <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600 dark:bg-zinc-800 dark:text-zinc-300">
-                New Listing
+                No reviews yet
               </span>
             )}
           </div>
@@ -130,6 +130,11 @@ export function VehicleCard({
             <span className="ml-1 text-xs text-neutral-500 dark:text-zinc-400">
               {t.card.perDay}
             </span>
+            {vehicle.deposit_tzs > 0 && (
+              <p className="mt-0.5 text-[10px] text-neutral-500 dark:text-zinc-400">
+                Deposit: {formatPrice(vehicle.deposit_tzs)}
+              </p>
+            )}
           </div>
           <span className="text-xs text-neutral-500 dark:text-zinc-400 truncate max-w-[140px]">
             {vehicle.owner.business_name || vehicle.owner.full_name}
