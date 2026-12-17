@@ -12,6 +12,7 @@ import {
 } from "./api";
 import { applyAppearance, DEFAULT_APPEARANCE, syncEnabled, type Appearance } from "./appearance";
 import { disconnectRealtime, playChime } from "./realtime";
+import { loginWithDevicePasskey } from "./passkey";
 
 const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours absolute session limit
 const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10-minute inactivity limit before auto sign-out
@@ -46,6 +47,10 @@ interface AuthCtx {
     password: string,
     rememberMe: boolean,
   ) => Promise<UserPublic | VerificationChallenge>;
+  loginWithPasskey: (
+    emailOrHint?: string,
+    rememberMe?: boolean,
+  ) => Promise<UserPublic>;
   register: (payload: {
     full_name: string;
     email: string;
@@ -79,6 +84,9 @@ const AuthContext = createContext<AuthCtx>({
   loading: true,
   sessionTimeoutMs: SESSION_TIMEOUT_MS,
   login: async () => {
+    throw new Error("AuthProvider missing");
+  },
+  loginWithPasskey: async () => {
     throw new Error("AuthProvider missing");
   },
   register: async () => {
@@ -582,6 +590,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.user;
   }, [persistSession]);
 
+  const loginWithPasskey = useCallback(async (
+    emailOrHint?: string,
+    rememberMe = true,
+  ): Promise<UserPublic> => {
+    const res = await loginWithDevicePasskey(emailOrHint, rememberMe);
+    persistSession(res);
+    return res.user;
+  }, [persistSession]);
+
   const logout = useCallback(() => {
     performExit(false);
   }, [performExit]);
@@ -610,6 +627,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       sessionTimeoutMs: SESSION_TIMEOUT_MS,
       login,
+      loginWithPasskey,
       register,
       verifyAccount,
       verifyEmailToken,
@@ -617,7 +635,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updateLocalUser,
       refreshChatToken,
     }),
-    [user, token, chatToken, loading, login, register, verifyAccount, verifyEmailToken, logout, updateLocalUser, refreshChatToken]
+    [user, token, chatToken, loading, login, loginWithPasskey, register, verifyAccount, verifyEmailToken, logout, updateLocalUser, refreshChatToken]
   );
 
   return (

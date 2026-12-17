@@ -54,6 +54,7 @@ import { useTheme } from "@/lib/theme";
 import { unreadTotal, useInbox } from "@/lib/realtime";
 import { RealtimeChatView } from "@/components/chat/RealtimeChatView";
 import { VehicleEditorDialog } from "@/components/owner/VehicleEditorDialog";
+import { ShareFleetModal } from "@/components/owner/ShareFleetModal";
 import { VehicleAgreementDialog } from "@/components/owner/VehicleAgreementDialog";
 import { TransactionsReceiptList } from "@/components/receipts/TransactionsReceiptList";
 import { ReceiptModal } from "@/components/receipts/ReceiptModal";
@@ -126,6 +127,7 @@ function OwnerPortalInner() {
 
   // Dialogs
   const [vehicleDialogOpen, setVehicleDialogOpen] = useState(false);
+  const [shareFleetOpen, setShareFleetOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [agreementVehicle, setAgreementVehicle] = useState<Vehicle | null>(null);
   const [shareVehicle, setShareVehicle] = useState<Vehicle | null>(null);
@@ -1061,17 +1063,27 @@ function OwnerPortalInner() {
                     Manage photos, trip add-ons, operating zones, LATRA/insurance auto-lock, and odometer intervals.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingVehicle(null);
-                    setVehicleDialogOpen(true);
-                  }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add New Vehicle
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShareFleetOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-4 py-2.5 text-xs font-semibold text-[#0A0A0A] shadow-sm hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:border-white cursor-pointer"
+                  >
+                    <QrCode className="h-4 w-4" />
+                    Share Fleet / QR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingVehicle(null);
+                      setVehicleDialogOpen(true);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:opacity-90 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add New Vehicle
+                  </button>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -1580,6 +1592,15 @@ function OwnerPortalInner() {
           </div>
         )}
       </AnimatePresence>
+
+      {/* Shareable Fleet Profile Link & QR Code Modal */}
+      <ShareFleetModal
+        open={shareFleetOpen}
+        onClose={() => setShareFleetOpen(false)}
+        username={user.username || user.id}
+        fleetName={user.business_name || user.full_name}
+        vehiclesCount={fleet.length}
+      />
 
       {/* 4-Step Add / Edit Vehicle Dialog Wizard */}
       <VehicleEditorDialog

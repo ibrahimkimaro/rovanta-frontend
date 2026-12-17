@@ -3,6 +3,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { LayoutShell } from "@/components/LayoutShell";
 import { RovantaAiWidget } from "@/components/ai/RovantaAiWidget";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -38,6 +39,7 @@ export default function RootLayout({
         <Providers>
           <LayoutShell>{children}</LayoutShell>
           <RovantaAiWidget />
+          <CookieConsentBanner />
         </Providers>
       </body>
     </html>

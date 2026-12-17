@@ -11,6 +11,7 @@ import {
   Clock,
   Eye,
   EyeOff,
+  Fingerprint,
   LifeBuoy,
   Loader2,
   Mail,
@@ -28,6 +29,11 @@ import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { ApiError, apiFetch, getApiUrl, type UserPublic, type VerificationChallenge } from "@/lib/api";
 import { playChime } from "@/lib/realtime";
+import {
+  getSavedPasskeyHint,
+  isPasskeySupported,
+  registerDevicePasskey,
+} from "@/lib/passkey";
 import { OtpInput } from "@/components/auth/OtpInput";
 import {
   TimelineHint,
@@ -113,7 +119,19 @@ function AuthContent() {
           : "login";
   const initialRoleParam = params.get("role");
 
-  const { user, loading: authLoading, login, register, verifyAccount } = useAuth();
+  const { user, token: authToken, loading: authLoading, login, loginWithPasskey, register, verifyAccount } = useAuth();
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const [savedPasskeyEmail, setSavedPasskeyEmail] = useState<string | null>(null);
+  const [passkeyPromptUser, setPasskeyPromptUser] = useState<UserPublic | null>(null);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+
+  useEffect(() => {
+    setPasskeySupported(isPasskeySupported());
+    const hint = getSavedPasskeyHint();
+    if (hint?.email) {
+      setSavedPasskeyEmail(hint.email);
+    }
+  }, []);
   const { lang, setLang, t } = useI18n();
   const { theme, toggleTheme } = useTheme();
 
@@ -151,12 +169,12 @@ function AuthContent() {
   const [liveToast, setLiveToast] = useState<string | null>(null);
   const wasInputLockedRef = useRef(false);
 
-  // If already logged in, send straight to isolated SaaS portal
+  // If already logged in, send straight to isolated SaaS portal (unless Passkey permission prompt is open)
   useEffect(() => {
-    if (!authLoading && user) {
+    if (!authLoading && user && !passkeyPromptUser) {
       router.replace(portalForUser(user, explicitNext));
     }
-  }, [authLoading, user, explicitNext, router]);
+  }, [authLoading, user, explicitNext, router, passkeyPromptUser]);
 
   // Restore a pending verification challenge (e.g. after accidental refresh) unless ?mode= overrides it
   useEffect(() => {
@@ -351,7 +369,11 @@ function AuthContent() {
     try {
       const verified = await verifyAccount(pendingVerification.email, code, rememberMe);
       persistPendingVerification(null);
-      router.replace(portalForUser(verified, explicitNext));
+      if (rememberMe && passkeySupported && !getSavedPasskeyHint()) {
+        setPasskeyPromptUser(verified);
+      } else {
+        router.replace(portalForUser(verified, explicitNext));
+      }
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
       const message = err instanceof Error ? err.message : "Verification failed. Please try again.";
@@ -413,7 +435,12 @@ function AuthContent() {
           enterVerification(result, false);
           return;
         }
-        router.replace(portalForUser(result, explicitNext));
+        const hint = getSavedPasskeyHint();
+        if (rememberMe && passkeySupported && (!hint || hint.email !== result.email.toLowerCase())) {
+          setPasskeyPromptUser(result);
+        } else {
+          router.replace(portalForUser(result, explicitNext));
+        }
       } else if (mode === "register") {
         if (verifyChannel === "phone" && !phone.trim()) {
           throw new Error("Enter your phone number to receive the verification code by SMS.");
@@ -1188,6 +1215,41 @@ function AuthContent() {
                           : "Save New Password"}
                 </button>
 
+                {/* 1-Tap Face ID / Fingerprint Passkey Sign-In */}
+                {mode === "login" && passkeySupported && (savedPasskeyEmail || email.trim()) && (
+                  <button
+                    type="button"
+                    disabled={busy || passkeyBusy}
+                    onClick={async () => {
+                      setError(null);
+                      setPasskeyBusy(true);
+                      try {
+                        const loggedIn = await loginWithPasskey(
+                          email.trim() || savedPasskeyEmail || undefined,
+                          rememberMe
+                        );
+                        router.replace(portalForUser(loggedIn, explicitNext));
+                      } catch (err) {
+                        setError(
+                          err instanceof Error ? err.message : "Face ID / Fingerprint sign-in failed."
+                        );
+                      } finally {
+                        setPasskeyBusy(false);
+                      }
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white py-2.5 text-xs font-semibold text-[#0A0A0A] transition-colors hover:border-[#0A0A0A] hover:bg-neutral-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:border-white cursor-pointer"
+                  >
+                    {passkeyBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Fingerprint className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    )}
+                    {lang === "sw"
+                      ? "Ingia kwa Alama ya Kidole / Uso (Passkey)"
+                      : "Sign in with Face ID / Fingerprint"}
+                  </button>
+                )}
+
                 {/* Remember me & Forgot password row */}
                 {(mode === "login" || mode === "register") && (
                   <div className="flex items-center justify-between pt-0.5 text-xs">
@@ -1308,6 +1370,81 @@ function AuthContent() {
       <footer className="relative z-10 pb-3 text-center text-[10px] text-neutral-400 dark:text-zinc-600">
         © {new Date().getFullYear()} ROVANTA Mobility Tanzania
       </footer>
+
+      {/* Remember-Me Permission Modal: Save Face ID / Fingerprint Passkey */}
+      {passkeyPromptUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#111113]">
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
+                <Fingerprint className="h-5 w-5" />
+              </span>
+              <div>
+                <h3 className="font-display text-base font-bold text-[#0A0A0A] dark:text-white">
+                  {lang === "sw"
+                    ? "Hifadhi Kifaa kwa Alama ya Kidole / Uso?"
+                    : "Save Passkey (Face ID / Fingerprint)?"}
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                  {lang === "sw"
+                    ? "Ulichagua Nikumbuke. Ruhusu ROVANTA kuhifadhi Passkey salama kwenye kifaa hiki ili uweze kuingia haraka kwa alama ya kidole au uso mara nyingine."
+                    : "You selected Remember Me. Allow ROVANTA to save a secure Passkey on this device so next time you can sign in instantly with Face ID or Fingerprint."}
+                </p>
+              </div>
+            </div>
+
+            {error && (
+              <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+                {error}
+              </p>
+            )}
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                disabled={passkeyBusy}
+                onClick={() => {
+                  const target = passkeyPromptUser;
+                  setPasskeyPromptUser(null);
+                  router.replace(portalForUser(target, explicitNext));
+                }}
+                className="rounded-xl border border-neutral-200 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                {lang === "sw" ? "Si sasa" : "Not Now"}
+              </button>
+              <button
+                type="button"
+                disabled={passkeyBusy}
+                onClick={async () => {
+                  const target = passkeyPromptUser;
+                  const tok = authToken || window.localStorage.getItem("rovanta_token") || "";
+                  if (!tok) {
+                    setPasskeyPromptUser(null);
+                    router.replace(portalForUser(target, explicitNext));
+                    return;
+                  }
+                  setPasskeyBusy(true);
+                  setError(null);
+                  try {
+                    await registerDevicePasskey(tok, target.email);
+                    setSavedPasskeyEmail(target.email);
+                    setPasskeyPromptUser(null);
+                    router.replace(portalForUser(target, explicitNext));
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Could not save Passkey on this device.");
+                  } finally {
+                    setPasskeyBusy(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A0A0A] px-4 py-2 text-xs font-bold text-white hover:opacity-85 disabled:opacity-50 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
+              >
+                {passkeyBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Fingerprint className="h-3.5 w-3.5" />}
+                {lang === "sw" ? "Ruhusu & Hifadhi" : "Allow & Save"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

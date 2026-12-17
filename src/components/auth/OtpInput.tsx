@@ -53,14 +53,30 @@ export function OtpInput({
 
   const handleChange = (index: number, raw: string) => {
     const typed = raw.replace(/\D/g, "");
-    if (!typed) return;
+    if (!typed) {
+      // Allow clearing a box on mobile keyboards that emit empty onChange instead of Backspace
+      if (index < compact.length) {
+        const cells = compact.split("");
+        cells.splice(index, 1);
+        commit(cells.join(""));
+      }
+      return;
+    }
+
+    // If user typed into a box that already held a digit (e.g. "5" -> "58"), keep the newly entered digit(s)
+    const existingDigit = compact[index] ?? "";
+    const effective =
+      typed.length === 2 && existingDigit && typed.startsWith(existingDigit)
+        ? typed.slice(1)
+        : typed;
+
     const cells = compact.split("");
     const start = Math.min(index, cells.length);
-    const chars = typed.split("");
+    const chars = effective.split("");
     for (let offset = 0; offset < chars.length; offset += 1) {
       const target = start + offset;
       if (target >= length) break;
-      cells[target] = chars[target];
+      cells[target] = chars[offset];
     }
     const nextValue = cells.join("").slice(0, length);
     commit(nextValue);
