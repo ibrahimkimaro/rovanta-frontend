@@ -127,6 +127,73 @@ const ALL_DOC_TYPES: DocTypeDef[] = [
 
 const LICENCE_CATEGORIES = ["A", "A1", "B", "C1", "C", "D", "E"];
 const NIDA_REGEX = /^(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])-\d{5}-\d{5}-\d{2}$/;
+const MAX_PDF_BYTES = 2 * 1024 * 1024; // 2 MB max for PDFs
+const TARGET_IMAGE_KB = 500;
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+/**
+ * Automatically optimize verification card photos (NIDA, Driving Licence, Insurance)
+ * into crisp, readable WebP (~180-400 KB) so small text stays razor-sharp for Admin review
+ * without bloating private Cloudflare R2 storage.
+ */
+async function optimizeVerificationImage(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  if (file.size <= TARGET_IMAGE_KB * 1024 && file.type === "image/webp") return file;
+
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxEdge = 1600;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      if (w > maxEdge || h > maxEdge) {
+        if (w >= h) {
+          h = Math.round((h * maxEdge) / w);
+          w = maxEdge;
+        } else {
+          w = Math.round((w * maxEdge) / h);
+          h = maxEdge;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const baseName = file.name.replace(/\.[^.]+$/, "");
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          resolve(new File([blob], `${baseName}.webp`, { type: "image/webp" }));
+        },
+        "image/webp",
+        0.86
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
 
 /** Auto-format digits into official Tanzania NIDA format: YYYYMMDD-XXXXX-XXXXX-XX */
 function formatNidaInput(raw: string): string {
@@ -288,7 +355,20 @@ export function DocumentVerificationCard({
     }
   }, [activeType, existingForType?.id, user?.nida_or_passport, user?.driving_licence_no]);
 
-  const handleFilePick = (side: "front" | "back", file: File | null) => {
+  const handleFilePick = async (side: "front" | "back", rawFile: File | null) => {
+    setMsgErr(null);
+    let file = rawFile;
+    if (file) {
+      if (file.type === "application/pdf" && file.size > MAX_PDF_BYTES) {
+        setMsgErr(
+          `PDF is too large (${formatFileSize(file.size)}). Recommended under 500 KB (maximum 2 MB for PDFs).`
+        );
+        return;
+      }
+      if (file.type.startsWith("image/")) {
+        file = await optimizeVerificationImage(file);
+      }
+    }
     if (side === "front") {
       if (frontPreview) URL.revokeObjectURL(frontPreview);
       setFrontFile(file);
@@ -678,15 +758,24 @@ export function DocumentVerificationCard({
               className="hidden"
             />
             {frontPreview ? (
-              <div className="mt-2.5 overflow-hidden rounded-lg border border-neutral-200 dark:border-zinc-700">
-                <img src={frontPreview} alt="Front preview" className="h-32 w-full object-cover" />
+              <div className="mt-2.5 space-y-1">
+                <div className="overflow-hidden rounded-lg border border-neutral-200 dark:border-zinc-700">
+                  <img src={frontPreview} alt="Front preview" className="h-32 w-full object-cover" />
+                </div>
+                {frontFile && (
+                  <p className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                    Ready: {formatFileSize(frontFile.size)} (HD readable for Admin review)
+                  </p>
+                )}
               </div>
             ) : frontFile ? (
               <p className="mt-2 flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-zinc-300">
-                <FileText className="h-3.5 w-3.5" /> {frontFile.name}
+                <FileText className="h-3.5 w-3.5" /> {frontFile.name} ({formatFileSize(frontFile.size)})
               </p>
             ) : (
-              <p className="mt-2 text-[11px] text-neutral-500">JPG, PNG, WEBP or PDF (max 8 MB)</p>
+              <p className="mt-2 text-[11px] text-neutral-500">
+                JPG, PNG, WEBP or PDF · Recommended ≤ 500 KB (photos auto-optimize; PDFs up to 2 MB)
+              </p>
             )}
           </div>
 
@@ -711,15 +800,24 @@ export function DocumentVerificationCard({
                 className="hidden"
               />
               {backPreview ? (
-                <div className="mt-2.5 overflow-hidden rounded-lg border border-neutral-200 dark:border-zinc-700">
-                  <img src={backPreview} alt="Back preview" className="h-32 w-full object-cover" />
+                <div className="mt-2.5 space-y-1">
+                  <div className="overflow-hidden rounded-lg border border-neutral-200 dark:border-zinc-700">
+                    <img src={backPreview} alt="Back preview" className="h-32 w-full object-cover" />
+                  </div>
+                  {backFile && (
+                    <p className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                      Ready: {formatFileSize(backFile.size)} (HD readable for Admin review)
+                    </p>
+                  )}
                 </div>
               ) : backFile ? (
                 <p className="mt-2 flex items-center gap-1.5 text-[11px] text-neutral-600 dark:text-zinc-300">
-                  <FileText className="h-3.5 w-3.5" /> {backFile.name}
+                  <FileText className="h-3.5 w-3.5" /> {backFile.name} ({formatFileSize(backFile.size)})
                 </p>
               ) : (
-                <p className="mt-2 text-[11px] text-neutral-500">Upload back of card for faster review</p>
+                <p className="mt-2 text-[11px] text-neutral-500">
+                  Recommended ≤ 500 KB · Photos auto-optimize for crisp review
+                </p>
               )}
             </div>
           )}
