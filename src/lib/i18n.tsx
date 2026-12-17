@@ -150,7 +150,7 @@ const dict = {
       viewAll: "Explore full fleet",
       // What we maintain
       maintainEyebrow: "Platform Governance & Maintenance",
-      maintainTitle: "What ROVANTA actively maintains 24/7 so trust never breaks.",
+      maintainTitle: "What ROVANTA actively maintains so trust never breaks.",
       maintainSub:
         "Software alone isn't enough—we maintain continuous compliance, deposit custody, vehicle health discipline, and regulatory alignment.",
       maintains: [
@@ -171,7 +171,7 @@ const dict = {
           desc: "Owners log return mileage and get automatic service window reminders so every fleet vehicle stays mechanically safe.",
         },
         {
-          title: "Masked Elixir Phoenix Live Chat",
+          title: "Private Live In-App Chat & Calls",
           desc: "Real-time chat and WebRTC voice/video calling let owners and renters coordinate pickup without exposing personal phone numbers.",
         },
         {
@@ -205,7 +205,7 @@ const dict = {
             "M-Pesa, Mixx by Yas, Airtel Money & Bank payouts",
             "Automated digital rental agreements & 6-digit PIN handover",
             "Offline handover/return photo inspections",
-            "Live masked chat with renters (Elixir Phoenix)",
+            "Private live in-app chat & calls with renters",
           ],
           ctaType: "auth",
         },
@@ -414,7 +414,7 @@ const dict = {
     },
     messages: {
       title: "Live Messages",
-      subtitle: "Real-time masked messaging powered by Elixir Phoenix.",
+      subtitle: "Private real-time messaging, voice notes, and encrypted calls.",
       conversations: "Conversations",
       verifiedHosts: "Verified Fleets",
       selectThread: "Select a conversation or fleet host to start chatting.",
@@ -594,7 +594,7 @@ const dict = {
       fleetSub:
         "Kila gari lina usajili uliothibitishwa, bima halali ya biashara, na mipaka ya safari iliyo wazi.",
       viewAll: "Tazama magari yote",
-      maintainEyebrow: "Viwango Tunavyovilinda Saa 24",
+      maintainEyebrow: "Viwango Tunavyovilinda Kila Siku",
       maintainTitle: "Tunachokisimamia kwa umakini ili uaminifu usivunjike.",
       maintainSub:
         "Tovuti bora ni miundombinu hai ya ulinzi. Haya ndiyo tunayodumisha kila siku kwenye ROVANTA.",
@@ -616,7 +616,7 @@ const dict = {
           desc: "Wamiliki hurekodi kilomita na kupokea ukumbusho wa matengenezo ili magari yabaki salama barabarani.",
         },
         {
-          title: "Mazungumzo Salama (Elixir Phoenix)",
+          title: "Mazungumzo na Simu Salama Ndani ya Mfumo",
           desc: "Mawasiliano ya moja kwa moja na simu ndani ya mfumo bila kufichua namba binafsi za wateja au wamiliki.",
         },
         {
@@ -649,7 +649,7 @@ const dict = {
             "Malipo ya M-Pesa, Mixx by Yas, Airtel Money na Benki",
             "Mikataba ya kidijitali na PIN ya tarakimu 6",
             "Picha za ukaguzi hata bila intaneti",
-            "Mazungumzo ya moja kwa moja na wateja (Elixir Phoenix)",
+            "Mazungumzo ya moja kwa moja na wateja ndani ya mfumo",
           ],
           ctaType: "auth",
         },
@@ -856,7 +856,7 @@ const dict = {
     },
     messages: {
       title: "Mazungumzo ya Moja kwa Moja",
-      subtitle: "Mawasiliano salama ya papo hapo kupitia Elixir Phoenix.",
+      subtitle: "Mawasiliano salama ya papo hapo, ujumbe wa sauti na simu.",
       conversations: "Mazungumzo",
       verifiedHosts: "Wamiliki Waliothibitishwa",
       selectThread: "Chagua mazungumzo au mmiliki kuanza kuwasiliana.",

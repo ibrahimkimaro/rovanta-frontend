@@ -96,8 +96,17 @@ export function VehicleCard({
             </div>
           </div>
           <div className="flex items-center gap-1 text-xs font-semibold text-[#0A0A0A] dark:text-white shrink-0">
-            <Star className="h-3.5 w-3.5 fill-current" />
-            <span className="tabular-nums">{Number(vehicle.rating_avg).toFixed(2)}</span>
+            {vehicle.trips_count > 0 ? (
+              <>
+                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <span className="tabular-nums">{Number(vehicle.rating_avg).toFixed(1)}</span>
+                <span className="text-[11px] font-normal text-neutral-400">({vehicle.trips_count})</span>
+              </>
+            ) : (
+              <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-600 dark:bg-zinc-800 dark:text-zinc-300">
+                New Listing
+              </span>
+            )}
           </div>
         </div>
 

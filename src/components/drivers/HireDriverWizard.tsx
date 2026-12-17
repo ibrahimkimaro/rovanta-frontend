@@ -22,7 +22,7 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
-import { apiFetch, getApiUrl, Vehicle } from "@/lib/api";
+import { apiFetch, getApiUrl, resolveMediaUrl, Vehicle } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import { useI18n } from "@/lib/i18n";
@@ -43,9 +43,7 @@ const PAYMENT_METHODS = ["M-Pesa", "Airtel Money", "Mixx by Yas", "HaloPesa", "B
 const HIRE_DRAFT_STORAGE_KEY = "rovanta_hire_driver_draft_v1";
 
 function resolveUrl(url?: string | null): string | null {
-  if (!url) return null;
-  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/images/")) return url;
-  return `${getApiUrl()}${url.startsWith("/") ? "" : "/"}${url}`;
+  return resolveMediaUrl(url);
 }
 
 export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {

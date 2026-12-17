@@ -73,6 +73,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/legal" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
+                  Terms, Privacy &amp; Policies
+                </Link>
+              </li>
+              <li>
                 <Link href="/auth" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
                   {t.nav.signIn}
                 </Link>
@@ -83,7 +88,12 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} ROVANTA Mobility Tanzania. {t.footer.rights}</p>
-          <p>M-Pesa · Mixx by Yas · Airtel Money · Corporate LPO · LATRA Compliant</p>
+          <p>
+            <Link href="/legal" className="hover:underline">
+              Terms &amp; PDPA 2022 Privacy
+            </Link>{" "}
+            · Direct M-Pesa, Airtel Money, Mixx by Yas, HaloPesa &amp; Cash
+          </p>
         </div>
       </div>
     </footer>

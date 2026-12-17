@@ -424,21 +424,30 @@ function DriverPortalInner() {
         {renderSidebar()}
       </aside>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer — Crisp Non-Bouncing Slide */}
       <AnimatePresence>
         {drawerOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setDrawerOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+              onClick={() => setDrawerOpen(false)}
+            />
             <motion.aside
-              initial={{ x: -280 }}
+              initial={{ x: "-100%" }}
               animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              className="rv-surface relative z-10 h-full w-72 max-w-[85vw] border-r shadow-2xl"
+              exit={{ x: "-100%" }}
+              transition={{ type: "tween", duration: 0.22, ease: "easeOut" }}
+              className="relative z-10 h-full w-72 max-w-[82vw] overflow-y-auto border-r border-neutral-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111113]"
             >
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="absolute right-3 top-3 rounded-full p-1.5 text-neutral-400"
+                aria-label="Close navigation menu"
+                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

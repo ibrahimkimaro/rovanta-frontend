@@ -33,7 +33,7 @@ import {
   FileSignature,
   Camera,
 } from "lucide-react";
-import { apiFetch, FALLBACK_VEHICLES, Vehicle } from "@/lib/api";
+import { apiFetch, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -127,7 +127,8 @@ export default function HomePage() {
   const { t } = useI18n();
   const { formatPrice } = useCurrency();
 
-  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [categories, setCategories] = useState<VehicleCategoryOption[]>(ALL_VEHICLE_CATEGORIES);
   const [livePlans, setLivePlans] = useState<
     Array<{
@@ -175,9 +176,10 @@ export default function HomePage() {
   useEffect(() => {
     apiFetch<Vehicle[]>("/api/vehicles")
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setVehicles(data);
+        if (Array.isArray(data)) setVehicles(data);
       })
-      .catch(() => { });
+      .catch(() => { })
+      .finally(() => setLoadingVehicles(false));
     apiFetch<{ categories?: VehicleCategoryOption[] }>("/api/vehicles/categories")
       .then((res) => {
         if (Array.isArray(res?.categories) && res.categories.length > 0) {
@@ -687,11 +689,37 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.slice(0, 6).map((v, i) => (
-            <VehicleCard key={v.id} vehicle={v} index={i} />
-          ))}
-        </div>
+        {loadingVehicles ? (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((k) => (
+              <div
+                key={k}
+                className="h-80 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-zinc-800 dark:bg-zinc-900"
+              />
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-dashed border-neutral-300 bg-white py-14 text-center dark:border-zinc-800 dark:bg-[#111113]">
+            <p className="font-display text-base font-semibold">
+              No live verified vehicles in this category yet
+            </p>
+            <p className="mt-1 text-xs text-neutral-500">
+              Own a vehicle in Tanzania? Create an Owner account to list your real verified vehicle here.
+            </p>
+            <Link
+              href="/auth?mode=register"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
+            >
+              List Your Vehicle <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.slice(0, 6).map((v, i) => (
+              <VehicleCard key={v.id} vehicle={v} index={i} />
+            ))}
+          </div>
+        )}
 
         <div className="mt-10 flex justify-center">
           <Link
@@ -1105,10 +1133,67 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. FAQ ACCORDION */}
+      {/* 8.7 VERIFIED BY ROVANTA & FIRST-BOOKING PROTECTION */}
+      <section className="border-t border-neutral-200 bg-white py-14 dark:border-zinc-800 dark:bg-[#09090B]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="rounded-3xl border border-neutral-200 bg-[#FAFAFA] p-6 dark:border-zinc-800 dark:bg-[#111113] lg:col-span-7 sm:p-7">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
+                Verified by ROVANTA Standard
+              </p>
+              <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight sm:text-2xl">
+                Exactly what our compliance team checks manually
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                Uploading a document never auto-verifies an account. Every badge on ROVANTA represents a real manual compliance check under Tanzania&apos;s Personal Data Protection Act, 2022.
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+                {[
+                  { title: "NIDA Identity Check", desc: "Official 20-digit Tanzania NIDA format & ID card review." },
+                  { title: "Driving Licence Check", desc: "Licence classes (A–E), photo authenticity & expiry tracking." },
+                  { title: "Commercial Insurance", desc: "Active hire-and-reward cover checked before listing approval." },
+                  { title: "LATRA Compliance", desc: "Commercial operating permit review with automatic expiry pause." },
+                ].map((b) => (
+                  <div key={b.title} className="rounded-2xl border border-neutral-200/80 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#0A0A0A] dark:text-white">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                      {b.title}
+                    </p>
+                    <p className="mt-1 text-[11px] text-neutral-500 dark:text-zinc-400">{b.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-3xl border border-[#0A0A0A] bg-[#0A0A0A] p-6 text-white dark:border-zinc-700 dark:bg-[#111113] lg:col-span-5 sm:p-7">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5" /> First-Booking Protection
+                </span>
+                <h3 className="mt-3 font-display text-xl font-bold tracking-tight">
+                  Our Booking Safety Promise
+                </h3>
+                <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
+                  If a verified owner cancels your confirmed booking unexpectedly, ROVANTA actively helps match you with a comparable verified vehicle at no extra platform fee — or supports your direct refund dispute with full signed agreement and receipt audit trails.
+                </p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4">
+                <Link
+                  href="/legal"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0A0A0A] hover:opacity-90"
+                >
+                  Terms, PDPA Privacy &amp; Policies <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAQ ACCORDION (All answers always in HTML DOM for SEO & screen readers) */}
       <section
         id="faq"
-        className="border-t border-neutral-200 bg-[#FAFAFA] py-24 dark:border-zinc-800 dark:bg-[#111113]"
+        className="border-t border-neutral-200 bg-[#FAFAFA] py-20 dark:border-zinc-800 dark:bg-[#111113]"
       >
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
@@ -1128,6 +1213,7 @@ export default function HomePage() {
                 <div key={idx}>
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer"
                   >
@@ -1139,21 +1225,17 @@ export default function HomePage() {
                         }`}
                     />
                   </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                        className="overflow-hidden"
-                      >
-                        <p className="px-6 pb-5 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
-                          {faq.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    className={`grid transition-all duration-200 ease-out ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="px-6 pb-5 text-sm leading-relaxed text-neutral-600 dark:text-zinc-400">
+                        {faq.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}
@@ -1189,17 +1271,38 @@ export default function HomePage() {
 
             <div className="mt-8 space-y-4 text-sm">
               {[
-                { icon: MapPin, title: t.home.contactDar, sub: t.home.contactDarAddr },
-                { icon: MapPin, title: t.home.contactArusha, sub: t.home.contactArushaAddr },
-                { icon: Phone, title: "+255 628 726 374 · WhatsApp & Voice", sub: t.home.contactHours },
-                { icon: Mail, title: "no-reply@mail.homeproofolio.com", sub: t.home.contactDirect },
+                { icon: MapPin, title: t.home.contactDar, sub: t.home.contactDarAddr, href: undefined },
+                { icon: MapPin, title: t.home.contactArusha, sub: t.home.contactArushaAddr, href: undefined },
+                {
+                  icon: Phone,
+                  title: "+255 628 726 374 · WhatsApp & Voice",
+                  sub: t.home.contactHours,
+                  href: "https://wa.me/255628726374",
+                },
+                {
+                  icon: Mail,
+                  title: "support@rovanta.co.tz",
+                  sub: t.home.contactDirect,
+                  href: "mailto:support@rovanta.co.tz",
+                },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
                     <item.icon className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="font-semibold text-white">{item.title}</p>
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.href.startsWith("http") ? "_blank" : undefined}
+                        rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        className="font-semibold text-white underline-offset-4 hover:underline"
+                      >
+                        {item.title}
+                      </a>
+                    ) : (
+                      <p className="font-semibold text-white">{item.title}</p>
+                    )}
                     <p className="text-xs text-zinc-400">{item.sub}</p>
                   </div>
                 </div>
