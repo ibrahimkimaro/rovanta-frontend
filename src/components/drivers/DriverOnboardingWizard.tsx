@@ -497,6 +497,11 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
     }
   };
 
+  const nidaVerifiedSynced =
+    profile.identity_verified || (profile as DriverFullProfile & { nida_verification_status?: string }).nida_verification_status === "VERIFIED";
+  const licenceVerifiedSynced =
+    (profile as DriverFullProfile & { licence_verification_status?: string }).licence_verification_status === "VERIFIED";
+
   const STEPS: Array<{
     id: KycStep;
     title: string;
@@ -513,13 +518,13 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
       id: "B",
       title: lang === "sw" ? "Uthibitisho wa NIDA" : "NIDA / ID",
       icon: IdCard,
-      done: nidaSubmittedAdmin || Boolean(docNumber.trim() && hasFront),
+      done: nidaVerifiedSynced || nidaSubmittedAdmin || Boolean(docNumber.trim() && hasFront),
     },
     {
       id: "C",
       title: lang === "sw" ? "Leseni ya Udereva" : "Driving Licence",
       icon: CreditCard,
-      done: licSubmittedAdmin || Boolean(licNumber.trim() && hasLicPhoto && licExpiry),
+      done: licenceVerifiedSynced || licSubmittedAdmin || Boolean(licNumber.trim() && hasLicPhoto && licExpiry),
     },
     {
       id: "D",
@@ -738,6 +743,17 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
             </p>
           </div>
 
+          {nidaVerifiedSynced && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span>
+                {lang === "sw"
+                  ? "NIDA yako tayari imethibitishwa kwenye akaunti yako ya ROVANTA na imesawazishwa hapa! Unaweza kuendelea moja kwa moja Hatua C."
+                  : "Your NIDA is already verified on your ROVANTA account and synced here automatically! You can continue directly to Step C."}
+              </span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="text-xs font-semibold">
               {lang === "sw" ? "Aina ya Kitambulisho *" : "Identity Document Type *"}
@@ -842,6 +858,17 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
                 : "Your Driving Licence details and card photos are sent directly to Admin's Verification Queue for preview & approval."}
             </p>
           </div>
+
+          {licenceVerifiedSynced && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <ShieldCheck className="h-4 w-4 shrink-0" />
+              <span>
+                {lang === "sw"
+                  ? "Leseni yako ya Udereva tayari imethibitishwa kwenye akaunti yako ya ROVANTA na imesawazishwa hapa!"
+                  : "Your Driving Licence is already verified on your ROVANTA account and synced here automatically!"}
+              </span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs font-semibold">

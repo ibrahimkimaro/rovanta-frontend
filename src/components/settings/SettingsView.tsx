@@ -178,6 +178,7 @@ export function SettingsView({
   const { user } = useAuth();
   const { lang } = useI18n();
   const [tab, setTab] = useState<SettingsTab>("account");
+  const [accountSubTab, setAccountSubTab] = useState<"profile" | "kyc" | "payment">("profile");
 
   if (!user) return null;
 
@@ -250,11 +251,55 @@ export function SettingsView({
 
         <div className="min-w-0 space-y-5">
           {tab === "account" && (
-            <>
-              <AccountSection user={user} portalRole={portalRole} onUserUpdated={onUserUpdated} />
-              <DocumentVerificationCard portalRole={portalRole} />
-              {portalRole === "owner" && <OwnerPaymentProfileCard />}
-            </>
+            <div className="space-y-4">
+              {/* Compact Sub-Tab Switcher (No Endless Scrolling for Owner / Renter / Driver) */}
+              <div className="rv-surface flex flex-wrap items-center gap-1.5 rounded-2xl border p-2 shadow-xs">
+                <button
+                  type="button"
+                  onClick={() => setAccountSubTab("profile")}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    accountSubTab === "profile"
+                      ? "bg-[#0A0A0A] text-white shadow-sm dark:bg-white dark:text-[#0A0A0A]"
+                      : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+                  }`}
+                >
+                  <UserRound className="h-3.5 w-3.5" />
+                  {lang === "sw" ? "A. Taarifa za Wasifu" : "A. Profile Details"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountSubTab("kyc")}
+                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                    accountSubTab === "kyc"
+                      ? "bg-[#0A0A0A] text-white shadow-sm dark:bg-white dark:text-[#0A0A0A]"
+                      : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+                  }`}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {lang === "sw" ? "B. Uthibitisho & KYC" : "B. Verification & KYC"}
+                </button>
+                {portalRole === "owner" && (
+                  <button
+                    type="button"
+                    onClick={() => setAccountSubTab("payment")}
+                    className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                      accountSubTab === "payment"
+                        ? "bg-[#0A0A0A] text-white shadow-sm dark:bg-white dark:text-[#0A0A0A]"
+                        : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:bg-zinc-900"
+                    }`}
+                  >
+                    <Smartphone className="h-3.5 w-3.5" />
+                    {lang === "sw" ? "C. Namba ya Malipo" : "C. Payment Profile"}
+                  </button>
+                )}
+              </div>
+
+              {accountSubTab === "profile" && (
+                <AccountSection user={user} portalRole={portalRole} onUserUpdated={onUserUpdated} />
+              )}
+              {accountSubTab === "kyc" && <DocumentVerificationCard portalRole={portalRole} />}
+              {accountSubTab === "payment" && portalRole === "owner" && <OwnerPaymentProfileCard />}
+            </div>
           )}
           {tab === "security" && <SecuritySection portalRole={portalRole} />}
           {tab === "appearance" && <AppearanceSection portalRole={portalRole} />}

@@ -395,6 +395,7 @@ export function DocumentVerificationCard({
 
   const openSecurePreview = async (doc: UserVerificationDoc, side: "front" | "back") => {
     if (!token) return;
+    setMsgErr(null);
     try {
       const res = await apiFetch<{ url: string }>(
         `/api/verifications/${doc.id}/access-ticket?side=${side}`,
@@ -402,17 +403,27 @@ export function DocumentVerificationCard({
         token
       );
       const rawUrl = `${getApiUrl()}${res.url}`;
-      const fileRes = await fetch(rawUrl);
-      if (!fileRes.ok) throw new Error("Could not open secure preview");
-      const blob = await fileRes.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const mime = blob.type || fileRes.headers.get("content-type") || (side === "front" ? doc.image_mime : doc.back_image_mime);
+      const fileRes = await fetch(rawUrl, { credentials: "omit" });
+      if (!fileRes.ok) {
+        const errBody = (await fileRes.json().catch(() => null)) as { detail?: string } | null;
+        throw new Error(errBody?.detail || "Could not decrypt document from vault");
+      }
+      const expectedMime = (side === "front" ? doc.image_mime : doc.back_image_mime) || "";
+      const headerMime = (fileRes.headers.get("content-type") || "").split(";")[0].trim();
+      const resolvedMime =
+        headerMime && headerMime !== "application/octet-stream"
+          ? headerMime
+          : expectedMime || "image/jpeg";
+      const buf = await fileRes.arrayBuffer();
+      if (!buf.byteLength) throw new Error("Document file is empty");
+      const typedBlob = new Blob([buf], { type: resolvedMime });
+      const blobUrl = URL.createObjectURL(typedBlob);
       setSecurePreview((prev) => {
         if (prev?.url?.startsWith("blob:")) URL.revokeObjectURL(prev.url);
         return {
           url: blobUrl,
           title: `${doc.doc_label} (${side === "front" ? "Front" : "Back"})`,
-          mime,
+          mime: resolvedMime,
         };
       });
     } catch (e) {
@@ -886,23 +897,47 @@ export function DocumentVerificationCard({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-zinc-800">
-              <span className="text-xs font-semibold">{securePreview.title} · Encrypted Vault</span>
-              <button
-                type="button"
-                onClick={closeSecurePreview}
-                className="rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-zinc-800 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <span className="truncate text-xs font-semibold">{securePreview.title} · Encrypted Vault</span>
+              <div className="flex items-center gap-2">
+                <a
+                  href={securePreview.url}
+                  download={securePreview.mime?.includes("pdf") ? "document.pdf" : "document-preview.webp"}
+                  className="rounded-lg border border-neutral-200 px-2.5 py-1 text-[11px] font-semibold hover:bg-neutral-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+                >
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={closeSecurePreview}
+                  className="rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-zinc-800 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-neutral-100 p-4 dark:bg-zinc-950">
+            <div className="flex min-h-[280px] max-h-[75vh] items-center justify-center overflow-auto bg-neutral-100 p-4 dark:bg-zinc-950">
               {securePreview.mime?.includes("pdf") ? (
-                <iframe src={securePreview.url} title={securePreview.title} className="h-[68vh] w-full rounded-lg bg-white" />
+                <div className="flex w-full flex-col items-center gap-3">
+                  <object
+                    data={securePreview.url}
+                    type="application/pdf"
+                    className="h-[64vh] w-full rounded-lg bg-white"
+                  >
+                    <iframe
+                      src={securePreview.url}
+                      title={securePreview.title}
+                      className="h-[64vh] w-full rounded-lg bg-white"
+                    />
+                  </object>
+                  <p className="text-[11px] text-neutral-500">
+                    On mobile browsers, tap <strong>Download</strong> above if your browser does not render inline PDFs.
+                  </p>
+                </div>
               ) : (
                 <img
                   src={securePreview.url}
                   alt={securePreview.title}
-                  className="max-h-[70vh] rounded-lg object-contain shadow"
+                  className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain shadow"
                 />
               )}
             </div>
