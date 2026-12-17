@@ -25,6 +25,17 @@ export const API_URL = getApiUrl();
 
 export function resolveMediaUrl(url?: string | null): string | null {
   if (!url) return null;
+  // Auto-heal private S3 API URLs (*.r2.cloudflarestorage.com/uploads/...) through our cached public media proxy
+  const r2ApiIdx = url.indexOf(".r2.cloudflarestorage.com/");
+  if (r2ApiIdx !== -1) {
+    const afterHost = url.slice(r2ApiIdx + ".r2.cloudflarestorage.com/".length).replace(/^\/+/, "");
+    // Strip optional bucket name prefix if present before uploads/
+    const uploadsIdx = afterHost.indexOf("uploads/");
+    const key = uploadsIdx !== -1 ? afterHost.slice(uploadsIdx) : afterHost;
+    if (key.startsWith("uploads/")) {
+      return `${getApiUrl()}/api/uploads/public/${key}`;
+    }
+  }
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("/images/")) {
     return url;
   }

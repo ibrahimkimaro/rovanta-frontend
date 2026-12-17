@@ -21,7 +21,8 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { getApiUrl, apiFetch, Vehicle } from "@/lib/api";
+import { getApiUrl, apiFetch, resolveMediaUrl, Vehicle } from "@/lib/api";
+import { ImageCropDialog } from "@/components/media/ImageCropDialog";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
 import {
@@ -100,6 +101,7 @@ export function VehicleEditorDialog({
   const [catGroup, setCatGroup] = useState<string>("All");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [cropQueue, setCropQueue] = useState<File[]>([]);
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -257,33 +259,36 @@ export function VehicleEditorDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
-  const uploadFiles = async (files: FileList | null) => {
-    if (!files || !files.length || !token) return;
+  const uploadSingleFile = async (file: File) => {
+    if (!token) return;
     setUploading(true);
     setError(null);
     try {
-      const urls: string[] = [];
-      for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append("file", file);
-        const res = await fetch(`${getApiUrl()}/api/uploads/vehicle-photo`, {
-          method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
-          body: fd,
-        });
-        if (!res.ok) {
-          const d = await res.json().catch(() => ({}));
-          throw new Error(d.detail || "Photo upload failed");
-        }
-        const data = await res.json();
-        urls.push(data.url);
+      const fd = new FormData();
+      fd.append("file", file, file.name);
+      const res = await fetch(`${getApiUrl()}/api/uploads/vehicle-photo`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd,
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error(d.detail || "Photo upload failed");
       }
-      setPhotos((prev) => [...prev, ...urls]);
+      const data = await res.json();
+      setPhotos((prev) => [...prev, data.url]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setUploading(false);
     }
+  };
+
+  const queueFilesForCrop = (files: FileList | null) => {
+    if (!files || !files.length) return;
+    const valid = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (!valid.length) return;
+    setCropQueue((prev) => [...prev, ...valid]);
   };
 
   const toggleFeature = (feat: string) => {
@@ -584,7 +589,7 @@ export function VehicleEditorDialog({
                   onDrop={(e) => {
                     e.preventDefault();
                     setDragOver(false);
-                    uploadFiles(e.dataTransfer.files);
+                    queueFilesForCrop(e.dataTransfer.files);
                   }}
                   className={`rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
                     dragOver
@@ -594,18 +599,23 @@ export function VehicleEditorDialog({
                 >
                   <UploadCloud className="mx-auto h-8 w-8 text-neutral-400" />
                   <p className="mt-2 text-xs font-semibold">
-                    {uploading ? "Uploading vehicle photos…" : "Drag & drop exterior, interior & dashboard photos"}
+                    {uploading ? "Uploading optimized HD WebP photo…" : "Drag & drop exterior, interior & dashboard photos"}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-neutral-500">JPG, PNG, or WEBP up to 8 MB each</p>
+                  <p className="mt-0.5 text-[11px] text-neutral-500">
+                    Align &amp; crop before upload · Auto-compressed to fast HD WebP (~150–250 KB)
+                  </p>
                   <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]">
                     {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-                    Select Photos
+                    Select &amp; Align Photos
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       multiple
                       className="hidden"
-                      onChange={(e) => uploadFiles(e.target.files)}
+                      onChange={(e) => {
+                        queueFilesForCrop(e.target.files);
+                        e.target.value = "";
+                      }}
                     />
                   </label>
                 </div>
@@ -627,7 +637,7 @@ export function VehicleEditorDialog({
                               : "border-transparent hover:border-neutral-400"
                           }`}
                         >
-                          <img src={url} alt="" className="h-full w-full object-cover" />
+                          <img src={resolveMediaUrl(url) || url} alt="" className="h-full w-full object-cover" />
                           {idx === 0 && (
                             <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-[#0A0A0A]/85 px-2 py-0.5 text-[9px] font-bold text-white">
                               <Star className="h-2.5 w-2.5 fill-current" /> COVER
@@ -1002,6 +1012,21 @@ export function VehicleEditorDialog({
           </div>
         </motion.div>
       </div>
+
+      <ImageCropDialog
+        file={cropQueue[0] || null}
+        shape="landscape"
+        title={
+          cropQueue.length > 1
+            ? `Align & Optimize Vehicle Photo (1 of ${cropQueue.length})`
+            : "Align & Optimize Vehicle Photo"
+        }
+        onCancel={() => setCropQueue((prev) => prev.slice(1))}
+        onConfirm={(optimized) => {
+          setCropQueue((prev) => prev.slice(1));
+          void uploadSingleFile(optimized);
+        }}
+      />
     </AnimatePresence>
   );
 }

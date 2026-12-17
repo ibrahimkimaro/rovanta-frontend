@@ -27,7 +27,8 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { apiFetch, getApiUrl, UserPublic } from "@/lib/api";
+import { apiFetch, getApiUrl, resolveMediaUrl, UserPublic } from "@/lib/api";
+import { ImageCropDialog } from "@/components/media/ImageCropDialog";
 import { OwnerPaymentProfileCard } from "@/components/payments/OwnerPaymentProfileCard";
 import { DocumentVerificationCard } from "@/components/settings/DocumentVerificationCard";
 import { useAuth } from "@/lib/auth";
@@ -265,6 +266,7 @@ function AccountSection({
   const [nidaDoc, setNidaDoc] = useState(user.nida_or_passport || "");
   const [licenceDoc, setLicenceDoc] = useState(user.driving_licence_no || "");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -340,14 +342,20 @@ function AccountSection({
     }
   };
 
-  const resolvedAvatar = avatarUrl
-    ? avatarUrl.startsWith("http") || avatarUrl.startsWith("/images/")
-      ? avatarUrl
-      : `${getApiUrl()}${avatarUrl}`
-    : null;
+  const resolvedAvatar = avatarUrl ? resolveMediaUrl(avatarUrl) : null;
 
   return (
     <>
+      <ImageCropDialog
+        file={pendingAvatarFile}
+        shape="circle"
+        title="Align & Optimize Profile Photo"
+        onCancel={() => setPendingAvatarFile(null)}
+        onConfirm={(optimized) => {
+          setPendingAvatarFile(null);
+          void handlePhotoUpload(optimized);
+        }}
+      />
       <Section
         title="Account role & verification"
         hint="Your verified account details are reused across vehicle rentals, professional driver bookings, and receipts."
@@ -384,7 +392,7 @@ function AccountSection({
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) handlePhotoUpload(f);
+                if (f) setPendingAvatarFile(f);
                 e.target.value = "";
               }}
             />
