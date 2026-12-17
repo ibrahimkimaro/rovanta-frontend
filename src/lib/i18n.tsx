@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { getCookie, setCookie } from "./cookies";
 
 export type Lang = "en" | "sw";
 
@@ -20,10 +21,10 @@ const dict = {
       signOut: "Sign Out",
     },
     hero: {
-      eyebrow: "Tanzania Vehicle Rental Marketplace & Fleet OS",
-      title: "The operating system for trusted vehicle rentals in Tanzania.",
+      eyebrow: "Tanzania Vehicle Rental & Pro Driver Marketplace",
+      title: "Rent any verified vehicle or hire a professional driver across Tanzania.",
       subtitle:
-        "ROVANTA connects verified car owners, safari fleets, and corporate travelers on one disciplined platform — combining discovery, mobile money deposit custody, digital contracts, 6-digit PIN handovers, and live masked chat.",
+        "ROVANTA connects renters, verified vehicle owners, and vetted professional drivers on one secure platform — covering cars, trucks, motorcycles, boats & aircraft, direct Mobile Money or Cash payments with QR receipts, digital agreements, live GPS tracking, and encrypted chat & video calls.",
       cityLabel: "City",
       allCities: "All Tanzania",
       categoryLabel: "Vehicle Type",
@@ -35,60 +36,60 @@ const dict = {
       searchBtn: "Search Vehicles",
     },
     trust: {
-      verified: "NIDA & TIN Verified Hosts",
-      compliance: "LATRA & Commercial Insurance Auto-Check",
-      payments: "M-Pesa, Mixx by Yas, Airtel Money & LPO",
-      handover: "6-Digit Handover PIN & Deposit Custody",
+      verified: "PDPC 2022 NIDA & Licence Verified",
+      compliance: "LATRA & Commercial Insurance Checks",
+      payments: "Direct M-Pesa, Airtel, Mixx, HaloPesa & Cash",
+      handover: "Digital Agreements, QR Receipts & 6-Digit PIN",
     },
     home: {
       // Interactive System Walkthrough
-      systemEyebrow: "Inside The Platform",
-      systemTitle: "Understand how ROVANTA works end-to-end in 4 clear steps.",
+      systemEyebrow: "How ROVANTA Works",
+      systemTitle: "Understand everything ROVANTA offers in 4 clear steps.",
       systemSub:
-        "Not just a car listing directory. ROVANTA manages the entire rental lifecycle from discovery to return inspection and Police e-Fine reconciliation.",
+        "More than a listing site. ROVANTA manages vehicle rentals across land, sea & air plus Professional Driver hiring — from discovery and direct payment confirmation to signed agreements, live GPS tracking, and encrypted communication.",
       systemStages: [
         {
           step: "01",
-          tag: "Discovery & Share Links",
-          title: "Verified vehicles with explicit routes & WhatsApp QR pages",
-          desc: "Every approved vehicle gets its own public page, QR code, and operating-zone badge (City Only, Upcountry Paved, Safari National Parks, or COMESA Cross-Border). Owners can share links directly on WhatsApp.",
+          tag: "Vehicles, Pro Drivers & QR Storefronts",
+          title: "Rent any verified vehicle or hire a vetted driver for your own car",
+          desc: "Search verified cars, SUVs, safari 4x4s, trucks, motorcycles, tractors, boats, and aircraft across all 31 regions of Tanzania — or use our Uber-style GPS map to hire a verified Professional Driver to drive your own vehicle. Every owner also gets a shareable QR Fleet Storefront link.",
           bullets: [
-            "Verified NIDA/TIN owners & LATRA compliance badges",
-            "Live TZS & USD daily, weekly, and monthly pricing",
-            "Selectable Safari add-ons (rooftop tents, 12V fridges, child seats)",
+            "Manually verified NIDA, Driving Licence, TIN & LATRA compliance",
+            "Live TZS & USD daily, weekly, and monthly pricing with availability status",
+            "Public Owner Fleet links & QR codes ready to share on WhatsApp",
           ],
         },
         {
           step: "02",
-          tag: "Booking & Deposit Custody",
-          title: "Itemized checkout via Tanzanian Mobile Money or Corporate LPO",
-          desc: "Renters see base fare, chauffeur fees, one-way Dar–Arusha relocation fees, and refundable security deposit upfront. Security deposits are segregated from rental payouts for complete transparency.",
+          tag: "Direct Payments & Official QR Receipts",
+          title: "Pay owners & drivers directly via Mobile Money or Cash — verified cleanly",
+          desc: "View the owner's or driver's registered M-Pesa, Airtel Money, Mixx by Yas, or HaloPesa details (or choose Cash), pay directly, and submit your payment proof. Once the owner confirms receipt, ROVANTA issues a verifiable digital QR receipt.",
           bullets: [
-            "M-Pesa, Mixx by Yas, Airtel Money, HaloPesa & Bank transfers",
-            "NGO, Embassy & Enterprise LPO monthly billing workflow",
-            "Masked Elixir Phoenix live chat before & after confirmation",
+            "Zero hidden gateway markups — direct Mobile Money & Cash transparency",
+            "Owner-confirmed payment ledger with immutable audit history",
+            "Instant official QR digital receipts downloadable as PDF",
           ],
         },
         {
           step: "03",
-          tag: "Contracts & 6-Digit Handover Lock",
-          title: "Digital signing + physical PIN activation starts the server timer",
-          desc: "Both parties sign an immutable rental agreement (Passkey or OTP). At physical pickup, the renter presents a 6-digit Handover PIN to the owner — locking the exact start time and return deadline on our server.",
+          tag: "Digital Agreements & 6-Digit Handover PIN",
+          title: "Both parties sign digitally + physical PIN starts the server countdown",
+          desc: "Owners generate vehicle-specific terms and both parties sign digitally (signature pad + OTP or Passkey). The rental countdown only begins once payment is confirmed and the 6-digit physical Handover PIN is verified on our server.",
           bullets: [
-            "Cryptographically hashed rental agreements & COMESA border letters",
-            "Server-authoritative countdown immune to phone clock tampering",
-            "Automated return alerts at 24h, 6h, 2h, and 30m before deadline",
+            "Vehicle-specific agreements with SHA-256 tamper protection",
+            "Server-authoritative return timer immune to phone clock tampering",
+            "One-tap Face ID / Fingerprint Passkey sign-in & multi-role account switching",
           ],
         },
         {
           step: "04",
-          tag: "Inspections & Police e-Fines",
-          title: "Offline photo inspections & 14-day traffic fine reconciliation",
-          desc: "Capture handover and return photos even in basement garages or remote Serengeti lodges — data syncs automatically. Owners have a post-return window to reconcile verified Tanzania Police e-Fines from the held deposit.",
+          tag: "Live GPS, Encrypted Calls & ROVANTA AI",
+          title: "Handover inspections, live trip tracking, encrypted video calls & AI help",
+          desc: "Complete before-and-after vehicle inspections, track active Pro Driver trips live on the map, message or make encrypted HD voice & video calls inside the app, and ask ROVANTA AI in English or Kiswahili to find nearby vehicles or drivers.",
           bullets: [
-            "Side-by-side handover vs. return damage & fuel proof",
-            "Verified Police e-Fine deductions tied to active rental timestamps",
-            "Permanent Rental & Vehicle Passports rewarding trusted users",
+            "Before/after handover photo checklists & live GPS route tracking",
+            "Encrypted real-time chat, voice notes & HD WebRTC video calls",
+            "Privacy-first PDPC 2022 encrypted document vault with deletion control",
           ],
         },
       ],
@@ -122,25 +123,25 @@ const dict = {
         },
       ],
       // 3 Markets
-      pillarsEyebrow: "Built For Three High-Value Markets",
-      pillarsTitle: "One system for everyday drivers, safari expeditions, and corporate fleets.",
+      pillarsEyebrow: "Three Complete Mobility Services",
+      pillarsTitle: "One platform for vehicle rentals, professional drivers, and fleet businesses.",
       pillarsSub:
-        "Engineered specifically around how people, tourists, NGOs, and companies actually move across Tanzania.",
+        "Switch seamlessly between Renter, Fleet Owner, and Professional Driver accounts inside one ROVANTA profile.",
       pillars: [
         {
-          tag: "Personal & Diaspora",
-          title: "Verified Everyday & Executive Rentals",
-          desc: "Clean SUVs, hybrids, and sedans in Dar es Salaam, Dodoma, and Zanzibar with instant mobile money checkout and deposit protection.",
+          tag: "All-Vehicle Marketplace",
+          title: "Rent Across Land, Sea & Air",
+          desc: "Book verified cars, SUVs, safari 4x4s, trucks, motorcycles, tractors, boats, and charter aircraft across Tanzania with direct Mobile Money or Cash payment and QR receipts.",
         },
         {
-          tag: "Safari & Overland",
-          title: "Expedition 4x4s & Trip Add-Ons",
-          desc: "Book Land Cruiser 78s and Prados outfitted with rooftop tents, 12V car fridges, dual fuel tanks, one-way Dar–Arusha drop-off, and COMESA packs.",
+          tag: "Hire a Pro Driver",
+          title: "Verified Drivers for Your Own Vehicle",
+          desc: "Need a trusted driver for meetings, events, airport runs, or upcountry trips? Pick pickup & destination on our live GPS map, match with vetted nearby drivers, and track the journey live.",
         },
         {
-          tag: "Corporate & Diplomatic",
-          title: "NGO, Embassy & Enterprise LPO Billing",
-          desc: "Dedicated LPO tracking, chauffeur dispatch with per-diem allowances, consolidated monthly TRA invoicing, and multi-vehicle compliance reports.",
+          tag: "Fleet Owners & Corporate",
+          title: "Owner QR Storefronts & Fleet Operations",
+          desc: "List your fleet, share a public QR storefront link, issue vehicle-specific digital agreements, track LATRA & insurance expiry, and manage direct payments with full audit trails.",
         },
       ],
       fleetHeading: "Live verified vehicles available now",
@@ -472,71 +473,71 @@ const dict = {
       eyebrow: "Soko la Magari na Mfumo wa Usimamizi Tanzania",
       title: "Mfumo kamili wa kukodisha magari kwa uaminifu Tanzania.",
       subtitle:
-        "ROVANTA inaunganisha wamiliki waliothibitishwa, meli za safari, na mashirika kwenye jukwaa moja — ikijumuisha malipo ya simu, ulinzi wa amana, mikataba ya kidijitali, PIN ya tarakimu 6, na mazungumzo ya moja kwa moja.",
+        "ROVANTA inaunganisha wateja, wamiliki wa vyombo waliothibitishwa, na madereva wataalamu kwenye jukwaa moja salama — magari, malori, pikipiki, boti na ndege, malipo ya moja kwa moja kwa Simu au Taslimu yenye risiti za QR, mikataba ya kidijitali, ufuatiliaji wa GPS na simu za video zilizosimbwa.",
       cityLabel: "Mji",
       allCities: "Tanzania Nzima",
-      categoryLabel: "Aina ya Gari",
-      allCategories: "Gari Lolote",
+      categoryLabel: "Aina ya Chombo",
+      allCategories: "Chombo Chochote",
       modeLabel: "Chaguo la Dereva",
       anyMode: "Kuendesha au na Dereva",
       selfDrive: "Endesha Mwenyewe",
       chauffeur: "Na Dereva",
-      searchBtn: "Tafuta Magari",
+      searchBtn: "Tafuta Vyombo",
     },
     trust: {
-      verified: "Wamiliki Waliothibitishwa (NIDA & TIN)",
-      compliance: "Uhakiki wa LATRA na Bima ya Biashara",
-      payments: "M-Pesa, Mixx by Yas, Airtel Money & LPO",
-      handover: "PIN ya Makabidhiano & Ulinzi wa Amana",
+      verified: "Uhakiki wa NIDA & Leseni (PDPC 2022)",
+      compliance: "Ukaguzi wa LATRA na Bima ya Biashara",
+      payments: "M-Pesa, Airtel, Mixx, HaloPesa & Taslimu",
+      handover: "Mikataba ya Kidijitali, Risiti za QR & PIN",
     },
     home: {
-      systemEyebrow: "Ndani ya Mfumo",
-      systemTitle: "Elewa jinsi ROVANTA inavyofanya kazi kwa hatua 4 wazi.",
+      systemEyebrow: "Jinsi ROVANTA Inavyofanya Kazi",
+      systemTitle: "Elewa huduma zote za ROVANTA kwa hatua 4 wazi.",
       systemSub:
-        "Si tovuti ya matangazo pekee. ROVANTA inasimamia mzunguko mzima wa kukodisha kuanzia kutafuta hadi kurudisha gari na faini za Trafiki.",
+        "Zaidi ya tovuti ya matangazo. ROVANTA inasimamia ukodishaji wa vyombo nchi kavu, majini na angani pamoja na kuajiri Dereva Mtaalamu — kuanzia kutafuta, malipo ya moja kwa moja, mikataba, GPS hadi mazungumzo salama.",
       systemStages: [
         {
           step: "01",
-          tag: "Kutafuta & Viungo vya WhatsApp",
-          title: "Magari yaliyothibitishwa yenye mipaka wazi na QR code",
-          desc: "Kila gari linalokubaliwa linapata ukurasa wake wa umma, msimbo wa QR, na eneo linaloruhusiwa (Mjini, Mikoani, Mbugani, au COMESA). Wamiliki hushiriki moja kwa moja WhatsApp.",
+          tag: "Vyombo, Madereva & Kurasa za QR",
+          title: "Kodi chombo chochote au ajiri dereva mtaalamu kwa gari lako",
+          desc: "Tafuta magari, SUV, 4x4 za safari, malori, pikipiki, matrekta, boti na ndege katika mikoa yote 31 ya Tanzania — au tumia ramani yetu ya GPS kuajiri Dereva Mtaalamu aliyethibitishwa. Kila mmiliki pia anapata kiungo cha QR cha meli yake.",
           bullets: [
-            "Wamiliki waliothibitishwa NIDA/TIN na vyeti vya LATRA",
-            "Bei wazi za TZS & USD kwa siku, wiki, na mwezi",
-            "Vifaa vya ziada vya safari (hema la juu, friji ya 12V, kiti cha mtoto)",
+            "Uhakiki wa mikono wa NIDA, Leseni ya Udereva, TIN na LATRA",
+            "Bei wazi za TZS & USD kwa siku, wiki, na mwezi pamoja na hali ya upatikanaji",
+            "Kurasa za umma za mmiliki na misimbo ya QR ya kushiriki WhatsApp",
           ],
         },
         {
           step: "02",
-          tag: "Malipo & Utunzaji wa Amana",
-          title: "Malipo ya uwazi kwa Simu au LPO ya Shirika",
-          desc: "Wateja wanaona gharama halisi za msingi, dereva, kurudisha mji mwingine (Dar–Arusha), na amana inayorejeshwa. Amana hutunzwa tofauti na malipo ya ukodishaji.",
+          tag: "Malipo ya Moja kwa Moja & Risiti za QR",
+          title: "Lipa mmiliki au dereva moja kwa moja kwa Simu au Taslimu",
+          desc: "Ona namba iliyosajiliwa ya mmiliki (M-Pesa, Airtel Money, Mixx by Yas, au HaloPesa) au chagua Taslimu, lipa moja kwa moja, na mmiliki akithibitisha kupokea malipo, ROVANTA hutoa risiti rasmi ya kidijitali yenye QR code.",
           bullets: [
-            "M-Pesa, Mixx by Yas, Airtel Money, HaloPesa na Benki",
-            "Malipo ya kila mwezi ya LPO kwa NGO, Balozi na Makampuni",
-            "Mazungumzo salama ya moja kwa moja (Elixir Phoenix)",
+            "Uwazi kamili bila makato ya siri — malipo ya Simu au Taslimu moja kwa moja",
+            "Kumbukumbu salama ya uthibitisho wa malipo isiyoweza kufutwa kiholela",
+            "Risiti rasmi ya QR inayoweza kupakuliwa kama PDF na kuhakikiwa",
           ],
         },
         {
           step: "03",
-          tag: "Mkataba & PIN ya Tarakimu 6",
-          title: "Kusaini kidijitali + PIN ya makabidhiano kuanzisha muda",
-          desc: "Pande zote husaini mkataba wa kidijitali. Wakati wa kuchukua gari ana kwa ana, mteja hutoa PIN ya tarakimu 6 kwa mmiliki — na seva huanzisha kipima-muda kisichobadilishwa.",
+          tag: "Mikataba ya Kidijitali & PIN ya Tarakimu 6",
+          title: "Pande zote husaini kidijitali + PIN kuanzisha kipima-muda",
+          desc: "Wamiliki huweka masharti maalum ya gari na pande zote husaini kidijitali (saini + OTP au Passkey). Muda wa ukodishaji huanza tu baada ya malipo kuthibitishwa na PIN ya tarakimu 6 ya makabidhiano kuhakikiwa kwenye seva.",
           bullets: [
-            "Mikataba iliyolindwa kisheria na barua za kuvuka mpaka COMESA",
+            "Mikataba maalum ya gari iliyolindwa kwa usimbaji wa SHA-256",
             "Kipima-muda cha seva kisichoweza kuchezewa kwenye simu",
-            "Tahadhari za kurudisha gari saa 24, 6, 2 na dakika 30 kabla",
+            "Kuingia haraka kwa Face ID / Alama ya Kidole na kubadili akaunti kwa urahisi",
           ],
         },
         {
           step: "04",
-          tag: "Ukaguzi & Faini za Trafiki",
-          title: "Picha za ukaguzi bila mtandao & dirisha la siku 14 la e-Fines",
-          desc: "Piga picha za gari hata kwenye gereji au mbugani Serengeti bila intaneti — hupakia zenyewe mtandao ukirudi. Wamiliki huthibitisha faini za Police e-Fines dhidi ya amana.",
+          tag: "GPS ya Moja kwa Moja, Simu za Video & ROVANTA AI",
+          title: "Ukaguzi wa gari, ufuatiliaji wa GPS, simu za video na msaada wa AI",
+          desc: "Kamilisha ukaguzi wa kabla na baada ya safari, fuatilia dereva moja kwa moja kwenye ramani, piga simu za sauti/video za HD zilizosimbwa ndani ya mfumo, na muulize ROVANTA AI kwa Kiswahili au Kiingereza kutafuta vyombo au madereva wa karibu.",
           bullets: [
-            "Ulinganisho wa picha za kabla na baada ya safari",
-            "Kukata faini halali za Trafiki zilizotokea ndani ya muda wa mteja",
-            "Pasipoti ya kudumu ya uaminifu kwa mteja na gari",
+            "Orodha ya ukaguzi wa picha kabla/baada na ramani ya GPS ya moja kwa moja",
+            "Mazungumzo salama, ujumbe wa sauti na simu za video za HD ndani ya programu",
+            "Hifadhi salama ya nyaraka chini ya Sheria ya Ulinzi wa Taarifa Binafsi (PDPC 2022)",
           ],
         },
       ],
@@ -568,25 +569,25 @@ const dict = {
           solution: "Mipaka ya safari ndani ya mkataba na kifurushi rasmi cha kuvuka mpaka (COMESA Yellow Card).",
         },
       ],
-      pillarsEyebrow: "Masoko Matatu Yenye Thamani Kubwa",
-      pillarsTitle: "Mfumo mmoja kwa wasafiri binafsi, safari za utalii, na mashirika.",
+      pillarsEyebrow: "Huduma Tatu Kamili za Usafiri",
+      pillarsTitle: "Jukwaa moja kwa ukodishaji wa vyombo, madereva wataalamu, na wamiliki wa meli.",
       pillarsSub:
-        "Imetengenezwa kuendana na mahitaji halisi ya usafiri na biashara ya magari Tanzania.",
+        "Badili kirahisi kati ya akaunti ya Mteja, Mmiliki wa Magari, na Dereva Mtaalamu ndani ya akaunti moja ya ROVANTA.",
       pillars: [
         {
-          tag: "Binafsi & Diaspora",
-          title: "Magari ya Kiofisi na Safari za Kila Siku",
-          desc: "SUV na magari ya kisasa Dar es Salaam, Dodoma, na Zanzibar kwa malipo ya simu na ulinzi wa amana.",
+          tag: "Soko la Vyombo Vyote",
+          title: "Kodi Nchi Kavu, Majini na Angani",
+          desc: "Kodi magari, SUV, 4x4 za safari, malori, pikipiki, matrekta, boti na ndege zilizothibitishwa Tanzania kwa malipo ya moja kwa moja ya Simu au Taslimu yenye risiti za QR.",
         },
         {
-          tag: "Safari & Utalii 4x4",
-          title: "Magari ya Mbugani na Vifaa vya Ziada",
-          desc: "Land Cruiser 78 na Prado zenye hema la juu, friji ya 12V, kurudisha Dar–Arusha, na nyaraka za COMESA.",
+          tag: "Ajiri Dereva Mtaalamu",
+          title: "Madereva Waliothibitishwa kwa Gari Lako",
+          desc: "Unahitaji dereva mwaminifu kwa mikutano, sherehe, uwanja wa ndege au safari za mikoani? Chagua eneo kwenye ramani yetu ya GPS, linganisha madereva wa karibu na fuatilia safari moja kwa moja.",
         },
         {
-          tag: "Mashirika & Balozi",
-          title: "Malipo ya LPO na Usimamizi wa Meli",
-          desc: "Mfumo wa LPO, madereva wataalamu na posho za safari, ankara za pamoja kila mwezi, na ripoti za vyeti.",
+          tag: "Wamiliki wa Meli & Mashirika",
+          title: "Kurasa za QR za Mmiliki na Usimamizi wa Meli",
+          desc: "Sajili vyombo vyako, shiriki kiungo chako cha QR, tengeneza mikataba maalum ya kidijitali, fuatilia muda wa LATRA na bima, na simamia malipo ya moja kwa moja.",
         },
       ],
       fleetHeading: "Magari yaliyothibitishwa tayari leo",
@@ -908,7 +909,7 @@ interface I18nCtx {
 
 const I18nContext = createContext<I18nCtx>({
   lang: "en",
-  setLang: () => {},
+  setLang: () => { },
   t: dict.en,
 });
 
@@ -916,13 +917,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("rovanta_lang");
+    const saved = getCookie("rovanta_lang") || window.localStorage.getItem("rovanta_lang");
     if (saved === "en" || saved === "sw") setLangState(saved);
   }, []);
 
   const setLang = (l: Lang) => {
     setLangState(l);
     window.localStorage.setItem("rovanta_lang", l);
+    setCookie("rovanta_lang", l, 365);
   };
 
   return (

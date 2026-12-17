@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { getCookie, setCookie } from "./cookies";
 
 export type Currency = "TZS" | "USD";
 const TZS_PER_USD = 2650;
@@ -21,13 +22,14 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("TZS");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("rovanta_currency");
+    const saved = getCookie("rovanta_currency") || window.localStorage.getItem("rovanta_currency");
     if (saved === "TZS" || saved === "USD") setCurrencyState(saved);
   }, []);
 
   const setCurrency = (c: Currency) => {
     setCurrencyState(c);
     window.localStorage.setItem("rovanta_currency", c);
+    setCookie("rovanta_currency", c, 365);
   };
 
   const formatPrice = (amountTzs: number) => {

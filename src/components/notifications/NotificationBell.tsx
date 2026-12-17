@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
@@ -8,7 +9,10 @@ import {
   Check,
   CheckCheck,
   FileSignature,
+  MessageSquare,
   ReceiptText,
+  ShieldCheck,
+  Trash2,
   X,
 } from "lucide-react";
 import { apiFetch, NotificationItem, NotificationsResponse } from "@/lib/api";
@@ -35,6 +39,7 @@ export function NotificationBell({
   onOpenBookings,
   onSyncNeeded,
 }: NotificationBellProps) {
+  const router = useRouter();
   const { token } = useAuth();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<NotificationsResponse>({
@@ -123,6 +128,30 @@ export function NotificationBell({
     };
   }, [open]);
 
+  const resolveNotificationHref = (n: NotificationItem): string | null => {
+    if (n.link && n.link.startsWith("/")) {
+      return n.link;
+    }
+    const kind = (n.kind || "").toLowerCase();
+    const basePortal = portalRole === "owner" ? "/owner" : "/renter";
+    if (kind.includes("payment") || kind.includes("receipt") || kind.includes("billing") || kind.includes("refund")) {
+      return portalRole === "owner" ? "/owner?tab=payments" : n.booking_id ? `/renter/trips/${n.booking_id}` : "/renter?tab=trips";
+    }
+    if (kind.includes("message") || kind.includes("chat")) {
+      return `${basePortal}?tab=messages`;
+    }
+    if (kind.includes("kyc") || kind.includes("verif") || kind.includes("document")) {
+      return `${basePortal}?tab=settings`;
+    }
+    if (kind.includes("driver")) {
+      return portalRole === "owner" ? "/driver?tab=requests" : "/renter?tab=hire_driver";
+    }
+    if (n.booking_id && portalRole === "renter") {
+      return `/renter/trips/${n.booking_id}`;
+    }
+    return null;
+  };
+
   const markRead = async (n: NotificationItem) => {
     if (token && !n.is_read) {
       apiFetch(`/api/notifications/${n.id}/read`, { method: "PATCH" }, token).catch(() => {});
@@ -136,7 +165,36 @@ export function NotificationBell({
     }
     setOpen(false);
     onSyncNeeded?.();
-    onOpenBookings();
+    const targetHref = resolveNotificationHref(n);
+    if (targetHref) {
+      router.push(targetHref);
+    } else {
+      onOpenBookings();
+    }
+  };
+
+  const dismissOne = async (e: React.MouseEvent, notifId: string) => {
+    e.stopPropagation();
+    if (!token) return;
+    setData((prev) => {
+      const removed = prev.notifications.find((item) => item.id === notifId);
+      return {
+        ...prev,
+        unread_count: removed && !removed.is_read ? Math.max(0, prev.unread_count - 1) : prev.unread_count,
+        notifications: prev.notifications.filter((item) => item.id !== notifId),
+      };
+    });
+    apiFetch(`/api/notifications/${notifId}`, { method: "DELETE" }, token).catch(() => {});
+  };
+
+  const clearAll = async () => {
+    if (!token) return;
+    setData((prev) => ({
+      ...prev,
+      unread_count: 0,
+      notifications: [],
+    }));
+    await apiFetch("/api/notifications", { method: "DELETE" }, token).catch(() => {});
   };
 
   const markAllRead = async () => {
@@ -152,8 +210,11 @@ export function NotificationBell({
   const badgeCount = Math.max(data.unread_count, data.pending_requests_count);
 
   const iconForKind = (kind: string) => {
-    if (kind === "agreement_updated" || kind === "agreement_signed") return FileSignature;
-    if (kind === "billing_updated") return ReceiptText;
+    const k = (kind || "").toLowerCase();
+    if (k.includes("agreement")) return FileSignature;
+    if (k.includes("payment") || k.includes("receipt") || k.includes("billing")) return ReceiptText;
+    if (k.includes("message") || k.includes("chat")) return MessageSquare;
+    if (k.includes("kyc") || k.includes("verif")) return ShieldCheck;
     return Car;
   };
 
@@ -196,15 +257,27 @@ export function NotificationBell({
                       : `${data.pending_requests_count} action(s) needed · ${data.total_requests_count} trips`}
                   </p>
                 </div>
-                {data.unread_count > 0 && (
-                  <button
-                    type="button"
-                    onClick={markAllRead}
-                    className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1 text-[10px] font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:hover:border-white cursor-pointer"
-                  >
-                    <CheckCheck className="h-3 w-3" /> Mark read
-                  </button>
-                )}
+                <div className="flex items-center gap-1.5">
+                  {data.unread_count > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      className="inline-flex items-center gap-1 rounded-full border border-neutral-200 px-2.5 py-1 text-[10px] font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:hover:border-white cursor-pointer"
+                    >
+                      <CheckCheck className="h-3 w-3" /> Read
+                    </button>
+                  )}
+                  {data.notifications.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      title="Clear all notifications"
+                      className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="h-3 w-3" /> Clear
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="max-h-96 divide-y divide-neutral-100 overflow-y-auto dark:divide-zinc-800">
@@ -216,11 +289,18 @@ export function NotificationBell({
                   data.notifications.map((n) => {
                     const Icon = iconForKind(n.kind);
                     return (
-                      <button
+                      <div
                         key={n.id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => markRead(n)}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer ${
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            markRead(n);
+                          }
+                        }}
+                        className={`group flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-neutral-50 dark:hover:bg-zinc-900 cursor-pointer ${
                           n.is_read ? "opacity-75" : "bg-sky-50/40 dark:bg-sky-950/20"
                         }`}
                       >
@@ -244,8 +324,19 @@ export function NotificationBell({
                             {n.body}
                           </p>
                         </div>
-                        {!n.is_read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-red-600" />}
-                      </button>
+                        <div className="flex shrink-0 flex-col items-center gap-1.5">
+                          {!n.is_read && <span className="mt-1 h-2 w-2 rounded-full bg-red-600" />}
+                          <button
+                            type="button"
+                            onClick={(e) => dismissOne(e, n.id)}
+                            title="Clear notification"
+                            aria-label="Clear notification"
+                            className="rounded p-0.5 text-neutral-400 opacity-0 transition-opacity hover:bg-neutral-200 hover:text-[#0A0A0A] group-hover:opacity-100 dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
                     );
                   })
                 )}

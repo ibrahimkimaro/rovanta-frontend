@@ -770,7 +770,7 @@ function RenterPortalInner() {
                           <KeyRound className="h-4 w-4 text-sky-300" />
                           <div>
                             <p className="text-[10px] uppercase tracking-wider text-zinc-300">
-                              6-Digit Physical Handover PIN
+                              {lang === "sw" ? "PIN ya Makabidhiano (Tarakimu 6)" : "6-Digit Physical Handover PIN"}
                             </p>
                             <p className="font-mono text-lg font-bold tracking-[0.22em]">
                               {activeTrip.handover_pin}
@@ -784,28 +784,28 @@ function RenterPortalInner() {
                           href={`/renter/trips/${activeTrip.id}`}
                           className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0A0A0A] hover:opacity-90"
                         >
-                          <FileSignature className="h-3.5 w-3.5" /> Open Agreement &amp; Details
+                          <FileSignature className="h-3.5 w-3.5" /> {lang === "sw" ? "Fungua Mkataba na Maelezo" : "Open Agreement & Details"}
                         </Link>
                         <button
                           type="button"
                           onClick={() => setReceiptBooking(activeTrip)}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
                         >
-                          <ReceiptText className="h-3.5 w-3.5" /> Official Receipt
+                          <ReceiptText className="h-3.5 w-3.5" /> {lang === "sw" ? "Risiti Rasmi" : "Official Receipt"}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleExtend(activeTrip, 1)}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
                         >
-                          <PlusCircle className="h-3.5 w-3.5" /> Extend +1 Day
+                          <PlusCircle className="h-3.5 w-3.5" /> {lang === "sw" ? "Ongeza +Siku 1" : "Extend +1 Day"}
                         </button>
                         <button
                           type="button"
                           onClick={() => setInspectionModal({ booking: activeTrip, phase: "handover" })}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
                         >
-                          <ClipboardCheck className="h-3.5 w-3.5" /> Inspection
+                          <ClipboardCheck className="h-3.5 w-3.5" /> {lang === "sw" ? "Ukaguzi" : "Inspection"}
                         </button>
                         <button
                           type="button"
@@ -820,14 +820,14 @@ function RenterPortalInner() {
                           }}
                           className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
                         >
-                          <MessageSquare className="h-3.5 w-3.5" /> Chat Host
+                          <MessageSquare className="h-3.5 w-3.5" /> {lang === "sw" ? "Zungumza na Mmiliki" : "Chat Host"}
                         </button>
                       </div>
                     </div>
 
                     <div className="lg:col-span-5">
                       <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
-                        Server-Controlled Return Countdown
+                        {lang === "sw" ? "Muda Uliobaki wa Kurudisha Gari" : "Server-Controlled Return Countdown"}
                       </p>
                       <CountdownDisplay targetDate={activeTrip.end_date} />
                     </div>
@@ -836,33 +836,39 @@ function RenterPortalInner() {
               ) : (
                 <div className="rv-surface rounded-3xl border p-8 shadow-sm">
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-neutral-400">
-                    Verified Mobility Portal
+                    {lang === "sw" ? "Mfumo wa Usafiri Uliothibitishwa" : "Verified Mobility Portal"}
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-bold">
-                    Ready to go? Discover verified vehicles across land, sea &amp; air.
+                    {lang === "sw"
+                      ? "Uko tayari kusafiri? Gundua vyombo vilivyothibitishwa nchi kavu, majini na angani."
+                      : "Ready to go? Discover verified vehicles across land, sea & air."}
                   </h2>
                   <p className="mt-2 max-w-xl text-sm text-neutral-500 dark:text-zinc-400">
-                    Rent cars, SUVs, trucks, motorcycles, bicycles, tractors, boats, jets &amp; charter aircraft with transparent deposit custody, SHA-256 agreements, and official QR receipts.
+                    {lang === "sw"
+                      ? "Kodi magari, SUV, malori, pikipiki, baiskeli, matrekta, boti na ndege kwa uwazi wa malipo, mikataba ya kidijitali na risiti rasmi za QR."
+                      : "Rent cars, SUVs, trucks, motorcycles, bicycles, tractors, boats, jets & charter aircraft with transparent deposit custody, SHA-256 agreements, and official QR receipts."}
                   </p>
                   <button
                     type="button"
                     onClick={() => switchTab("discover")}
                     className="mt-5 rounded-full bg-[#0A0A0A] px-6 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
                   >
-                    Browse Available Fleet →
+                    {lang === "sw" ? "Angalia Magari Yaliyopo →" : "Browse Available Fleet →"}
                   </button>
                 </div>
               )}
 
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-base font-bold">Recommended Verified Vehicles</h3>
+                  <h3 className="font-display text-base font-bold">
+                    {lang === "sw" ? "Vyombo Vilivyothibitishwa Vinavyopendekezwa" : "Recommended Verified Vehicles"}
+                  </h3>
                   <button
                     type="button"
                     onClick={() => switchTab("discover")}
                     className="text-xs font-semibold text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white cursor-pointer"
                   >
-                    View all →
+                    {lang === "sw" ? "Ona vyote →" : "View all →"}
                   </button>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -881,7 +887,7 @@ function RenterPortalInner() {
                 <input
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
-                  placeholder="Search car, truck, motorcycle, bicycle, tractor, boat, jet..."
+                  placeholder={lang === "sw" ? "Tafuta gari, lori, pikipiki, baiskeli, trekta, boti..." : "Search car, truck, motorcycle, bicycle, tractor, boat, jet..."}
                   className="rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900 lg:col-span-2"
                 />
                 <select
@@ -890,7 +896,7 @@ function RenterPortalInner() {
                   className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                 >
                   {["All", "Dar es Salaam", "Arusha", "Zanzibar", "Dodoma", "Moshi", "Mwanza"].map((c) => (
-                    <option key={c} value={c}>{c === "All" ? "All Cities" : c}</option>
+                    <option key={c} value={c}>{c === "All" ? (lang === "sw" ? "Miji Yote" : "All Cities") : c}</option>
                   ))}
                 </select>
                 <select
@@ -898,7 +904,7 @@ function RenterPortalInner() {
                   onChange={(e) => setSearchCategory(e.target.value)}
                   className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  <option value="All">All Vehicle Types</option>
+                  <option value="All">{lang === "sw" ? "Aina Zote za Vyombo" : "All Vehicle Types"}</option>
                   {vehicleCategories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.label || c.id}
@@ -910,14 +916,16 @@ function RenterPortalInner() {
                   onChange={(e) => setSearchMode(e.target.value)}
                   className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                 >
-                  <option value="all">Self-Drive &amp; Chauffeur</option>
-                  <option value="self_drive">Self-Drive</option>
-                  <option value="chauffeur">Chauffeur-Driven</option>
+                  <option value="all">{lang === "sw" ? "Kuendesha Mwenyewe & Dereva" : "Self-Drive & Chauffeur"}</option>
+                  <option value="self_drive">{lang === "sw" ? "Kuendesha Mwenyewe" : "Self-Drive"}</option>
+                  <option value="chauffeur">{lang === "sw" ? "Na Dereva" : "Chauffeur-Driven"}</option>
                 </select>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">{filteredVehicles.length} verified vehicles available</span>
+                <span className="text-neutral-500">
+                  {filteredVehicles.length} {lang === "sw" ? "vyombo vilivyothibitishwa vinapatikana" : "verified vehicles available"}
+                </span>
                 <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
                   <input
                     type="checkbox"
@@ -925,7 +933,7 @@ function RenterPortalInner() {
                     onChange={(e) => setSearchCrossBorder(e.target.checked)}
                     className="h-3.5 w-3.5 accent-[#0A0A0A]"
                   />
-                  COMESA Cross-Border Only
+                  {lang === "sw" ? "Safari za Nje ya Nchi (COMESA) Pekee" : "COMESA Cross-Border Only"}
                 </label>
               </div>
 

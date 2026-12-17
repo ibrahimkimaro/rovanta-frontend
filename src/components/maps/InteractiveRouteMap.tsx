@@ -4,16 +4,20 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
+  Car,
   Crosshair,
-  Flag,
   Loader2,
   MapPin,
+  Maximize2,
+  Minimize2,
   Navigation,
+  Plus,
   Search,
   X,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { TANZANIA_PLACES } from "@/lib/driverApi";
+import { getRememberedGps, rememberLastGps } from "@/lib/cookies";
 
 export interface MapPoint {
   lat: number;
@@ -66,37 +70,91 @@ interface RouteResponse {
   provider: string;
 }
 
-const OSM_STYLE: maplibregl.StyleSpecification = {
+// High-DPI Carto Voyager tiles for a crisp, clean Uber-style street map
+const UBER_CLEAN_STYLE: maplibregl.StyleSpecification = {
   version: 8,
   sources: {
-    osm: {
+    voyager: {
       type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tiles: [
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
+      ],
       tileSize: 256,
-      attribution: "© OpenStreetMap contributors",
+      attribution: "© OpenStreetMap © CARTO",
     },
   },
   layers: [
     {
-      id: "osm-tiles",
+      id: "voyager-tiles",
       type: "raster",
-      source: "osm",
+      source: "voyager",
       minzoom: 0,
-      maxzoom: 19,
+      maxzoom: 20,
     },
   ],
 };
 
-function createPinEl(bg: string, label: string, pulse = false): HTMLElement {
+function createUberPin(kind: "pickup" | "destination" | "stop", label: string): HTMLElement {
   const wrap = document.createElement("div");
-  wrap.className = "flex flex-col items-center select-none cursor-pointer";
+  wrap.className = "flex flex-col items-center select-none";
+  const shapeHtml =
+    kind === "pickup"
+      ? `<div style="width:16px;height:16px;border-radius:9999px;background:#0A0A0A;border:4px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>`
+      : kind === "destination"
+      ? `<div style="width:16px;height:16px;border-radius:4px;background:#0A0A0A;border:4px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>`
+      : `<div style="width:14px;height:14px;border-radius:9999px;background:#d97706;border:3px solid #ffffff;box-shadow:0 3px 8px rgba(0,0,0,0.3);"></div>`;
+
   wrap.innerHTML = `
-    <div style="background:${bg};color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:9999px;box-shadow:0 4px 12px rgba(0,0,0,0.3);border:2px solid #fff;white-space:nowrap;${
-      pulse ? "outline:4px solid rgba(16,185,129,0.35);" : ""
-    }">${label}</div>
-    <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${bg};margin-top:-1px;"></div>
+    <div style="background:#0A0A0A;color:#ffffff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,0.28);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;">
+      ${label}
+    </div>
+    ${shapeHtml}
   `;
   return wrap;
+}
+
+function createDriverCarPin(label: string, selected = false, live = false): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = "flex flex-col items-center select-none cursor-pointer";
+  const bg = selected ? "#059669" : "#0A0A0A";
+  const ring = live ? "outline:5px solid rgba(16,185,129,0.35);" : "";
+  wrap.innerHTML = `
+    <div style="display:flex;align-items:center;gap:5px;background:${bg};color:#fff;font-size:10px;font-weight:700;padding:4px 9px;border-radius:9999px;box-shadow:0 6px 16px rgba(0,0,0,0.32);border:2px solid #fff;white-space:nowrap;${ring}">
+      <span style="display:inline-block;width:6px;height:6px;border-radius:9999px;background:#34d399;"></span>
+      ${label}
+    </div>
+  `;
+  return wrap;
+}
+
+async function reverseGeocodeAddress(lat: number, lng: number): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+      { headers: { Accept: "application/json" } }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as {
+        display_name?: string;
+        address?: {
+          road?: string;
+          suburb?: string;
+          neighbourhood?: string;
+          city?: string;
+          town?: string;
+        };
+      };
+      const a = data.address;
+      const parts = [a?.road, a?.neighbourhood || a?.suburb, a?.city || a?.town].filter(Boolean);
+      if (parts.length >= 2) return parts.join(", ");
+      if (data.display_name) return data.display_name.split(",").slice(0, 3).join(", ");
+    }
+  } catch {
+    // fallback below
+  }
+  return `Pinned (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
 }
 
 export function InteractiveRouteMap({
@@ -113,7 +171,7 @@ export function InteractiveRouteMap({
   onSelectDestination,
   onAddStop,
   onSelectDriver,
-  heightClass = "h-[360px] sm:h-[420px]",
+  heightClass = "h-[460px] sm:h-[540px]",
   showSearch = true,
   allowStops = false,
 }: InteractiveRouteMapProps) {
@@ -121,40 +179,44 @@ export function InteractiveRouteMap({
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
-  // Search state (powered by FastAPI /api/v1/locations/search)
+  // Search state
   const [searchText, setSearchText] = useState("");
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<
     Array<{ name: string; city: string; lat: number; lng: number }>
   >([]);
   const [locating, setLocating] = useState(false);
+  const [gpsAccuracyM, setGpsAccuracyM] = useState<number | null>(null);
 
-  // Route info state (powered by FastAPI /api/v1/routes/calculate -> GraphHopper / OSRM)
+  // Route info state
   const [routeInfo, setRouteInfo] = useState<{
     distanceKm: number;
     durationMin: number;
     provider: string;
   } | null>(null);
 
-  // Keep latest callbacks in refs for MapLibre click handler
   const clickCtxRef = useRef({ activePinMode, onSelectPickup, onSelectDestination, onAddStop });
   clickCtxRef.current = { activePinMode, onSelectPickup, onSelectDestination, onAddStop };
 
-  // 1. Initialize MapLibre GL JS + OpenStreetMap
+  // 1. Initialize MapLibre GL JS with Crisp Uber-Style Carto Voyager Tiles
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    const savedGps = getRememberedGps();
     const initialCenter: [number, number] = pickup
       ? [pickup.lng, pickup.lat]
       : destination
       ? [destination.lng, destination.lat]
+      : savedGps
+      ? [savedGps.lng, savedGps.lat]
       : [39.2083, -6.7924]; // Dar es Salaam
 
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: OSM_STYLE,
+      style: UBER_CLEAN_STYLE,
       center: initialCenter,
-      zoom: 12,
+      zoom: 13,
       attributionControl: false,
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
@@ -169,14 +231,14 @@ export function InteractiveRouteMap({
         type: "line",
         source: "rovanta-route",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#ffffff", "line-width": 7, "line-opacity": 0.9 },
+        paint: { "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.95 },
       });
       map.addLayer({
         id: "rovanta-route-line",
         type: "line",
         source: "rovanta-route",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#0A0A0A", "line-width": 4 },
+        paint: { "line-color": "#0A0A0A", "line-width": 5 },
       });
 
       map.addSource("rovanta-trail", {
@@ -188,19 +250,20 @@ export function InteractiveRouteMap({
         type: "line",
         source: "rovanta-trail",
         layout: { "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": "#10b981", "line-width": 3.5, "line-dasharray": [2, 2] },
+        paint: { "line-color": "#10b981", "line-width": 4, "line-dasharray": [2, 2] },
       });
 
       setMapReady(true);
     });
 
-    map.on("click", (e: maplibregl.MapMouseEvent) => {
+    map.on("click", async (e: maplibregl.MapMouseEvent) => {
       const { activePinMode: mode, onSelectPickup: pickCb, onSelectDestination: destCb, onAddStop: stopCb } =
         clickCtxRef.current;
       if (!mode) return;
       const lat = Number(e.lngLat.lat.toFixed(6));
       const lng = Number(e.lngLat.lng.toFixed(6));
-      const pt: MapPoint = { lat, lng, address: `Pinned (${lat.toFixed(4)}, ${lng.toFixed(4)})` };
+      const address = await reverseGeocodeAddress(lat, lng);
+      const pt: MapPoint = { lat, lng, address };
       if (mode === "pickup") pickCb?.(pt);
       else if (mode === "destination") destCb?.(pt);
       else if (mode === "stop") stopCb?.(pt);
@@ -217,7 +280,13 @@ export function InteractiveRouteMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 2. Render Markers (Pickup, Destination, Stops, Live Driver, Nearby Drivers, Nearby Vehicles)
+  // Resize map smoothly when expanded/collapsed
+  useEffect(() => {
+    const id = window.setTimeout(() => mapRef.current?.resize(), 180);
+    return () => window.clearTimeout(id);
+  }, [expanded]);
+
+  // 2. Render Uber-Style Markers
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -229,7 +298,8 @@ export function InteractiveRouteMap({
     let hasBounds = false;
 
     if (pickup) {
-      const m = new maplibregl.Marker({ element: createPinEl("#059669", "Pickup"), anchor: "bottom" })
+      const shortLabel = pickup.address ? `Pickup · ${pickup.address.split(",")[0]}` : "Pickup";
+      const m = new maplibregl.Marker({ element: createUberPin("pickup", shortLabel), anchor: "bottom" })
         .setLngLat([pickup.lng, pickup.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -238,7 +308,8 @@ export function InteractiveRouteMap({
     }
 
     if (destination) {
-      const m = new maplibregl.Marker({ element: createPinEl("#e11d48", "Destination"), anchor: "bottom" })
+      const shortLabel = destination.address ? `Dropoff · ${destination.address.split(",")[0]}` : "Destination";
+      const m = new maplibregl.Marker({ element: createUberPin("destination", shortLabel), anchor: "bottom" })
         .setLngLat([destination.lng, destination.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -247,7 +318,7 @@ export function InteractiveRouteMap({
     }
 
     stops.forEach((s, idx) => {
-      const m = new maplibregl.Marker({ element: createPinEl("#d97706", `Stop ${idx + 1}`), anchor: "bottom" })
+      const m = new maplibregl.Marker({ element: createUberPin("stop", `Stop ${idx + 1}`), anchor: "bottom" })
         .setLngLat([s.lng, s.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -259,7 +330,7 @@ export function InteractiveRouteMap({
       const label = driverMarker.speedKmh
         ? `${driverMarker.label || "Driver"} · ${Math.round(driverMarker.speedKmh)} km/h`
         : driverMarker.label || "Live Driver";
-      const m = new maplibregl.Marker({ element: createPinEl("#0A0A0A", label, true), anchor: "bottom" })
+      const m = new maplibregl.Marker({ element: createDriverCarPin(label, false, true), anchor: "center" })
         .setLngLat([driverMarker.lng, driverMarker.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -268,15 +339,15 @@ export function InteractiveRouteMap({
     }
 
     availableDrivers.forEach((d) => {
-      const el = createPinEl(
-        d.selected ? "#0A0A0A" : "#2563eb",
-        `${d.name.split(" ")[0]}${d.etaMinutes ? ` · ${d.etaMinutes}m` : ""}`
+      const el = createDriverCarPin(
+        `${d.name.split(" ")[0]}${d.etaMinutes ? ` · ${d.etaMinutes} min` : ""}`,
+        Boolean(d.selected)
       );
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();
         onSelectDriver?.(d.id);
       });
-      const m = new maplibregl.Marker({ element: el, anchor: "bottom" })
+      const m = new maplibregl.Marker({ element: el, anchor: "center" })
         .setLngLat([d.lng, d.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -285,8 +356,8 @@ export function InteractiveRouteMap({
     });
 
     nearbyVehicles.forEach((v) => {
-      const el = createPinEl("#4f46e5", v.title.slice(0, 18));
-      const m = new maplibregl.Marker({ element: el, anchor: "bottom" })
+      const el = createDriverCarPin(v.title.slice(0, 18), false);
+      const m = new maplibregl.Marker({ element: el, anchor: "center" })
         .setLngLat([v.lng, v.lat])
         .addTo(map);
       markersRef.current.push(m);
@@ -298,14 +369,14 @@ export function InteractiveRouteMap({
       const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
       if (Math.abs(sw.lat - ne.lat) < 0.001 && Math.abs(sw.lng - ne.lng) < 0.001) {
-        map.easeTo({ center: [sw.lng, sw.lat], zoom: 14, duration: 500 });
+        map.easeTo({ center: [sw.lng, sw.lat], zoom: 15, duration: 500 });
       } else {
-        map.fitBounds(bounds, { padding: 56, maxZoom: 15, duration: 550 });
+        map.fitBounds(bounds, { padding: { top: 110, bottom: 80, left: 48, right: 48 }, maxZoom: 15, duration: 550 });
       }
     }
   }, [mapReady, pickup, destination, stops, driverMarker, availableDrivers, nearbyVehicles, onSelectDriver]);
 
-  // 3. Calculate Real Road Route via GraphHopper / OSRM (/api/v1/routes/calculate)
+  // 3. Calculate Real Road Route via GraphHopper / OSRM
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -392,13 +463,13 @@ export function InteractiveRouteMap({
     try {
       const res = await apiFetch<{
         results: Array<{ name: string; city: string; lat: number; lng: number }>;
-      }>(`/api/v1/locations/search?q=${encodeURIComponent(q.trim())}&limit=5`);
+      }>(`/api/v1/locations/search?q=${encodeURIComponent(q.trim())}&limit=6`);
       setSearchResults(res.results || []);
     } catch {
       const ql = q.toLowerCase();
       setSearchResults(
         TANZANIA_PLACES.filter((p) => p.name.toLowerCase().includes(ql) || p.city.toLowerCase().includes(ql))
-          .slice(0, 5)
+          .slice(0, 6)
           .map((p) => ({ name: p.name, city: p.city, lat: p.lat, lng: p.lng }))
       );
     } finally {
@@ -411,145 +482,210 @@ export function InteractiveRouteMap({
     if (activePinMode === "destination") onSelectDestination?.(pt);
     else if (activePinMode === "stop") onAddStop?.(pt);
     else onSelectPickup?.(pt);
-    mapRef.current?.flyTo({ center: [item.lng, item.lat], zoom: 14, duration: 500 });
+    mapRef.current?.flyTo({ center: [item.lng, item.lat], zoom: 15, duration: 550 });
     setSearchText("");
     setSearchResults([]);
   };
 
+  // High-Accuracy GPS with Real Street Reverse-Geocoding
   const handleUseMyGps = () => {
     if (!navigator.geolocation) return;
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const pt: MapPoint = {
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-          address: "My Current GPS Location",
-        };
+      async (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        setGpsAccuracyM(Math.round(pos.coords.accuracy || 15));
+        rememberLastGps(lat, lng);
+        const address = await reverseGeocodeAddress(lat, lng);
+        const pt: MapPoint = { lat, lng, address };
         if (activePinMode === "destination") onSelectDestination?.(pt);
         else onSelectPickup?.(pt);
-        mapRef.current?.flyTo({ center: [pt.lng, pt.lat], zoom: 15, duration: 500 });
+        mapRef.current?.flyTo({ center: [lng, lat], zoom: 16, duration: 600 });
         setLocating(false);
       },
       () => setLocating(false),
-      { enableHighAccuracy: true, timeout: 8000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
   };
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 dark:border-zinc-800 dark:bg-zinc-900">
-      {/* Top Floating Search & Pin Mode Bar */}
+    <div
+      className={
+        expanded
+          ? "fixed inset-4 z-50 overflow-hidden rounded-3xl border border-neutral-300 bg-neutral-100 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900"
+          : "relative w-full overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-100 shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+      }
+    >
+      {/* Uber-Style Floating Top Route & Search Card */}
       {(showSearch || onActivePinModeChange) && (
-        <div className="absolute left-3 right-3 top-3 z-10 flex flex-wrap items-center gap-2">
-          {showSearch && (
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
-              <input
-                value={searchText}
-                onChange={(e) => handleSearch(e.target.value)}
-                placeholder="Search Tanzania place, airport, street..."
-                className="h-9 w-full rounded-xl border border-neutral-200 bg-white/95 pl-8 pr-8 text-xs text-[#0A0A0A] shadow-md backdrop-blur focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-700 dark:bg-zinc-950/95 dark:text-white"
-              />
-              {searching && (
-                <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-neutral-400" />
-              )}
-              {!searching && searchText && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchText("");
-                    setSearchResults([]);
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#0A0A0A] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-
-              {searchResults.length > 0 && (
-                <div className="mt-1 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-950">
-                  {searchResults.map((r, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => pickSearchItem(r)}
-                      className="flex w-full items-center gap-2 border-b border-neutral-100 px-3 py-2 text-left text-xs hover:bg-neutral-50 last:border-0 dark:border-zinc-800 dark:hover:bg-zinc-900 cursor-pointer"
-                    >
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                      <span className="truncate">{r.name}</span>
-                    </button>
-                  ))}
+        <div className="absolute left-3 right-3 top-3 z-20 mx-auto max-w-2xl">
+          <div className="rounded-2xl border border-neutral-200/90 bg-white/95 p-2.5 shadow-xl backdrop-blur-md dark:border-zinc-800 dark:bg-[#111113]/95">
+            {onActivePinModeChange && (
+              <div className="mb-2 flex items-center gap-2">
+                {/* Uber Pickup -> Destination Visual Rail */}
+                <div className="flex flex-col items-center gap-1 pl-1">
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      activePinMode === "pickup" ? "bg-emerald-600 ring-4 ring-emerald-500/20" : "bg-[#0A0A0A] dark:bg-white"
+                    }`}
+                  />
+                  <span className="h-3.5 w-0.5 bg-neutral-300 dark:bg-zinc-700" />
+                  <span
+                    className={`h-2.5 w-2.5 rounded-[2px] ${
+                      activePinMode === "destination" ? "bg-rose-600 ring-4 ring-rose-500/20" : "bg-[#0A0A0A] dark:bg-white"
+                    }`}
+                  />
                 </div>
-              )}
-            </div>
-          )}
 
-          {onActivePinModeChange && (
-            <div className="flex items-center gap-1 rounded-xl border border-neutral-200 bg-white/95 p-1 shadow-md backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/95">
-              <button
-                type="button"
-                onClick={() => onActivePinModeChange("pickup")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                  activePinMode === "pickup"
-                    ? "bg-emerald-600 text-white"
-                    : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                }`}
-              >
-                <MapPin className="h-3 w-3" /> Pickup
-              </button>
-              <button
-                type="button"
-                onClick={() => onActivePinModeChange("destination")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                  activePinMode === "destination"
-                    ? "bg-rose-600 text-white"
-                    : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                }`}
-              >
-                <Flag className="h-3 w-3" /> Destination
-              </button>
-              {allowStops && (
+                <div className="grid flex-1 grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onActivePinModeChange("pickup")}
+                    className={`flex flex-col rounded-xl px-3 py-1.5 text-left transition-colors cursor-pointer ${
+                      activePinMode === "pickup"
+                        ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                        : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200/70 dark:bg-zinc-900 dark:text-zinc-200"
+                    }`}
+                  >
+                    <span className="text-[9px] font-bold uppercase tracking-wider opacity-70">Pickup Location</span>
+                    <span className="truncate text-xs font-semibold">
+                      {pickup?.address || "Tap map or search"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onActivePinModeChange("destination")}
+                    className={`flex flex-col rounded-xl px-3 py-1.5 text-left transition-colors cursor-pointer ${
+                      activePinMode === "destination"
+                        ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                        : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200/70 dark:bg-zinc-900 dark:text-zinc-200"
+                    }`}
+                  >
+                    <span className="text-[9px] font-bold uppercase tracking-wider opacity-70">Where to?</span>
+                    <span className="truncate text-xs font-semibold">
+                      {destination?.address || "Tap map or search"}
+                    </span>
+                  </button>
+                </div>
+
+                {allowStops && (
+                  <button
+                    type="button"
+                    onClick={() => onActivePinModeChange("stop")}
+                    title="Add extra stop"
+                    className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+                      activePinMode === "stop"
+                        ? "border-amber-600 bg-amber-600 text-white"
+                        : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:bg-neutral-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+                    }`}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {showSearch && (
+              <div className="flex items-center gap-1.5">
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    value={searchText}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    placeholder={
+                      activePinMode === "destination"
+                        ? "Search destination street, airport, hotel..."
+                        : "Search pickup street, landmark, or city..."
+                    }
+                    className="h-9 w-full rounded-xl bg-neutral-100 pl-9 pr-8 text-xs font-medium text-[#0A0A0A] outline-none ring-1 ring-transparent focus:bg-white focus:ring-[#0A0A0A] dark:bg-zinc-900 dark:text-white dark:focus:bg-zinc-950 dark:focus:ring-white"
+                  />
+                  {searching && (
+                    <Loader2 className="absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 animate-spin text-neutral-400" />
+                  )}
+                  {!searching && searchText && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchText("");
+                        setSearchResults([]);
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#0A0A0A] cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => onActivePinModeChange("stop")}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                    activePinMode === "stop"
-                      ? "bg-amber-600 text-white"
-                      : "text-neutral-600 hover:bg-neutral-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  }`}
+                  onClick={handleUseMyGps}
+                  disabled={locating}
+                  title="Pin my exact high-accuracy GPS location"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-[#0A0A0A] px-3 text-[11px] font-semibold text-white hover:opacity-85 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
                 >
-                  + Stop
+                  {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
+                  <span className="hidden sm:inline">My GPS</span>
                 </button>
-              )}
-            </div>
-          )}
 
-          <button
-            type="button"
-            onClick={handleUseMyGps}
-            disabled={locating}
-            title="Use My Current GPS"
-            className="flex h-9 items-center gap-1 rounded-xl border border-neutral-200 bg-white/95 px-2.5 text-[11px] font-semibold shadow-md backdrop-blur hover:bg-neutral-50 dark:border-zinc-700 dark:bg-zinc-950/95 cursor-pointer"
-          >
-            {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">GPS</span>
-          </button>
+                <button
+                  type="button"
+                  onClick={() => setExpanded((v) => !v)}
+                  title={expanded ? "Exit full screen" : "Expand map"}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:border-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                >
+                  {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+            )}
+
+            {searchResults.length > 0 && (
+              <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-neutral-200 bg-white shadow-lg dark:border-zinc-800 dark:bg-zinc-950">
+                {searchResults.map((r, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => pickSearchItem(r)}
+                    className="flex w-full items-center gap-2.5 border-b border-neutral-100 px-3 py-2.5 text-left text-xs hover:bg-neutral-50 last:border-0 dark:border-zinc-800 dark:hover:bg-zinc-900 cursor-pointer"
+                  >
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-white" />
+                    <span className="truncate font-medium">{r.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
-      {/* MapLibre GL Canvas */}
-      <div ref={containerRef} className={`w-full ${heightClass}`} />
+      {/* Full-Bleed MapLibre GL Canvas */}
+      <div ref={containerRef} className={expanded ? "h-full w-full" : `w-full ${heightClass}`} />
 
-      {/* Bottom-Left Live Route Distance & ETA Pill */}
-      {routeInfo && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-xl border border-neutral-200 bg-white/95 px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/95">
-          <Navigation className="h-3.5 w-3.5 text-emerald-600" />
-          <span className="font-mono font-bold">{routeInfo.distanceKm} km</span>
-          <span className="text-neutral-400">·</span>
-          <span>~{routeInfo.durationMin} min</span>
-          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[9px] uppercase text-neutral-500 dark:bg-zinc-800">
-            OSM / {routeInfo.provider === "graphhopper" ? "GraphHopper" : "Road"}
-          </span>
+      {/* Uber-Style Bottom Floating Trip Telemetry Pill */}
+      {(routeInfo || availableDrivers.length > 0 || gpsAccuracyM !== null) && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-wrap items-center gap-2">
+          {routeInfo && (
+            <div className="flex items-center gap-2 rounded-2xl bg-[#0A0A0A]/95 px-3.5 py-2 text-xs font-semibold text-white shadow-xl backdrop-blur">
+              <Navigation className="h-3.5 w-3.5 text-emerald-400" />
+              <span className="font-mono font-bold">{routeInfo.distanceKm} km</span>
+              <span className="opacity-40">·</span>
+              <span>~{routeInfo.durationMin} min</span>
+            </div>
+          )}
+          {availableDrivers.length > 0 && (
+            <div className="flex items-center gap-1.5 rounded-2xl border border-neutral-200 bg-white/95 px-3 py-2 text-[11px] font-bold text-[#0A0A0A] shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-950/95 dark:text-white">
+              <Car className="h-3.5 w-3.5 text-emerald-600" />
+              <span>
+                {availableDrivers.length} nearby driver{availableDrivers.length === 1 ? "" : "s"}
+              </span>
+            </div>
+          )}
+          {gpsAccuracyM !== null && (
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/90 px-2.5 py-1.5 text-[10px] font-semibold text-emerald-300 shadow-lg backdrop-blur">
+              GPS ±{gpsAccuracyM}m
+            </div>
+          )}
         </div>
       )}
     </div>

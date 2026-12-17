@@ -176,22 +176,50 @@ export function SettingsView({
   onUserUpdated?: (u: UserPublic) => void;
 }) {
   const { user } = useAuth();
+  const { lang } = useI18n();
   const [tab, setTab] = useState<SettingsTab>("account");
 
   if (!user) return null;
 
+  const tabLabels: Record<SettingsTab, string> =
+    lang === "sw"
+      ? {
+          account: "Akaunti",
+          security: "Nenosiri na usalama",
+          appearance: "Muonekano",
+          privacy: "Arifa na faragha",
+          data: "Taarifa zako",
+        }
+      : {
+          account: "Account",
+          security: "Password & security",
+          appearance: "Appearance",
+          privacy: "Alerts & privacy",
+          data: "Your data",
+        };
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-tight">Settings</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          {lang === "sw" ? "Mipangilio" : "Settings"}
+        </h1>
         <p className="mt-1 text-xs text-neutral-500 dark:text-zinc-400">
-          Manage your{" "}
+          {lang === "sw" ? "Simamia taarifa zako za akaunti ya " : "Manage your "}
           {portalRole === "owner"
-            ? "Fleet Owner"
+            ? lang === "sw"
+              ? "Mmiliki wa Magari"
+              : "Fleet Owner"
             : portalRole === "driver"
-              ? "Professional Driver"
-              : "Customer & Renter"}{" "}
-          account details, email, security, appearance, privacy, and data.
+              ? lang === "sw"
+                ? "Dereva Mtaalamu"
+                : "Professional Driver"
+              : lang === "sw"
+                ? "Mteja na Mkodishaji"
+                : "Customer & Renter"}{" "}
+          {lang === "sw"
+            ? ", barua pepe, usalama, muonekano, faragha na data."
+            : "account details, email, security, appearance, privacy, and data."}
         </p>
       </div>
 
@@ -200,7 +228,7 @@ export function SettingsView({
           aria-label="Settings sections"
           className="flex gap-1.5 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
         >
-          {TABS.map(({ id, label, icon: Icon }) => {
+          {TABS.map(({ id, icon: Icon }) => {
             const active = tab === id;
             return (
               <button
@@ -214,7 +242,7 @@ export function SettingsView({
                   }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
+                <span>{tabLabels[id]}</span>
               </button>
             );
           })}
@@ -357,8 +385,12 @@ function AccountSection({
         }}
       />
       <Section
-        title="Account role & verification"
-        hint="Your verified account details are reused across vehicle rentals, professional driver bookings, and receipts."
+        title={lang === "sw" ? "Aina ya akaunti na uthibitisho" : "Account role & verification"}
+        hint={
+          lang === "sw"
+            ? "Taarifa zako zilizothibitishwa hutumika kwenye ukodishaji wa magari, kuajiri dereva mtaalamu na risiti."
+            : "Your verified account details are reused across vehicle rentals, professional driver bookings, and receipts."
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-3.5">
@@ -403,7 +435,13 @@ function AccountSection({
               className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:hover:border-white cursor-pointer"
             >
               {uploadingPhoto ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
-              {avatarUrl ? "Change Photo" : "Upload Photo"}
+              {avatarUrl
+                ? lang === "sw"
+                  ? "Badilisha Picha"
+                  : "Change Photo"
+                : lang === "sw"
+                  ? "Pakia Picha"
+                  : "Upload Photo"}
             </button>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
               <ShieldCheck className="h-3.5 w-3.5" />

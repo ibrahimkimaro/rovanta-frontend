@@ -20,6 +20,8 @@ import {
   Scale,
   Award,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Phone,
   Mail,
@@ -809,23 +811,25 @@ export default function HomePage() {
           </div>
         )}
 
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-flow-col md:auto-cols-fr">
           {(livePlans.length > 0
-            ? livePlans
-              .filter((p) => planRoleFilter === "all" || p.target_role === planRoleFilter)
-              .map((p) => ({
-                id: p.id,
-                badge: p.target_role.replace("_", " "),
-                name: p.name,
-                desc: p.description,
-                monthlyTzs: p.monthly_price_tzs,
-                annualTzs: p.annual_price_tzs,
-                highlighted: p.code === "owner_pro" || p.code === "driver_pro",
-                commission: `${p.target_role === "driver" ? liveRules.driver_service ?? 12 : liveRules.vehicle_rental ?? 8}% per confirmed booking`,
-                features: Array.isArray(p.features?.highlights) ? p.features.highlights : [],
-                cta: p.monthly_price_tzs === 0 ? "Start Free" : `Get ${p.name}`,
-                ctaType: p.target_role === "driver" ? "driver" : "owner",
-              }))
+            ? (planRoleFilter === "all"
+              ? // Keep "All Plans" clean on one single row: pick up to 4 representative plans across roles
+              livePlans.slice(0, 4)
+              : livePlans.filter((p) => p.target_role === planRoleFilter)
+            ).map((p) => ({
+              id: p.id,
+              badge: p.target_role.replace("_", " "),
+              name: p.name,
+              desc: p.description,
+              monthlyTzs: p.monthly_price_tzs,
+              annualTzs: p.annual_price_tzs,
+              highlighted: p.code === "owner_pro" || p.code === "driver_pro",
+              commission: `${p.target_role === "driver" ? liveRules.driver_service ?? 12 : liveRules.vehicle_rental ?? 8}% per confirmed booking`,
+              features: Array.isArray(p.features?.highlights) ? p.features.highlights : [],
+              cta: p.monthly_price_tzs === 0 ? "Start Free" : `Get ${p.name}`,
+              ctaType: p.target_role === "driver" ? "driver" : "owner",
+            }))
             : t.home.plans.map((pl) => ({ ...pl, annualTzs: Math.round(pl.monthlyTzs * 10) }))
           ).map((plan) => {
             const highlighted = "highlighted" in plan && Boolean(plan.highlighted);
@@ -836,8 +840,8 @@ export default function HomePage() {
             return (
               <div
                 key={plan.id}
-                className={`flex flex-col justify-between rounded-3xl border p-8 transition-all ${highlighted
-                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white shadow-2xl dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                className={`flex flex-col justify-between rounded-2xl border p-6 transition-all ${highlighted
+                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white shadow-xl dark:border-white dark:bg-white dark:text-[#0A0A0A]"
                   : "border-neutral-200 bg-white text-[#0A0A0A] dark:border-zinc-800 dark:bg-[#111113] dark:text-white"
                   }`}
               >
@@ -932,132 +936,128 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8.5 LEADERSHIP TEAM */}
+      {/* 8.5 LEADERSHIP TEAM — ROVANTA Brand Executive Card Layout */}
       <section
         id="team"
-        className="relative overflow-hidden border-t border-neutral-200 bg-white py-14 dark:border-zinc-800 dark:bg-[#09090B]"
+        className="relative overflow-hidden border-t border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#09090B]"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-blue-500/[0.04] via-amber-500/[0.02] to-transparent dark:from-blue-500/[0.07] dark:via-indigo-500/[0.03]" />
-        <div className="relative mx-auto max-w-full px-4 sm:px-6 lg:px-10">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4 }}
-            className="mx-auto max-w-2xl text-center"
-          >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
-              Meet the Leadership
+        {/* Top ROVANTA Obsidian Header Band */}
+        <div className="bg-[#0A0A0A] px-4 py-12 text-white dark:bg-[#111113] sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-5xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
+              Executive Leadership
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-              The people driving ROVANTA forward
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+              Our experienced management team
             </h2>
-          </motion.div>
+            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
+              Meet the executives leading ROVANTA&apos;s vehicle marketplace, technology architecture, partnerships, and nationwide operations across Tanzania.
+            </p>
+          </div>
+        </div>
 
-          {/* Centered 3-Person Auto-Scrolling Carousel (Right-to-Left, Pauses on Hover) */}
+        {/* Cards Row with Overlapping Circular Headshots & Obsidian Name Ribbons */}
+        <div className="mx-auto max-w-5xl px-4 pb-16 pt-20 sm:px-6 lg:px-8">
           <div
-            className="mx-auto mt-9 max-w-5xl"
+            className="relative"
             onMouseEnter={() => setTeamPaused(true)}
             onMouseLeave={() => setTeamPaused(false)}
           >
-            <div className="overflow-hidden py-2">
+            {/* Left / Right Floating Navigation Arrows */}
+            <button
+              type="button"
+              onClick={() =>
+                setTeamIndex((prev) => (prev - 1 + ROVANTA_TEAM.length) % ROVANTA_TEAM.length)
+              }
+              aria-label="Previous executive"
+              className="absolute -left-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTeamIndex((prev) => (prev + 1) % ROVANTA_TEAM.length)}
+              aria-label="Next executive"
+              className="absolute -right-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+
+            <div className="overflow-visible">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
                   key={teamIndex}
-                  initial={{ opacity: 0, x: 56 }}
+                  initial={{ opacity: 0, x: 40 }}
                   animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -56 }}
-                  transition={{ duration: 0.45, ease: "easeInOut" }}
-                  className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+                  exit={{ opacity: 0, x: -40 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="grid grid-cols-1 gap-x-6 gap-y-20 sm:grid-cols-3"
                 >
                   {[0, 1, 2].map((offset) => {
                     const member = ROVANTA_TEAM[(teamIndex + offset) % ROVANTA_TEAM.length];
+                    const initials = member.name
+                      .split(" ")
+                      .filter(Boolean)
+                      .slice(0, 2)
+                      .map((p) => p[0]?.toUpperCase() || "")
+                      .join("");
                     return (
                       <article
                         key={`${member.name}-${offset}`}
-                        className={`group relative flex flex-col items-center rounded-2xl border border-neutral-200/80 bg-white/95 px-5 py-5 text-center shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-lg dark:border-zinc-800/90 dark:bg-zinc-950/95 dark:hover:border-zinc-700 ${member.glow}`}
+                        className="group relative flex h-[400px] flex-col rounded-3xl border border-neutral-200 border-b-[3px] border-t-[2px] border-b-[#0A0A0A] border-t-[#0A0A0A] bg-white pt-20 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:border-b-white dark:bg-[#111113]"
                       >
-                        {/* Compact Oval Portrait with Clean Gradient Ring */}
-                        <div className="relative mb-3">
-                          <div
-                            className={`pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr ${member.gradient} opacity-20 blur-md transition-opacity duration-300 group-hover:opacity-50`}
-                          />
-                          <div
-                            className={`relative h-28 w-24 rounded-full bg-gradient-to-tr ${member.gradient} p-[2.5px] shadow-sm transition-transform duration-300 group-hover:scale-[1.03]`}
-                          >
-                            <div className="h-full w-full overflow-hidden rounded-full bg-white p-[2px] dark:bg-[#09090B]">
-                              {member.photo ? (
-                                <img
-                                  src={member.photo}
-                                  alt={member.name}
-                                  loading="lazy"
-                                  className="h-full w-full rounded-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                                />
-                              ) : (
-                                <div className="relative flex h-full w-full items-end justify-center overflow-hidden rounded-full bg-gradient-to-b from-slate-100 via-slate-200/90 to-slate-300/90 dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-950">
-                                  <svg
-                                    viewBox="0 0 120 150"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    aria-hidden="true"
-                                    className="h-[88%] w-[88%] text-slate-500/85 transition-transform duration-500 group-hover:scale-105 dark:text-zinc-400/80"
-                                  >
-                                    <circle cx="60" cy="48" r="24" fill="currentColor" />
-                                    <path
-                                      d="M16 142C16 108 35 88 60 88C85 88 104 108 104 142V150H16V142Z"
-                                      fill="currentColor"
-                                    />
-                                    <path
-                                      d="M46 90L60 112L74 90"
-                                      stroke="white"
-                                      strokeOpacity="0.45"
-                                      strokeWidth="3.5"
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                    />
-                                  </svg>
-                                </div>
-                              )}
+                        {/* Floating Circular Portrait Overlapping Top Edge */}
+                        <div className="absolute -top-14 left-1/2 h-28 w-28 -translate-x-1/2 overflow-hidden rounded-full border-4 border-white bg-neutral-100 shadow-md dark:border-[#111113] dark:bg-zinc-900">
+                          {member.photo ? (
+                            <img
+                              src={member.photo}
+                              alt={member.name}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0A0A0A] to-zinc-800 font-display text-2xl font-bold text-white">
+                              {initials}
                             </div>
-                          </div>
+                          )}
                         </div>
 
-                        {/* Name & Role */}
-                        <h3 className="font-display text-sm font-semibold tracking-tight text-[#0A0A0A] dark:text-white">
-                          {member.name}
-                        </h3>
-                        <span
-                          className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-semibold leading-tight ${member.badgeClass}`}
-                        >
-                          {member.role}
-                        </span>
+                        {/* Edge-to-Edge ROVANTA Obsidian Name Ribbon Bar */}
+                        <div className="bg-[#0A0A0A] px-4 py-2.5 text-center text-white dark:bg-white dark:text-[#0A0A0A]">
+                          <h3 className="truncate font-display text-sm font-bold tracking-tight">
+                            {member.name}
+                          </h3>
+                        </div>
 
-                        {/* Compact Bio */}
-                        <p className="mt-2.5 flex-1 text-[11px] leading-relaxed text-neutral-600 dark:text-zinc-400">
-                          {member.bio}
+                        {/* Role Subtitle */}
+                        <p className="mt-3 px-4 text-center text-[14px] font-bold text-neutral-600 dark:text-zinc-300">
+                          {member.role}
                         </p>
 
-                        {/* Compact Direct Contact Row */}
-                        <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-1.5 border-t border-neutral-100 pt-3 dark:border-zinc-800/80">
-                          <a
-                            href={member.telHref}
-                            title={member.phone}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
-                          >
-                            <Phone className="h-3 w-3 shrink-0" />
-                            <span>{member.phone}</span>
-                          </a>
-                          {member.email && (
+                        {/* Clean Bio & Contact Details */}
+                        <div className="mt-3 flex flex-1 flex-col justify-between px-5 pb-6">
+                          <p className="text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                            {member.bio}
+                          </p>
+
+                          <div className="mt-5 space-y-2 border-t border-neutral-100 pt-3.5 text-xs dark:border-zinc-800">
                             <a
-                              href={`mailto:${member.email}`}
-                              title={member.email}
-                              aria-label={`Email ${member.name}`}
-                              className="inline-flex items-center gap-1 rounded-lg bg-neutral-50 px-2.5 py-1.5 text-[11px] font-medium text-neutral-700 transition-colors hover:bg-[#0A0A0A] hover:text-white dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-white dark:hover:text-[#0A0A0A]"
+                              href={member.telHref}
+                              className="flex items-center gap-2 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
                             >
-                              <Mail className="h-3 w-3 shrink-0" />
-                              <span className="max-w-[140px] truncate">{member.email}</span>
+                              <Phone className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-white" />
+                              <span className="font-medium">{member.phone}</span>
                             </a>
-                          )}
+                            {member.email && (
+                              <a
+                                href={`mailto:${member.email}`}
+                                className="flex items-center gap-2 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
+                              >
+                                <Mail className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-white" />
+                                <span className="truncate font-medium">{member.email}</span>
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </article>
                     );
@@ -1066,20 +1066,40 @@ export default function HomePage() {
               </AnimatePresence>
             </div>
 
-            {/* Minimal Centered Pagination Dots */}
-            <div className="mt-5 flex items-center justify-center gap-2">
-              {ROVANTA_TEAM.map((m, idx) => (
-                <button
-                  key={m.name}
-                  type="button"
-                  onClick={() => setTeamIndex(idx)}
-                  aria-label={`Show ${m.name}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${teamIndex === idx
-                    ? "w-6 bg-[#0A0A0A] dark:bg-white"
-                    : "w-1.5 bg-neutral-300 hover:bg-neutral-500 dark:bg-zinc-700 dark:hover:bg-zinc-500"
-                    }`}
-                />
-              ))}
+            {/* Minimal Progress Indicators + Mobile Arrows */}
+            <div className="mt-8 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setTeamIndex((prev) => (prev - 1 + ROVANTA_TEAM.length) % ROVANTA_TEAM.length)
+                }
+                aria-label="Previous executive"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A] md:hidden cursor-pointer"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+              <div className="flex items-center gap-1.5">
+                {ROVANTA_TEAM.map((m, idx) => (
+                  <button
+                    key={m.name}
+                    type="button"
+                    onClick={() => setTeamIndex(idx)}
+                    aria-label={`Show ${m.name}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${teamIndex === idx
+                      ? "w-7 bg-[#0A0A0A] dark:bg-white"
+                      : "w-1.5 bg-neutral-300 hover:bg-neutral-500 dark:bg-zinc-700"
+                      }`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setTeamIndex((prev) => (prev + 1) % ROVANTA_TEAM.length)}
+                aria-label="Next executive"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A] md:hidden cursor-pointer"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>
@@ -1172,7 +1192,7 @@ export default function HomePage() {
                 { icon: MapPin, title: t.home.contactDar, sub: t.home.contactDarAddr },
                 { icon: MapPin, title: t.home.contactArusha, sub: t.home.contactArushaAddr },
                 { icon: Phone, title: "+255 628 726 374 · WhatsApp & Voice", sub: t.home.contactHours },
-                { icon: Mail, title: "info@rovanta.co.tz", sub: t.home.contactDirect },
+                { icon: Mail, title: "no-reply@mail.homeproofolio.com", sub: t.home.contactDirect },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3.5">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">

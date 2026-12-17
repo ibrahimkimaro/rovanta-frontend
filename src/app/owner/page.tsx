@@ -925,7 +925,15 @@ function OwnerPortalInner() {
                   <div className="flex items-center gap-2.5">
                     <ClipboardCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     <span>
-                      <strong>{pendingCount} new car booking request{pendingCount === 1 ? "" : "s"}</strong> waiting for your approval &amp; car-specific agreement!
+                      <strong>
+                        {pendingCount}{" "}
+                        {lang === "sw"
+                          ? "maombi mapya ya kukodisha"
+                          : `new car booking request${pendingCount === 1 ? "" : "s"}`}
+                      </strong>{" "}
+                      {lang === "sw"
+                        ? "yanasubiri idhini yako na mkataba wa gari!"
+                        : "waiting for your approval & car-specific agreement!"}
                     </span>
                   </div>
                   <button
@@ -933,7 +941,7 @@ function OwnerPortalInner() {
                     onClick={() => switchTab("bookings")}
                     className="rounded-full bg-[#0A0A0A] px-4 py-1.5 text-[11px] font-semibold text-white dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
                   >
-                    Review Request{pendingCount === 1 ? "" : "s"} →
+                    {lang === "sw" ? "Kagua Maombi →" : `Review Request${pendingCount === 1 ? "" : "s"} →`}
                   </button>
                 </div>
               )}
@@ -943,7 +951,10 @@ function OwnerPortalInner() {
                   <div className="flex items-center gap-2.5">
                     <AlertTriangle className="h-4 w-4 shrink-0" />
                     <span>
-                      <strong>{complianceAlerts.length} vehicle(s)</strong> need compliance renewal or mileage service soon.
+                      <strong>{complianceAlerts.length} {lang === "sw" ? "gari/magari" : "vehicle(s)"}</strong>{" "}
+                      {lang === "sw"
+                        ? "yanahitaji kuhuisha bima/vibali au huduma ya kilomita hivi karibuni."
+                        : "need compliance renewal or mileage service soon."}
                     </span>
                   </div>
                   <button
@@ -951,17 +962,37 @@ function OwnerPortalInner() {
                     onClick={() => switchTab("vehicles")}
                     className="rounded-full bg-amber-900 px-3 py-1 text-[11px] font-semibold text-white dark:bg-amber-400 dark:text-black cursor-pointer"
                   >
-                    Inspect Fleet
+                    {lang === "sw" ? "Kagua Magari" : "Inspect Fleet"}
                   </button>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 {[
-                  { label: "Requests Received", value: String(bookings.length), sub: `${pendingCount} awaiting approval`, icon: ClipboardCheck },
-                  { label: "Net Rental Revenue", value: formatPrice(grossEarnings), sub: `${nonCancelled.length} active/past trips`, icon: TrendingUp },
-                  { label: "Listed Fleet", value: String(fleet.length), sub: `${totalViews} total listing views`, icon: Car },
-                  { label: "Held Deposit Custody", value: formatPrice(heldDeposits), sub: `Rating ${avgRating} ★ (${reviewedBookings.length} reviews)`, icon: Wallet },
+                  {
+                    label: lang === "sw" ? "Maombi Yaliyopokelewa" : "Requests Received",
+                    value: String(bookings.length),
+                    sub: lang === "sw" ? `${pendingCount} yanasubiri idhini` : `${pendingCount} awaiting approval`,
+                    icon: ClipboardCheck,
+                  },
+                  {
+                    label: lang === "sw" ? "Mapato Halisi ya Ukodishaji" : "Net Rental Revenue",
+                    value: formatPrice(grossEarnings),
+                    sub: lang === "sw" ? `Safari ${nonCancelled.length} za sasa/zilizopita` : `${nonCancelled.length} active/past trips`,
+                    icon: TrendingUp,
+                  },
+                  {
+                    label: lang === "sw" ? "Magari Yaliyosajiliwa" : "Listed Fleet",
+                    value: String(fleet.length),
+                    sub: lang === "sw" ? `Watazamaji ${totalViews} jumla` : `${totalViews} total listing views`,
+                    icon: Car,
+                  },
+                  {
+                    label: lang === "sw" ? "Amana Zinazoshikiliwa" : "Held Deposit Custody",
+                    value: formatPrice(heldDeposits),
+                    sub: lang === "sw" ? `Ukadiriaji ${avgRating} ★ (maoni ${reviewedBookings.length})` : `Rating ${avgRating} ★ (${reviewedBookings.length} reviews)`,
+                    icon: Wallet,
+                  },
                 ].map((k, i) => (
                   <div key={i} className="rv-surface rounded-2xl border p-5 shadow-sm">
                     <div className="flex items-center justify-between text-neutral-500 dark:text-zinc-400">
@@ -977,7 +1008,9 @@ function OwnerPortalInner() {
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="rv-surface rounded-2xl border p-6 shadow-sm lg:col-span-7">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-sm font-bold">Fleet Health &amp; Rates</h2>
+                    <h2 className="font-display text-sm font-bold">
+                      {lang === "sw" ? "Afya ya Magari na Bei" : "Fleet Health & Rates"}
+                    </h2>
                     <button
                       type="button"
                       onClick={() => {
@@ -986,7 +1019,7 @@ function OwnerPortalInner() {
                       }}
                       className="inline-flex items-center gap-1 rounded-full bg-[#0A0A0A] px-3 py-1.5 text-[11px] font-semibold text-white dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
                     >
-                      <Plus className="h-3 w-3" /> Add Vehicle
+                      <Plus className="h-3 w-3" /> {lang === "sw" ? "Ongeza Gari" : "Add Vehicle"}
                     </button>
                   </div>
                   <div className="mt-4 divide-y divide-neutral-100 dark:divide-zinc-800">
@@ -1004,7 +1037,9 @@ function OwnerPortalInner() {
                     ))}
                     {filteredFleet.length === 0 && (
                       <p className="py-10 text-center text-xs text-neutral-500">
-                        No vehicles listed yet. Click &ldquo;Add Vehicle&rdquo; to publish your first listing.
+                        {lang === "sw"
+                          ? "Bado hujaongeza gari lolote. Bofya \"Ongeza Gari\" kuchapisha gari lako la kwanza."
+                          : 'No vehicles listed yet. Click "Add Vehicle" to publish your first listing.'}
                       </p>
                     )}
                   </div>

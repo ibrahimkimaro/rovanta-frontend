@@ -33,6 +33,7 @@ import {
 import { apiFetch, ConversationSummary, resolveMediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCurrency } from "@/lib/currency";
+import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { unreadTotal, useInbox } from "@/lib/realtime";
 import { RealtimeChatView } from "@/components/chat/RealtimeChatView";
@@ -67,6 +68,7 @@ function DriverPortalInner() {
   const params = useSearchParams();
   const { user, token, loading: authLoading, logout, updateLocalUser } = useAuth();
   const { formatPrice } = useCurrency();
+  const { lang, setLang } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const roleSwitcher = useRoleSwitcher("driver");
 
@@ -317,16 +319,16 @@ function DriverPortalInner() {
   const avatarSrc = resolveMediaUrl(user.avatar_url || prof.profile_photo_url);
   const pendingPaymentsCount = dash.my_bookings.filter((b) => b.payment_status === "PENDING_CONFIRMATION").length;
   const navItems: Array<{ id: DriverTab; label: string; icon: typeof LayoutDashboard; badge?: number }> = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "requests", label: "Booking Requests", icon: ClipboardList, badge: dash.kpis.pending_requests },
-    { id: "trips", label: "My Driving Jobs", icon: CalendarCheck, badge: dash.kpis.active_trips },
-    { id: "messages", label: "Messages", icon: MessageSquare, badge: unreadCount || undefined },
-    { id: "hire_driver", label: "Hire a Driver", icon: UserCheck },
-    { id: "my_hires", label: "My Driver Hires", icon: MapPin, badge: myHires.length || undefined },
-    { id: "verification", label: "Verification & KYC", icon: ShieldCheck },
-    { id: "earnings", label: "Payments & Earnings", icon: Wallet, badge: pendingPaymentsCount || undefined },
-    { id: "plans", label: "Plans & Commission Debt", icon: Sparkles },
-    { id: "settings", label: "Settings", icon: Settings },
+    { id: "overview", label: lang === "sw" ? "Muhtasari" : "Overview", icon: LayoutDashboard },
+    { id: "requests", label: lang === "sw" ? "Maombi ya Safari" : "Booking Requests", icon: ClipboardList, badge: dash.kpis.pending_requests },
+    { id: "trips", label: lang === "sw" ? "Kazi Zangu za Udereva" : "My Driving Jobs", icon: CalendarCheck, badge: dash.kpis.active_trips },
+    { id: "messages", label: lang === "sw" ? "Ujumbe" : "Messages", icon: MessageSquare, badge: unreadCount || undefined },
+    { id: "hire_driver", label: lang === "sw" ? "Ajiri Dereva" : "Hire a Driver", icon: UserCheck },
+    { id: "my_hires", label: lang === "sw" ? "Madereva Niliowaajiri" : "My Driver Hires", icon: MapPin, badge: myHires.length || undefined },
+    { id: "verification", label: lang === "sw" ? "Uthibitisho na KYC" : "Verification & KYC", icon: ShieldCheck },
+    { id: "earnings", label: lang === "sw" ? "Malipo na Mapato" : "Payments & Earnings", icon: Wallet, badge: pendingPaymentsCount || undefined },
+    { id: "plans", label: lang === "sw" ? "Vifurushi na Kamisheni" : "Plans & Commission Debt", icon: Sparkles },
+    { id: "settings", label: lang === "sw" ? "Mipangilio" : "Settings", icon: Settings },
   ];
 
   const renderSidebar = () => (
@@ -465,6 +467,14 @@ function DriverPortalInner() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "sw" : "en")}
+              title={lang === "en" ? "Badili kwenda Kiswahili" : "Switch to English"}
+              className="inline-flex h-8 items-center rounded-full border border-neutral-200 px-2.5 text-[11px] font-bold uppercase tracking-wider hover:border-[#0A0A0A] dark:border-zinc-800 dark:hover:border-white cursor-pointer"
+            >
+              {lang === "en" ? "SW" : "EN"}
+            </button>
             <NotificationBell
               portalRole="renter"
               onOpenBookings={() => setTab("requests")}
@@ -563,15 +573,23 @@ function DriverPortalInner() {
                   </div>
                   <h2 className="mt-1 font-display text-xl font-bold">
                     {isHired
-                      ? `Hired — Active Trip ${dash.active_hired_booking_ref} In Progress`
+                      ? lang === "sw"
+                        ? `Umeajiriwa — Safari ${dash.active_hired_booking_ref} Inaendelea`
+                        : `Hired — Active Trip ${dash.active_hired_booking_ref} In Progress`
                       : prof.is_available
-                      ? "Online — Ready for Driver Requests"
+                      ? lang === "sw"
+                        ? "Mtandaoni — Tayari Kupokea Maombi ya Udereva"
+                        : "Online — Ready for Driver Requests"
+                      : lang === "sw"
+                      ? "Nje ya Mtandao — Hupokei Maombi"
                       : "Offline — Not Accepting Requests"}
                   </h2>
                   <p className="mt-0.5 text-xs text-neutral-500">
                     {isHired
-                      ? "Your driver status remains HIRED until trip handover and completion are confirmed."
-                      : `Service Areas: ${(prof.service_areas || []).join(", ") || prof.base_city}`}
+                      ? lang === "sw"
+                        ? "Hali yako inabaki UMEAJIRIWA hadi makabidhiano na ukamilishaji wa safari uthibitishwe."
+                        : "Your driver status remains HIRED until trip handover and completion are confirmed."
+                      : `${lang === "sw" ? "Maeneo ya Huduma" : "Service Areas"}: ${(prof.service_areas || []).join(", ") || prof.base_city}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -580,7 +598,7 @@ function DriverPortalInner() {
                       href={`/driver/trips/${dash.active_hired_booking_id}`}
                       className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
                     >
-                      Open Active Trip <ArrowRight className="h-3.5 w-3.5" />
+                      {lang === "sw" ? "Fungua Safari Inayoendelea" : "Open Active Trip"} <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   )}
                   <button
@@ -589,7 +607,7 @@ function DriverPortalInner() {
                     onClick={updateGpsNow}
                     className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-4 py-2 text-xs font-semibold dark:border-zinc-800 cursor-pointer"
                   >
-                    <Crosshair className="h-3.5 w-3.5 text-emerald-600" /> Update GPS Area
+                    <Crosshair className="h-3.5 w-3.5 text-emerald-600" /> {lang === "sw" ? "Sasisha Eneo la GPS" : "Update GPS Area"}
                   </button>
                   <button
                     type="button"
@@ -600,7 +618,13 @@ function DriverPortalInner() {
                     }`}
                   >
                     <Power className="h-3.5 w-3.5" />
-                    {prof.is_available ? "Go Offline" : "Go Online"}
+                    {prof.is_available
+                      ? lang === "sw"
+                        ? "Nenda Nje ya Mtandao"
+                        : "Go Offline"
+                      : lang === "sw"
+                      ? "Ingia Mtandaoni"
+                      : "Go Online"}
                   </button>
                 </div>
               </div>
@@ -608,10 +632,10 @@ function DriverPortalInner() {
               {/* KPIs */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { label: "Pending Requests", val: String(dash.kpis.pending_requests) },
-                  { label: "Active Trips", val: String(dash.kpis.active_trips) },
-                  { label: "Completed Trips", val: String(dash.kpis.completed_trips) },
-                  { label: "Total Earnings", val: formatPrice(dash.kpis.total_earnings_tzs) },
+                  { label: lang === "sw" ? "Maombi Yanayosubiri" : "Pending Requests", val: String(dash.kpis.pending_requests) },
+                  { label: lang === "sw" ? "Safari Zinazoendelea" : "Active Trips", val: String(dash.kpis.active_trips) },
+                  { label: lang === "sw" ? "Safari Zilizokamilika" : "Completed Trips", val: String(dash.kpis.completed_trips) },
+                  { label: lang === "sw" ? "Jumla ya Mapato" : "Total Earnings", val: formatPrice(dash.kpis.total_earnings_tzs) },
                 ].map((k) => (
                   <div key={k.label} className="rv-surface rounded-2xl border p-4 shadow-xs">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">{k.label}</p>

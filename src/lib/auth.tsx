@@ -7,18 +7,20 @@ import {
   apiFetch,
   getApiUrl,
   registerUnauthorizedHandler,
+  resolveMediaUrl,
   UserPublic,
   VerificationChallenge,
 } from "./api";
+import { useI18n } from "./i18n";
 import { applyAppearance, DEFAULT_APPEARANCE, syncEnabled, type Appearance } from "./appearance";
 import { disconnectRealtime, playChime } from "./realtime";
 import { loginWithDevicePasskey } from "./passkey";
 
 const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours absolute session limit
-const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10-minute inactivity limit before auto sign-out
+const IDLE_TIMEOUT_MS = 15 * 60 * 1000; // 15-minute inactivity limit before auto sign-out
 const IDLE_PROMPT_MS = IDLE_TIMEOUT_MS - 60 * 1000; // Show the "Stay In" prompt 60 seconds before sign-out
 const IDLE_GRACE_MS = 60 * 1000; // 60 seconds to click "Stay In" before auto-logout
-const IDLE_TOTAL_MS = IDLE_PROMPT_MS + IDLE_GRACE_MS; // 10 minutes total idle -> auto-exit
+const IDLE_TOTAL_MS = IDLE_PROMPT_MS + IDLE_GRACE_MS; // 15 minutes total idle -> auto-exit
 const REFRESH_BEFORE_EXPIRY_MS = 30 * 60 * 1000; // refresh active session 30m before 24h JWT expiry
 
 const KEY_TOKEN = "rovanta_token";
@@ -72,7 +74,7 @@ interface AuthCtx {
     token: string,
     rememberMe: boolean,
   ) => Promise<UserPublic>;
-  logout: () => void;
+  logout: (immediate?: boolean) => void;
   updateLocalUser: (u: UserPublic) => void;
   refreshChatToken: () => Promise<string | null>;
 }
@@ -144,12 +146,14 @@ function syncSavedAppearance(u: UserPublic) {
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { lang } = useI18n();
 
   const [user, setUser] = useState<UserPublic | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [chatToken, setChatToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [warningSecondsLeft, setWarningSecondsLeft] = useState<number | null>(null);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
   const [kycBanner, setKycBanner] = useState<{
     status: string;
     note?: string | null;
@@ -599,8 +603,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.user;
   }, [persistSession]);
 
-  const logout = useCallback(() => {
-    performExit(false);
+  const logout = useCallback((immediate = false) => {
+    if (immediate) {
+      setLogoutConfirmOpen(false);
+      performExit(false);
+      return;
+    }
+    setLogoutConfirmOpen(true);
   }, [performExit]);
 
   const updateLocalUser = useCallback((u: UserPublic) => {
@@ -685,6 +694,103 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
+      {/* Logout Confirmation Preview Modal */}
+      {user && logoutConfirmOpen && (
+        <div
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+          onClick={() => setLogoutConfirmOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111113]"
+          >
+            <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 dark:border-zinc-800">
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                  <LogOut className="h-4 w-4" />
+                </div>
+                <h3 className="font-display text-sm font-bold text-[#0A0A0A] dark:text-white">
+                  {lang === "sw" ? "Thibitisha Kuondoka" : "Confirm Sign Out"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLogoutConfirmOpen(false)}
+                aria-label="Close"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-5">
+              {/* Account Preview Card */}
+              <div className="flex items-center gap-3.5 rounded-2xl border border-neutral-200/90 bg-neutral-50 p-3.5 dark:border-zinc-800 dark:bg-zinc-900/70">
+                {resolveMediaUrl(user.avatar_url) ? (
+                  <img
+                    src={resolveMediaUrl(user.avatar_url) || ""}
+                    alt={user.full_name}
+                    className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-white dark:ring-zinc-800"
+                  />
+                ) : (
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] font-display text-sm font-bold text-white dark:bg-white dark:text-[#0A0A0A]">
+                    {(user.full_name || "U").slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[#0A0A0A] dark:text-white">
+                    {user.full_name}
+                  </p>
+                  <p className="truncate text-xs text-neutral-500 dark:text-zinc-400">{user.email}</p>
+                  <span className="mt-1 inline-block rounded-full bg-neutral-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-700 dark:bg-zinc-800 dark:text-zinc-300">
+                    {user.is_admin
+                      ? "Admin"
+                      : user.account_type === "business"
+                      ? lang === "sw"
+                        ? "Mmiliki wa Magari"
+                        : "Fleet Owner"
+                      : user.account_type === "driver"
+                      ? lang === "sw"
+                        ? "Dereva Mtaalamu"
+                        : "Pro Driver"
+                      : lang === "sw"
+                      ? "Mteja / Mkodishaji"
+                      : "Renter"}
+                  </span>
+                </div>
+              </div>
+
+              <p className="mt-4 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                {lang === "sw"
+                  ? "Una uhakika unataka kuondoka kwenye akaunti hii? Kikao chako cha sasa kitafungwa kwa usalama kwenye kifaa hiki."
+                  : "Are you sure you want to sign out of this account? Your active session will be securely closed on this device."}
+              </p>
+
+              <div className="mt-5 flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setLogoutConfirmOpen(false)}
+                  className="flex-1 rounded-xl border border-neutral-200 bg-white py-2.5 text-xs font-semibold text-[#0A0A0A] transition-colors hover:bg-neutral-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-zinc-800 cursor-pointer"
+                >
+                  {lang === "sw" ? "Endelea Kubaki" : "Stay Signed In"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLogoutConfirmOpen(false);
+                    performExit(false);
+                  }}
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  {lang === "sw" ? "Ndio, Ondoka" : "Yes, Sign Out"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Unobtrusive 60-Second Session Timeout Countdown Banner */}
       {user && warningSecondsLeft !== null && (
         <div className="fixed left-1/2 top-4 z-[60] flex w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-amber-400/50 bg-[#0A0A0A]/95 px-4 py-3 text-xs text-white shadow-2xl backdrop-blur-md">
@@ -694,7 +800,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               <p className="font-semibold">
                 Session expiring in <span className="font-mono text-amber-400">{warningSecondsLeft}s</span>
               </p>
-              <p className="text-[11px] text-zinc-400">Auto-sign out after 10 minutes of inactivity.</p>
+              <p className="text-[11px] text-zinc-400">
+                {lang === "sw"
+                  ? "Utaondolewa kiotomatiki baada ya dakika 15 bila shughuli."
+                  : "Auto-sign out after 15 minutes of inactivity."}
+              </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
