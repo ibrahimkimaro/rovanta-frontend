@@ -992,7 +992,7 @@ function OwnerPortalInner() {
                   <div className="mt-4 divide-y divide-neutral-100 dark:divide-zinc-800">
                     {filteredFleet.slice(0, 5).map((v) => (
                       <div key={v.id} className="flex items-center gap-3.5 py-3">
-                        <img src={v.image_url} alt={v.title} className="h-12 w-16 rounded-xl object-cover" />
+                        <img src={resolveMediaUrl(v.image_url) || v.image_url} alt={v.title} className="h-12 w-16 rounded-xl object-cover" />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold">{v.title}</p>
                           <p className="text-xs text-neutral-500">
@@ -1094,7 +1094,7 @@ function OwnerPortalInner() {
                   return (
                     <div key={v.id} className="rv-surface overflow-hidden rounded-2xl border shadow-sm">
                       <div className="flex gap-4 p-4">
-                        <img src={v.image_url} alt={v.title} className="h-28 w-36 shrink-0 rounded-xl object-cover" />
+                        <img src={resolveMediaUrl(v.image_url) || v.image_url} alt={v.title} className="h-28 w-36 shrink-0 rounded-xl object-cover" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <h3 className="truncate font-display text-sm font-bold">{v.title}</h3>

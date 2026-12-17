@@ -244,7 +244,7 @@ export default function RenterVehiclePreviewPage() {
         <div className="space-y-6 lg:col-span-7">
           <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-100 dark:border-zinc-800 dark:bg-zinc-900">
             <img
-              src={activePhoto || vehicle.image_url}
+              src={resolveMediaUrl(activePhoto || vehicle.image_url) || activePhoto || vehicle.image_url}
               alt={vehicle.title}
               className="aspect-[16/10] w-full object-cover"
             />
@@ -263,7 +263,7 @@ export default function RenterVehiclePreviewPage() {
                       : "border-transparent opacity-65 hover:opacity-100"
                   }`}
                 >
-                  <img src={url} alt="" className="h-full w-full object-cover" />
+                  <img src={resolveMediaUrl(url) || url} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

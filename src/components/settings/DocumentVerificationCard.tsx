@@ -386,6 +386,13 @@ export function DocumentVerificationCard({
     );
   };
 
+  const closeSecurePreview = () => {
+    setSecurePreview((prev) => {
+      if (prev?.url?.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  };
+
   const openSecurePreview = async (doc: UserVerificationDoc, side: "front" | "back") => {
     if (!token) return;
     try {
@@ -394,10 +401,19 @@ export function DocumentVerificationCard({
         { method: "POST" },
         token
       );
-      setSecurePreview({
-        url: `${getApiUrl()}${res.url}`,
-        title: `${doc.doc_label} (${side === "front" ? "Front" : "Back"})`,
-        mime: side === "front" ? doc.image_mime : doc.back_image_mime,
+      const rawUrl = `${getApiUrl()}${res.url}`;
+      const fileRes = await fetch(rawUrl);
+      if (!fileRes.ok) throw new Error("Could not open secure preview");
+      const blob = await fileRes.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const mime = blob.type || fileRes.headers.get("content-type") || (side === "front" ? doc.image_mime : doc.back_image_mime);
+      setSecurePreview((prev) => {
+        if (prev?.url?.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+        return {
+          url: blobUrl,
+          title: `${doc.doc_label} (${side === "front" ? "Front" : "Back"})`,
+          mime,
+        };
       });
     } catch (e) {
       setMsgErr(e instanceof Error ? e.message : "Could not open secure preview");
@@ -863,7 +879,7 @@ export function DocumentVerificationCard({
       {securePreview && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setSecurePreview(null)}
+          onClick={closeSecurePreview}
         >
           <div
             className="relative max-h-[88vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111113]"
@@ -873,15 +889,15 @@ export function DocumentVerificationCard({
               <span className="text-xs font-semibold">{securePreview.title} · Encrypted Vault</span>
               <button
                 type="button"
-                onClick={() => setSecurePreview(null)}
+                onClick={closeSecurePreview}
                 className="rounded-lg p-1 hover:bg-neutral-100 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="flex max-h-[75vh] items-center justify-center overflow-auto bg-neutral-100 p-4 dark:bg-zinc-950">
-              {securePreview.mime === "application/pdf" ? (
-                <iframe src={securePreview.url} title={securePreview.title} className="h-[68vh] w-full rounded-lg" />
+              {securePreview.mime?.includes("pdf") ? (
+                <iframe src={securePreview.url} title={securePreview.title} className="h-[68vh] w-full rounded-lg bg-white" />
               ) : (
                 <img
                   src={securePreview.url}

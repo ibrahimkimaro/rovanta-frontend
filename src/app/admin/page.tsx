@@ -50,7 +50,7 @@ import {
   UserCheck,
   UserCog,
 } from "lucide-react";
-import { apiFetch, getApiUrl } from "@/lib/api";
+import { apiFetch, getApiUrl, resolveMediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
@@ -2336,7 +2336,7 @@ export default function AdminPanelPage() {
                     >
                       <div className="flex flex-col gap-4 md:flex-row md:items-center">
                         <img
-                          src={v.image_url}
+                          src={resolveMediaUrl(v.image_url) || v.image_url}
                           alt={v.title}
                           className="h-20 w-full rounded-xl object-cover md:w-28"
                         />

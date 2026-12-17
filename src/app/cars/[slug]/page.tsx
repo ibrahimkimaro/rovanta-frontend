@@ -18,7 +18,7 @@ import {
   Calendar,
   Clock,
 } from "lucide-react";
-import { apiFetch, Booking, FALLBACK_VEHICLES, Vehicle } from "@/lib/api";
+import { apiFetch, Booking, FALLBACK_VEHICLES, resolveMediaUrl, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { useAuth } from "@/lib/auth";
@@ -209,7 +209,7 @@ export default function VehicleDetailPage() {
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-neutral-100 dark:border-zinc-800 dark:bg-zinc-900">
-            <img src={vehicle.image_url} alt={vehicle.title} className="aspect-[16/10] w-full object-cover" />
+            <img src={resolveMediaUrl(vehicle.image_url) || vehicle.image_url} alt={vehicle.title} className="aspect-[16/10] w-full object-cover" />
           </div>
 
           <div>

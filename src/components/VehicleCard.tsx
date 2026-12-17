@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ShieldCheck, MapPin, Users, Globe, Star, Clock, Calendar } from "lucide-react";
-import { Vehicle } from "@/lib/api";
+import { resolveMediaUrl, Vehicle } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 
@@ -31,7 +31,7 @@ export function VehicleCard({
     >
       <Link href={detailHref} className="relative block aspect-[4/3] overflow-hidden bg-neutral-100 dark:bg-zinc-900">
         <img
-          src={vehicle.image_url}
+          src={resolveMediaUrl(vehicle.image_url) || vehicle.image_url}
           alt={vehicle.title}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />

@@ -248,6 +248,13 @@ export function VerificationQueueView({
     });
   }, [documents, activeDocType, statusFilter, search]);
 
+  const closeViewer = () => {
+    setViewer((prev) => {
+      if (prev?.url?.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+      return null;
+    });
+  };
+
   const openSecureDocument = async (doc: VerificationDocRecord, side: "front" | "back") => {
     setViewerLoadingId(`${doc.id}:${side}`);
     try {
@@ -256,11 +263,25 @@ export function VerificationQueueView({
         { method: "POST" },
         token
       );
-      setViewer({
-        doc,
-        side,
-        url: `${getApiUrl()}${res.url}`,
-        mime: side === "front" ? doc.image_mime : doc.back_image_mime,
+      const rawUrl = `${getApiUrl()}${res.url}`;
+      const expectedMime = (side === "front" ? doc.image_mime : doc.back_image_mime) || "";
+      // Fetch through CORS into a same-origin blob URL so PDFs & images always render
+      // inside the Admin modal without cross-origin X-Frame-Options issues.
+      const fileRes = await fetch(rawUrl);
+      if (!fileRes.ok) {
+        throw new Error("Could not decrypt document from secure vault");
+      }
+      const blob = await fileRes.blob();
+      const detectedMime = blob.type || fileRes.headers.get("content-type") || expectedMime;
+      const blobUrl = URL.createObjectURL(blob);
+      setViewer((prev) => {
+        if (prev?.url?.startsWith("blob:")) URL.revokeObjectURL(prev.url);
+        return {
+          doc,
+          side,
+          url: blobUrl,
+          mime: detectedMime,
+        };
       });
     } catch (e) {
       setPolicyFeedback(e instanceof Error ? e.message : "Could not open secure document viewer");
@@ -838,7 +859,7 @@ export function VerificationQueueView({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setViewer(null)}
+              onClick={closeViewer}
               className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             />
             <motion.div
@@ -859,18 +880,18 @@ export function VerificationQueueView({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setViewer(null)}
+                  onClick={closeViewer}
                   className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 hover:border-white cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="flex flex-1 items-center justify-center overflow-auto bg-black p-4">
-                {viewer.mime === "application/pdf" ? (
+                {viewer.mime?.includes("pdf") ? (
                   <iframe
                     src={viewer.url}
                     title={viewer.doc.doc_label}
-                    className="h-[70vh] w-full rounded-lg bg-white"
+                    className="h-[72vh] w-full rounded-lg bg-white"
                   />
                 ) : (
                   <img
@@ -889,7 +910,7 @@ export function VerificationQueueView({
                     type="button"
                     onClick={async () => {
                       await handleAction(viewer.doc, "VERIFIED");
-                      setViewer(null);
+                      closeViewer();
                     }}
                     className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-4 py-1.5 font-bold text-white hover:bg-emerald-700 cursor-pointer"
                   >
@@ -899,7 +920,7 @@ export function VerificationQueueView({
                     type="button"
                     onClick={async () => {
                       await handleAction(viewer.doc, "REJECTED");
-                      setViewer(null);
+                      closeViewer();
                     }}
                     className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/60 bg-rose-950/60 px-4 py-1.5 font-bold text-rose-300 hover:bg-rose-900/60 cursor-pointer"
                   >
