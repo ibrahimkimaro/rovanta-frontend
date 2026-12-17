@@ -70,31 +70,8 @@ interface RouteResponse {
   provider: string;
 }
 
-// High-DPI Carto Voyager tiles for a crisp, clean Uber-style street map
-const UBER_CLEAN_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    voyager: {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      attribution: "© OpenStreetMap © CARTO",
-    },
-  },
-  layers: [
-    {
-      id: "voyager-tiles",
-      type: "raster",
-      source: "voyager",
-      minzoom: 0,
-      maxzoom: 20,
-    },
-  ],
-};
+// OpenFreeMap Positron vector style — 100% free, zero API key, crisp Uber-style vector streets
+const UBER_CLEAN_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
 function createUberPin(kind: "pickup" | "destination" | "stop", label: string): HTMLElement {
   const wrap = document.createElement("div");
