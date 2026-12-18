@@ -204,7 +204,30 @@ let state: InboxState = {
   incomingCall: null,
 };
 
+export type InboxNoticeEvent = ChatMessage & {
+  group_name?: string;
+  is_group?: boolean;
+};
+
 const listeners = new Set<(s: InboxState) => void>();
+const noticeListeners = new Set<(ev: InboxNoticeEvent) => void>();
+
+export function onInboxNotice(cb: (ev: InboxNoticeEvent) => void): () => void {
+  noticeListeners.add(cb);
+  return () => {
+    noticeListeners.delete(cb);
+  };
+}
+
+function emitNotice(ev: InboxNoticeEvent) {
+  noticeListeners.forEach((fn) => {
+    try {
+      fn(ev);
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
 
 function emit() {
   const snapshot = { ...state };
@@ -307,6 +330,7 @@ export function subscribeInbox(userId: string, chatToken: string): () => void {
     });
 
     ch.on("notice", (msg: ChatMessage) => {
+      emitNotice({ ...msg, is_group: false });
       if (msg.topic === currentOpenTopic) return;
       const nextUnread = {
         ...state.unread,
@@ -337,6 +361,7 @@ export function subscribeInbox(userId: string, chatToken: string): () => void {
     });
 
     ch.on("group_notice", (msg: ChatMessage & { group_name?: string }) => {
+      emitNotice({ ...msg, is_group: true });
       if (msg.topic === currentOpenTopic) return;
       const preview = msg.text?.trim() || (msg.attachment ? `Sent ${msg.attachment.filename}` : "New message");
       const toast: ChatToast = {
