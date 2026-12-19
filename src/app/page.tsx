@@ -38,6 +38,7 @@ import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { VehicleCard } from "@/components/VehicleCard";
 import { OwnerEarningsCalculator } from "@/components/OwnerEarningsCalculator";
+import { MobileAppDownloadSection } from "@/components/MobileAppDownloadSection";
 import {
   ALL_VEHICLE_CATEGORIES,
   TANZANIA_REGIONS,
@@ -1265,6 +1266,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 9.5 DOWNLOAD ROVANTA MOBILE APP (iOS & ANDROID) */}
+      <MobileAppDownloadSection />
 
       {/* 10. GET IN TOUCH WITH DAR ES SALAAM COASTAL BACKGROUND */}
       <section

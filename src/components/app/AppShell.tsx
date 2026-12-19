@@ -50,49 +50,49 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const PLACES: NavItem[] = isOwner
     ? [
-        { label: "Overview", href: "/owner", icon: LayoutGrid },
-        { label: "Messages", href: "/owner?tab=messages", icon: MessageSquare, badge: totalUnread || undefined },
-        { label: "Fleet & Vehicles", href: "/owner?tab=vehicles", icon: Car },
-        { label: "Bookings", href: "/owner?tab=bookings", icon: CalendarCheck },
-      ]
+      { label: "Overview", href: "/owner", icon: LayoutGrid },
+      { label: "Messages", href: "/owner?tab=messages", icon: MessageSquare, badge: totalUnread || undefined },
+      { label: "Fleet & Vehicles", href: "/owner?tab=vehicles", icon: Car },
+      { label: "Bookings", href: "/owner?tab=bookings", icon: CalendarCheck },
+    ]
     : [
-        { label: "Dashboard", href: "/renter", icon: LayoutGrid },
-        { label: "Messages", href: "/renter?tab=messages", icon: MessageSquare, badge: totalUnread || undefined },
-        { label: "Discover Fleet", href: "/renter?tab=discover", icon: Compass },
-        { label: "My Trips", href: "/renter?tab=bookings", icon: CalendarCheck },
-      ];
+      { label: "Dashboard", href: "/renter", icon: LayoutGrid },
+      { label: "Messages", href: "/renter?tab=messages", icon: MessageSquare, badge: totalUnread || undefined },
+      { label: "Discover Fleet", href: "/renter?tab=discover", icon: Compass },
+      { label: "My Trips", href: "/renter?tab=bookings", icon: CalendarCheck },
+    ];
 
   const NAV_CATEGORIES: NavCategory[] = isOwner
     ? [
-        {
-          id: "finance",
-          label: "Finance & Receipts",
-          items: [
-            { label: "Transactions & Receipts", href: "/owner?tab=receipts", icon: ReceiptText },
-            { label: "Billing & LPO", href: "/owner?tab=billing", icon: Wallet },
-          ],
-        },
-        {
-          id: "workspace",
-          label: "Storefront & Settings",
-          items: [
-            { label: "Storefront", href: "/owner?tab=storefront", icon: Store },
-            { label: "Settings", href: "/owner?tab=settings", icon: Settings },
-          ],
-        },
-      ]
+      {
+        id: "finance",
+        label: "Finance & Receipts",
+        items: [
+          { label: "Transactions & Receipts", href: "/owner?tab=receipts", icon: ReceiptText },
+          { label: "Billing & LPO", href: "/owner?tab=billing", icon: Wallet },
+        ],
+      },
+      {
+        id: "workspace",
+        label: "Storefront & Settings",
+        items: [
+          { label: "Storefront", href: "/owner?tab=storefront", icon: Store },
+          { label: "Settings", href: "/owner?tab=settings", icon: Settings },
+        ],
+      },
+    ]
     : [
-        {
-          id: "finance",
-          label: "Payments & Receipts",
-          items: [{ label: "Official Receipts", href: "/renter?tab=receipts", icon: ReceiptText }],
-        },
-        {
-          id: "account",
-          label: "Identity & Settings",
-          items: [{ label: "Settings & ID Docs", href: "/renter?tab=settings", icon: Settings }],
-        },
-      ];
+      {
+        id: "finance",
+        label: "Payments & Receipts",
+        items: [{ label: "Official Receipts", href: "/renter?tab=receipts", icon: ReceiptText }],
+      },
+      {
+        id: "account",
+        label: "Identity & Settings",
+        items: [{ label: "Settings & ID Docs", href: "/renter?tab=settings", icon: Settings }],
+      },
+    ];
 
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({
     finance: true,
@@ -120,11 +120,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${
-                  active
+                className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-colors ${active
                     ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+                  }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-4 w-4 shrink-0" />
@@ -196,9 +195,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="rv-page flex min-h-screen">
       <aside
-        className={`rv-surface sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r transition-all duration-300 ease-in-out lg:flex ${
-          collapsed ? "w-0 border-r-0 opacity-0 pointer-events-none" : "w-64 opacity-100"
-        }`}
+        className={`rv-surface sticky top-0 hidden h-screen shrink-0 flex-col overflow-hidden border-r transition-all duration-300 ease-in-out lg:flex ${collapsed ? "w-0 border-r-0 opacity-0 pointer-events-none" : "w-64 opacity-100"
+          }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-neutral-200 px-4 dark:border-zinc-800">
           <Link href={portalRoot} className="flex items-center gap-2">

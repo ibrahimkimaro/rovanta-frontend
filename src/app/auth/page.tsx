@@ -849,20 +849,20 @@ function AuthContent() {
                     {pendingVerification.code_active !== false &&
                       pendingVerification.channel === "email" &&
                       pendingVerification.delivery_accepted && (
-                      <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/35 dark:text-emerald-100">
-                        <Mail className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold">
-                            {lang === "sw" ? "Angalia barua pepe yako" : "Check your email inbox"}
-                          </p>
-                          <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-800/90 dark:text-emerald-200/85">
-                            {lang === "sw"
-                              ? "Tumetuma kiungo salama cha uthibitisho. Bofya kiungo hicho ili kuthibitisha akaunti mara moja. Kiungo hiki kinakwisha dirisha la uthibitisho likiisha na kinatumika mara moja tu. Unaweza pia kuweka msimbo wa tarakimu 6 hapa chini."
-                              : "We sent a secure verification link. Click it to verify your account instantly. The link expires when the verification window ends and can be used only once. You can also enter the 6-digit code below."}
-                          </p>
+                        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-3 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/35 dark:text-emerald-100">
+                          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold">
+                              {lang === "sw" ? "Angalia barua pepe yako" : "Check your email inbox"}
+                            </p>
+                            <p className="mt-0.5 text-[11px] leading-relaxed text-emerald-800/90 dark:text-emerald-200/85">
+                              {lang === "sw"
+                                ? "Tumetuma kiungo salama cha uthibitisho. Bofya kiungo hicho ili kuthibitisha akaunti mara moja. Kiungo hiki kinakwisha dirisha la uthibitisho likiisha na kinatumika mara moja tu. Unaweza pia kuweka msimbo wa tarakimu 6 hapa chini."
+                                : "We sent a secure verification link. Click it to verify your account instantly. The link expires when the verification window ends and can be used only once. You can also enter the 6-digit code below."}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
                     {pendingVerification.code_active !== false && !pendingVerification.delivery_accepted && (
                       <div className="flex items-start gap-2.5 rounded-2xl border border-amber-300/80 bg-amber-50 px-3.5 py-3 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
@@ -938,91 +938,91 @@ function AuthContent() {
                       </div>
                     ) : (
                       <>
-                    <div className="space-y-2.5">
-                      <OtpInput
-                        value={verificationCode}
-                        onChange={(v) => {
-                          setVerificationCode(v);
-                          if (verificationError) setVerificationError(null);
-                        }}
-                        onComplete={(code) => {
-                          void handleVerify(code);
-                        }}
-                        disabled={busy}
-                        error={Boolean(verificationError)}
-                        shakeKey={otpShakeKey}
-                        autoFocus
-                        ariaLabel={
-                          lang === "sw"
-                            ? "Msimbo wa uthibitisho wa tarakimu 6"
-                            : "6-digit account verification code"
-                        }
-                      />
-                      <TimelineHint expiresAt={pendingVerification.expires_at} />
-                    </div>
+                        <div className="space-y-2.5">
+                          <OtpInput
+                            value={verificationCode}
+                            onChange={(v) => {
+                              setVerificationCode(v);
+                              if (verificationError) setVerificationError(null);
+                            }}
+                            onComplete={(code) => {
+                              void handleVerify(code);
+                            }}
+                            disabled={busy}
+                            error={Boolean(verificationError)}
+                            shakeKey={otpShakeKey}
+                            autoFocus
+                            ariaLabel={
+                              lang === "sw"
+                                ? "Msimbo wa uthibitisho wa tarakimu 6"
+                                : "6-digit account verification code"
+                            }
+                          />
+                          <TimelineHint expiresAt={pendingVerification.expires_at} />
+                        </div>
 
-                    {verificationError && (
-                      <p
-                        role="alert"
-                        className="rounded-lg bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
-                      >
-                        {verificationError}
-                      </p>
-                    )}
+                        {verificationError && (
+                          <p
+                            role="alert"
+                            className="rounded-lg bg-rose-50 px-3 py-2 text-center text-xs font-medium text-rose-600 dark:bg-rose-950/40 dark:text-rose-400"
+                          >
+                            {verificationError}
+                          </p>
+                        )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <label className="inline-flex items-center gap-2 text-neutral-600 dark:text-zinc-400 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={rememberMe}
-                          onChange={(e) => setRememberMe(e.target.checked)}
-                          className="h-3.5 w-3.5 rounded border-neutral-300 accent-[#0A0A0A] dark:accent-white cursor-pointer"
-                        />
-                        <span>{lang === "sw" ? "Nikumbuke kwenye kifaa hiki" : "Remember me on this device"}</span>
-                      </label>
-                      {pendingVerification.code_active !== false && (
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <label className="inline-flex items-center gap-2 text-neutral-600 dark:text-zinc-400 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={rememberMe}
+                              onChange={(e) => setRememberMe(e.target.checked)}
+                              className="h-3.5 w-3.5 rounded border-neutral-300 accent-[#0A0A0A] dark:accent-white cursor-pointer"
+                            />
+                            <span>{lang === "sw" ? "Nikumbuke kwenye kifaa hiki" : "Remember me on this device"}</span>
+                          </label>
+                          {pendingVerification.code_active !== false && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void handleResend();
+                              }}
+                              disabled={busy || resendSecondsLeft > 0}
+                              className="inline-flex items-center gap-1.5 font-semibold text-[#0A0A0A] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline dark:text-white dark:disabled:text-zinc-600 cursor-pointer"
+                            >
+                              <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
+                              {resendSecondsLeft > 0
+                                ? lang === "sw"
+                                  ? `Tuma tena baada ya ${resendSecondsLeft}s`
+                                  : `Resend in ${resendSecondsLeft}s`
+                                : pendingVerification.channel === "email"
+                                  ? lang === "sw"
+                                    ? "Tuma barua pepe tena"
+                                    : "Resend verification email"
+                                  : lang === "sw"
+                                    ? "Tuma msimbo tena"
+                                    : "Resend code"}
+                            </button>
+                          )}
+                        </div>
+
                         <button
-                          type="button"
-                          onClick={() => {
-                            void handleResend();
-                          }}
-                          disabled={busy || resendSecondsLeft > 0}
-                          className="inline-flex items-center gap-1.5 font-semibold text-[#0A0A0A] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline dark:text-white dark:disabled:text-zinc-600 cursor-pointer"
+                          type="submit"
+                          disabled={busy || verificationCode.length !== 6}
+                          className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] py-3 text-sm font-semibold text-white shadow-md shadow-black/15 transition-all hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] dark:shadow-white/10 cursor-pointer"
                         >
-                          <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
-                          {resendSecondsLeft > 0
+                          {busy ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <ShieldCheck className="h-4 w-4" />
+                          )}
+                          {busy
                             ? lang === "sw"
-                              ? `Tuma tena baada ya ${resendSecondsLeft}s`
-                              : `Resend in ${resendSecondsLeft}s`
-                            : pendingVerification.channel === "email"
-                              ? lang === "sw"
-                                ? "Tuma barua pepe tena"
-                                : "Resend verification email"
-                              : lang === "sw"
-                                ? "Tuma msimbo tena"
-                                : "Resend code"}
+                              ? "Inathibitisha..."
+                              : "Verifying..."
+                            : lang === "sw"
+                              ? "Thibitisha na uingie"
+                              : "Verify & Sign in"}
                         </button>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={busy || verificationCode.length !== 6}
-                      className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] py-3 text-sm font-semibold text-white shadow-md shadow-black/15 transition-all hover:opacity-90 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] dark:shadow-white/10 cursor-pointer"
-                    >
-                      {busy ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <ShieldCheck className="h-4 w-4" />
-                      )}
-                      {busy
-                        ? lang === "sw"
-                          ? "Inathibitisha..."
-                          : "Verifying..."
-                        : lang === "sw"
-                          ? "Thibitisha na uingie"
-                          : "Verify & Sign in"}
-                    </button>
                       </>
                     )}
 
@@ -1263,7 +1263,7 @@ function AuthContent() {
                         onChange={(e) => setRememberMe(e.target.checked)}
                         className="h-3.5 w-3.5 rounded border-neutral-300 accent-[#0A0A0A] dark:accent-white cursor-pointer"
                       />
-                      <span>{lang === "sw" ? "Nikumbuke (siku 30)" : "Remember me (30 days)"}</span>
+                      <span>{lang === "sw" ? "Nikumbuke " : "Remember me "}</span>
                     </label>
                     {mode === "login" && (
                       <button
