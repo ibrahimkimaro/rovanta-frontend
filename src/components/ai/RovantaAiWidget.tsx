@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 
-/** Bespoke geometric ROVANTA AI Assistant emblem (sleek mobility + neural pulse mark, no generic stars) */
+/** Bespoke geometric MyRydeLink AI Assistant emblem (sleek mobility + neural pulse mark, no generic stars) */
 function RovantaAiMark({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
@@ -52,7 +52,7 @@ const SUGGESTIONS = [
   "What vehicles are available in Dar es Salaam?",
   "How do I pay an owner via M-Pesa or Cash?",
   "How does Hire a Professional Driver work?",
-  "How do I verify my NIDA number on ROVANTA?",
+  "How do I verify my NIDA number on MyRydeLink?",
 ];
 
 export function RovantaAiWidget() {
@@ -66,7 +66,7 @@ export function RovantaAiWidget() {
       id: "welcome",
       role: "assistant",
       content:
-        "Hello! I'm ROVANTA AI. Ask me in English or Kiswahili about available vehicles, hiring a verified Pro Driver",
+        "Hello! I'm MyRydeLink AI. Ask me in English or Kiswahili about available vehicles, hiring a verified Pro Driver",
     },
   ]);
   const [lastUserPrompt, setLastUserPrompt] = useState<string>("");
@@ -166,8 +166,8 @@ export function RovantaAiWidget() {
           role: "assistant",
           content:
             err instanceof Error
-              ? `Could not reach ROVANTA AI right now (${err.message}). Please try again in a moment.`
-              : "Could not reach ROVANTA AI right now. Please try again.",
+              ? `Could not reach MyRydeLink AI right now (${err.message}). Please try again in a moment.`
+              : "Could not reach MyRydeLink AI right now. Please try again.",
         },
       ]);
     } finally {
@@ -177,19 +177,19 @@ export function RovantaAiWidget() {
 
   return (
     <>
-      {/* Floating Launcher Button — Sleek ROVANTA AI Emblem */}
+      {/* Floating Launcher Button — Sleek MyRydeLink AI Emblem */}
       <div className="fixed bottom-5 right-5 z-40">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label="Open ROVANTA AI Assistant"
+          aria-label="Open MyRydeLink AI Assistant"
           className="group relative flex h-12 items-center gap-2.5 rounded-full bg-[#0A0A0A] pl-3.5 pr-4 text-xs font-semibold text-white shadow-2xl shadow-black/30 ring-1 ring-white/15 transition-all hover:scale-[1.03] active:scale-[0.98] dark:bg-white dark:text-[#0A0A0A] dark:ring-black/10 cursor-pointer"
         >
           <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-white/12 dark:bg-black/10">
             <RovantaAiMark className="h-4 w-4" />
             <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#0A0A0A] dark:ring-white" />
           </span>
-          <span className="hidden font-display tracking-tight sm:inline">ROVANTA AI</span>
+          <span className="hidden font-display tracking-tight sm:inline">MyRydeLink AI</span>
         </button>
       </div>
 
@@ -210,7 +210,7 @@ export function RovantaAiWidget() {
                   <RovantaAiMark className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="font-display text-xs font-bold tracking-tight">ROVANTA AI</p>
+                  <p className="font-display text-xs font-bold tracking-tight">MyRydeLink AI</p>
                   <p className="text-[10px] text-zinc-400">
                     {user ? `Signed in as ${user.full_name}` : "Live Tanzania Mobility Assistant"}
                   </p>
@@ -225,7 +225,7 @@ export function RovantaAiWidget() {
                         id: "welcome",
                         role: "assistant",
                         content:
-                          "Chat cleared. Ask me anything about ROVANTA vehicles, Pro Drivers, payments, or verification!",
+                          "Chat cleared. Ask me anything about MyRydeLink vehicles, Pro Drivers, payments, or verification!",
                       },
                     ])
                   }
@@ -237,7 +237,7 @@ export function RovantaAiWidget() {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  aria-label="Close ROVANTA AI"
+                  aria-label="Close MyRydeLink AI"
                   className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -308,7 +308,7 @@ export function RovantaAiWidget() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask ROVANTA AI (EN / SW)..."
+                placeholder="Ask MyRydeLink AI (EN / SW)..."
                 className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-base text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white sm:text-xs"
               />
               <button

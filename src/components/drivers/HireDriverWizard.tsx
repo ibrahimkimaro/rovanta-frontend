@@ -1302,7 +1302,7 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
 
           {!user && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
-              <strong>Account required to dispatch a driver:</strong> You can freely plan your route, add your vehicle, and choose your preferred driver. When you click confirm, you&apos;ll sign in or create a free ROVANTA account and your selections will stay saved.
+              <strong>Account required to dispatch a driver:</strong> You can freely plan your route, add your vehicle, and choose your preferred driver. When you click confirm, you&apos;ll sign in or create a free MyRydeLink account and your selections will stay saved.
             </div>
           )}
 
@@ -1456,7 +1456,7 @@ export function HireDriverWizard({ onBooked }: HireDriverWizardProps) {
             </div>
 
             <p className="text-xs leading-relaxed text-neutral-600 dark:text-zinc-300">
-              For safety, 6-digit Trip Start OTP verification, and live GPS tracking, you need a ROVANTA account before dispatching a professional driver. Your trip details are saved and will be waiting when you return.
+              For safety, 6-digit Trip Start OTP verification, and live GPS tracking, you need a MyRydeLink account before dispatching a professional driver. Your trip details are saved and will be waiting when you return.
             </p>
 
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-1">

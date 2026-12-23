@@ -324,12 +324,12 @@ export default function IndependentSupportPortalPage() {
               </span>
               <div className="min-w-0">
                 <h1 className="truncate font-display text-sm font-bold">
-                  ROVANTA Customer Support {isStaff ? "· Agent Desk" : "· Help Center"}
+                  MyRydeLink Customer Support {isStaff ? "· Agent Desk" : "· Help Center"}
                 </h1>
                 <p className="truncate text-[11px] text-neutral-500">
                   {isStaff
                     ? `ABAC-Secured Support Portal (${user.staff_role || "admin"} · Masked PII)`
-                    : "Direct support tickets with your assigned ROVANTA specialist"}
+                    : "Direct support tickets with your assigned MyRydeLink specialist"}
                 </p>
               </div>
             </div>
@@ -761,7 +761,7 @@ export default function IndependentSupportPortalPage() {
             <div>
               <h3 className="font-display text-base font-bold">Open New Support Ticket</h3>
               <p className="mt-0.5 text-neutral-500">
-                Routed automatically to your assigned ROVANTA Support Specialist.
+                Routed automatically to your assigned MyRydeLink Support Specialist.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">

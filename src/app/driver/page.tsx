@@ -339,7 +339,7 @@ function DriverPortalInner() {
             R
           </span>
           <div className="leading-tight">
-            <p className="font-display text-sm font-bold tracking-tight">ROVANTA</p>
+            <p className="font-display text-sm font-bold tracking-tight">MyRydeLink</p>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Pro Driver</p>
           </div>
         </div>
@@ -815,7 +815,7 @@ function DriverPortalInner() {
                 <div>
                   <h2 className="font-display text-lg font-bold">My Hired Drivers ({myHires.length})</h2>
                   <p className="text-xs text-neutral-500">
-                    Track trips where you hired another ROVANTA Professional Driver for your own vehicle.
+                    Track trips where you hired another MyRydeLink Professional Driver for your own vehicle.
                   </p>
                 </div>
                 <button

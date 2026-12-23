@@ -134,6 +134,16 @@ export interface Vehicle {
   city: string;
   operating_zone: string;
   cross_border_allowed: boolean;
+  travel_scope?: "ALL_TANZANIA" | "INCLUDE_REGIONS" | "EXCLUDE_REGIONS" | "CITY_ONLY" | string;
+  allowed_regions?: string[];
+  excluded_regions?: string[];
+  pricing_modes?: string[];
+  hourly_rate_tzs?: number | null;
+  min_hours?: number | null;
+  per_km_rate_tzs?: number | null;
+  base_trip_fee_tzs?: number | null;
+  use_cases?: string[];
+  business_id?: string | null;
   rental_mode: "self_drive" | "chauffeur" | "both";
   daily_rate_tzs: number;
   weekly_rate_tzs?: number | null;
@@ -214,6 +224,11 @@ export interface Booking {
   rental_mode: string;
   intended_zone: string;
   cross_border_requested: boolean;
+  channel?: string | null;
+  pricing_mode?: "daily" | "hourly" | "per_km" | string;
+  estimated_hours?: number | null;
+  estimated_km?: number | null;
+  business_id?: string | null;
   selected_addons: Array<{
     id: string;
     name_en: string;
@@ -308,6 +323,91 @@ export interface Booking {
     tin_number?: string | null;
   } | null;
   role?: "owner" | "renter" | null;
+}
+
+export interface VehicleBlockedDate {
+  id: string;
+  start_date: string;
+  end_date: string;
+  reason?: string | null;
+}
+
+export interface VehicleAvailabilityResponse {
+  vehicle_id: string;
+  is_available: boolean;
+  booked_ranges: Array<{ start_date: string; end_date: string; status: string }>;
+  blocked_dates: VehicleBlockedDate[];
+  active_holds: Array<{ id: string; start_date: string; end_date: string; expires_at: string }>;
+}
+
+export interface BookingQuoteResponse {
+  vehicle_id: string;
+  pricing_mode: string;
+  days: number;
+  estimated_hours?: number | null;
+  estimated_km?: number | null;
+  base_amount_tzs: number;
+  chauffeur_amount_tzs: number;
+  addons_amount_tzs: number;
+  one_way_fee_tzs: number;
+  deposit_tzs: number;
+  total_amount_tzs: number;
+  available: boolean;
+  unavailable_reason?: string | null;
+}
+
+export interface BusinessAnalytics {
+  vehicles_count: number;
+  bookings_count: number;
+  active_staff_count: number;
+  confirmed_revenue_tzs: number;
+}
+
+export interface BusinessProfile {
+  id: string;
+  slug: string;
+  owner_user_id: string;
+  name: string;
+  category: string;
+  logo_url?: string | null;
+  description?: string | null;
+  contact_email?: string | null;
+  contact_phone?: string | null;
+  whatsapp_number?: string | null;
+  city: string;
+  operating_locations: string[];
+  marketplace_enabled: boolean;
+  payment_model: "agency" | "platform_collection" | string;
+  commission_rate_bps?: number;
+  verification_status: string;
+  default_policies?: Record<string, unknown>;
+  website_config?: Record<string, unknown>;
+  custom_domain?: string | null;
+  domain_verified?: boolean;
+  is_active: boolean;
+  my_role?: string | null;
+  my_permissions?: string[];
+  created_at?: string | null;
+  analytics?: BusinessAnalytics;
+}
+
+export interface BusinessStaffMember {
+  id: string;
+  business_id: string;
+  user_id: string;
+  role: string;
+  permissions: string[];
+  effective_permissions: string[];
+  is_active: boolean;
+  joined_at?: string | null;
+  user?: {
+    id: string;
+    full_name: string;
+    email: string;
+    username: string;
+    phone?: string | null;
+    avatar_url?: string | null;
+  } | null;
 }
 
 export interface OwnerPaymentProfile {

@@ -230,14 +230,14 @@ export function ProDriverWorkspacePanel() {
                 ? prof.is_available
                   ? "Verified & Online — Ready to Accept Driver Bookings"
                   : "Verified Pro Driver — Currently Offline"
-                : "Register & Earn as a ROVANTA Verified Professional Driver"}
+                : "Register & Earn as a MyRydeLink Verified Professional Driver"}
             </h2>
             <p className="text-xs text-neutral-500">
               {isHired
                 ? "Your driver status stays HIRED until this trip and handover are completed."
                 : prof.application_status === "APPROVED"
-                ? "You can continue managing your regular ROVANTA account while accepting paid professional driving jobs."
-                : "Anyone on ROVANTA (car owners or renters) can register as a verified professional driver without creating a separate account."}
+                ? "You can continue managing your regular MyRydeLink account while accepting paid professional driving jobs."
+                : "Anyone on MyRydeLink (car owners or renters) can register as a verified professional driver without creating a separate account."}
             </p>
           </div>
 

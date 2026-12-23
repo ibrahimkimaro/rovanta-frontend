@@ -43,8 +43,8 @@ export function OwnerEarningsCalculator() {
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
                 {sw
-                  ? "Kadiria mapato yako halisi kwa mwezi kwenye ROVANTA"
-                  : "Estimate your monthly net earnings on ROVANTA"}
+                  ? "Kadiria mapato yako halisi kwa mwezi kwenye MyRydeLink"
+                  : "Estimate your monthly net earnings on MyRydeLink"}
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
                 {sw

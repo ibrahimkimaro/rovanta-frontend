@@ -529,12 +529,12 @@ function AuthContent() {
           <Link href="/" className="group inline-flex items-center gap-2.5 justify-self-start">
             <img
               src="/logo.jpg"
-              alt="ROVANTA"
+              alt="MyRydeLink"
               className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 transition-transform duration-200 group-hover:scale-105 dark:ring-white/15"
             />
             <div className="leading-none">
               <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
-                ROVANTA
+                MyRydeLink
               </span>
               <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
                 Drive · Ride · Rent
@@ -583,7 +583,7 @@ function AuthContent() {
           className={`w-full overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/95 shadow-[0_20px_50px_rgba(0,0,0,0.08)] backdrop-blur dark:border-zinc-800/90 dark:bg-[#111113]/95 dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] ${mode === "register" || mode === "verify" ? "max-w-[460px]" : "max-w-[410px]"
             }`}
         >
-          {/* Crisp ROVANTA Monochrome-to-Amber Accent Strip */}
+          {/* Crisp MyRydeLink Monochrome-to-Amber Accent Strip */}
           <div className="h-1 w-full bg-gradient-to-r from-[#0A0A0A] via-neutral-600 to-amber-500/80 dark:from-white dark:via-zinc-400 dark:to-amber-400/80" />
 
           <div className="px-7 py-7 sm:px-9 sm:py-8">
@@ -628,11 +628,11 @@ function AuthContent() {
               <p className="mt-1.5 text-xs font-medium text-neutral-500 dark:text-zinc-400">
                 {mode === "login"
                   ? lang === "sw"
-                    ? "Ingia kuendelea na ROVANTA"
-                    : "Sign in to continue to ROVANTA"
+                    ? "Ingia kuendelea na MyRydeLink"
+                    : "Sign in to continue to MyRydeLink"
                   : mode === "register"
                     ? lang === "sw"
-                      ? "Fungua akaunti yako ya ROVANTA"
+                      ? "Fungua akaunti yako ya MyRydeLink"
                       : "Sign up to continue"
                     : mode === "verify"
                       ? lang === "sw"
@@ -709,8 +709,8 @@ function AuthContent() {
                           </h2>
                           <p className="mt-1 text-xs leading-relaxed text-rose-800/90 dark:text-rose-200/85">
                             {lang === "sw"
-                              ? "Akaunti hii imesimamishwa. Dirisha la uthibitisho lilimalizika kabla ya msimbo kuthibitishwa, au msimbo usio sahihi uliingizwa mara nyingi. Kwa usalama wako, ni huduma kwa wateja ya ROVANTA pekee inayoweza kuiwasha tena."
-                              : "This account is suspended. The verification window ended before the code was confirmed, or too many incorrect codes were entered. For your security, only ROVANTA customer support can reactivate it."}
+                              ? "Akaunti hii imesimamishwa. Dirisha la uthibitisho lilimalizika kabla ya msimbo kuthibitishwa, au msimbo usio sahihi uliingizwa mara nyingi. Kwa usalama wako, ni huduma kwa wateja ya MyRydeLink pekee inayoweza kuiwasha tena."
+                              : "This account is suspended. The verification window ended before the code was confirmed, or too many incorrect codes were entered. For your security, only MyRydeLink customer support can reactivate it."}
                           </p>
                           <p className="mt-2 inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-white/70 px-2.5 py-1 font-mono text-[11px] font-semibold text-rose-900 dark:bg-rose-950/60 dark:text-rose-100">
                             <Mail className="h-3 w-3 shrink-0" />
@@ -726,7 +726,7 @@ function AuthContent() {
                         onClick={() =>
                           openSupportAssistant({
                             email: pendingVerification.email,
-                            message: `My ROVANTA account (${pendingVerification.email}) is suspended because the verification OTP code was not entered within the verification window. I need customer support to unsuspend my verification and help me request a new OTP code.`,
+                            message: `My MyRydeLink account (${pendingVerification.email}) is suspended because the verification OTP code was not entered within the verification window. I need customer support to unsuspend my verification and help me request a new OTP code.`,
                           })
                         }
                         className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] px-4 py-3 text-xs font-semibold text-white shadow-md transition-all hover:opacity-90 active:scale-[0.99] dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] cursor-pointer"
@@ -748,10 +748,10 @@ function AuthContent() {
                     <p className="text-center text-[11px] leading-relaxed text-neutral-500 dark:text-zinc-400">
                       {lang === "sw" ? "Au tuma barua pepe kwa " : "Or email "}
                       <a
-                        href="mailto:info@rovanta.co.tz"
+                        href="mailto:info@myrydelink.com"
                         className="font-semibold text-[#0A0A0A] underline underline-offset-2 dark:text-white"
                       >
-                        info@rovanta.co.tz
+                        info@myrydelink.com
                       </a>{" "}
                       {lang === "sw"
                         ? "ukitumia barua pepe hii ya akaunti. Msaada utathibitisha utambulisho wako na kuiwasha akaunti."
@@ -1338,7 +1338,7 @@ function AuthContent() {
                   openSupportAssistant({
                     email: pendingVerification?.email,
                     message: pendingVerification
-                      ? `My ROVANTA account (${pendingVerification.email}) needs verification support. Please help me get connected with a customer support agent.`
+                      ? `My MyRydeLink account (${pendingVerification.email}) needs verification support. Please help me get connected with a customer support agent.`
                       : "I need help with account verification.",
                   })
                 }
@@ -1368,7 +1368,7 @@ function AuthContent() {
 
       {/* Subtle footer */}
       <footer className="relative z-10 pb-3 text-center text-[10px] text-neutral-400 dark:text-zinc-600">
-        © {new Date().getFullYear()} ROVANTA Mobility Tanzania
+        © {new Date().getFullYear()} MyRydeLink Mobility Tanzania
       </footer>
 
       {/* Remember-Me Permission Modal: Save Face ID / Fingerprint Passkey */}
@@ -1387,8 +1387,8 @@ function AuthContent() {
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
                   {lang === "sw"
-                    ? "Ulichagua Nikumbuke. Ruhusu ROVANTA kuhifadhi Passkey salama kwenye kifaa hiki ili uweze kuingia haraka kwa alama ya kidole au uso mara nyingine."
-                    : "You selected Remember Me. Allow ROVANTA to save a secure Passkey on this device so next time you can sign in instantly with Face ID or Fingerprint."}
+                    ? "Ulichagua Nikumbuke. Ruhusu MyRydeLink kuhifadhi Passkey salama kwenye kifaa hiki ili uweze kuingia haraka kwa alama ya kidole au uso mara nyingine."
+                    : "You selected Remember Me. Allow MyRydeLink to save a secure Passkey on this device so next time you can sign in instantly with Face ID or Fingerprint."}
                 </p>
               </div>
             </div>

@@ -18,7 +18,15 @@ import {
   Calendar,
   Clock,
 } from "lucide-react";
-import { apiFetch, Booking, FALLBACK_VEHICLES, resolveMediaUrl, Vehicle } from "@/lib/api";
+import {
+  apiFetch,
+  Booking,
+  FALLBACK_VEHICLES,
+  resolveMediaUrl,
+  Vehicle,
+  VehicleAvailabilityResponse,
+} from "@/lib/api";
+import { PRICING_MODE_OPTIONS, VEHICLE_USE_CASES, type PricingModeId } from "@/lib/vehicleOptions";
 import { hasRoleEnabled } from "@/components/RoleSwitcher";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
@@ -60,6 +68,10 @@ export default function RenterVehiclePreviewPage() {
   const [pickupCity, setPickupCity] = useState("Dar es Salaam");
   const [dropoffCity, setDropoffCity] = useState("Dar es Salaam");
   const [rentalMode, setRentalMode] = useState<"self_drive" | "chauffeur">("self_drive");
+  const [pricingMode, setPricingMode] = useState<PricingModeId>("daily");
+  const [estimatedHours, setEstimatedHours] = useState<number>(3);
+  const [estimatedKm, setEstimatedKm] = useState<number>(25);
+  const [availability, setAvailability] = useState<VehicleAvailabilityResponse | null>(null);
   const [crossBorderRequested, setCrossBorderRequested] = useState(false);
   const [coDriverName, setCoDriverName] = useState("");
   const [coDriverLicence, setCoDriverLicence] = useState("");
@@ -105,6 +117,12 @@ export default function RenterVehiclePreviewPage() {
           setStartDate(data.next_available_date);
           setEndDate(addDaysFromISO(data.next_available_date, 3));
         }
+        const modes = data.pricing_modes?.length ? data.pricing_modes : ["daily"];
+        setPricingMode((modes[0] as PricingModeId) || "daily");
+        if (data.min_hours && data.min_hours > 0) setEstimatedHours(data.min_hours);
+        apiFetch<VehicleAvailabilityResponse>(`/api/vehicles/${data.id}/availability`, {}, token || undefined)
+          .then(setAvailability)
+          .catch(() => {});
       })
       .catch(() => {
         const fb = FALLBACK_VEHICLES.find((v) => v.slug === slug) || FALLBACK_VEHICLES[0];
@@ -143,7 +161,13 @@ export default function RenterVehiclePreviewPage() {
   const pricing = useMemo(() => {
     if (!vehicle) return { base: 0, chauffeur: 0, addons: 0, oneWay: 0, deposit: 0, total: 0 };
     let base = days * vehicle.daily_rate_tzs;
-    if (days >= 7 && vehicle.weekly_rate_tzs) {
+    if (pricingMode === "hourly" && vehicle.hourly_rate_tzs) {
+      const hrs = Math.max(vehicle.min_hours || 1, estimatedHours || 1);
+      base = hrs * vehicle.hourly_rate_tzs;
+    } else if (pricingMode === "per_km" && vehicle.per_km_rate_tzs) {
+      const km = Math.max(1, estimatedKm || 1);
+      base = (vehicle.base_trip_fee_tzs || 0) + km * vehicle.per_km_rate_tzs;
+    } else if (days >= 7 && vehicle.weekly_rate_tzs) {
       const weeks = Math.floor(days / 7);
       const rem = days % 7;
       base = weeks * vehicle.weekly_rate_tzs + rem * vehicle.daily_rate_tzs;
@@ -158,7 +182,7 @@ export default function RenterVehiclePreviewPage() {
     const oneWay = dropoffCity !== pickupCity ? vehicle.one_way_fee_tzs : 0;
     const deposit = vehicle.deposit_tzs;
     return { base, chauffeur, addons, oneWay, deposit, total: base + chauffeur + addons + oneWay + deposit };
-  }, [vehicle, days, rentalMode, selectedAddons, pickupCity, dropoffCity]);
+  }, [vehicle, days, pricingMode, estimatedHours, estimatedKm, rentalMode, selectedAddons, pickupCity, dropoffCity]);
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,6 +201,10 @@ export default function RenterVehiclePreviewPage() {
             pickup_city: pickupCity,
             dropoff_city: dropoffCity,
             rental_mode: rentalMode,
+            pricing_mode: pricingMode,
+            estimated_hours: pricingMode === "hourly" ? Math.max(vehicle.min_hours || 1, estimatedHours) : undefined,
+            estimated_km: pricingMode === "per_km" ? Math.max(1, estimatedKm) : undefined,
+            channel: "marketplace",
             intended_zone: vehicle.operating_zone,
             cross_border_requested: crossBorderRequested,
             addon_ids: selectedAddons,
@@ -319,6 +347,18 @@ export default function RenterVehiclePreviewPage() {
                 <p className="mt-1 font-semibold">{vehicle.operating_zone}</p>
               </div>
               <div className="rounded-xl bg-neutral-50 p-3.5 dark:bg-zinc-900">
+                <p className="text-[10px] uppercase tracking-wider text-neutral-500">Tanzania Travel Area</p>
+                <p className="mt-1 font-semibold">
+                  {vehicle.travel_scope === "CITY_ONLY"
+                    ? `${vehicle.city} Only`
+                    : vehicle.travel_scope === "INCLUDE_REGIONS"
+                    ? `Only: ${(vehicle.allowed_regions || []).join(", ") || vehicle.city}`
+                    : vehicle.travel_scope === "EXCLUDE_REGIONS"
+                    ? `All TZ except: ${(vehicle.excluded_regions || []).join(", ") || "None"}`
+                    : "All 27 Tanzania Regions"}
+                </p>
+              </div>
+              <div className="rounded-xl bg-neutral-50 p-3.5 dark:bg-zinc-900">
                 <p className="text-[10px] uppercase tracking-wider text-neutral-500">Cross-Border COMESA</p>
                 <p className="mt-1 font-semibold">
                   {vehicle.cross_border_allowed ? "Eligible (East Africa)" : "Tanzania Domestic Only"}
@@ -443,6 +483,24 @@ export default function RenterVehiclePreviewPage() {
               </div>
             )}
 
+            {availability && availability.blocked_dates.length > 0 && (
+              <div className="mt-3 rounded-2xl border border-red-200 bg-red-50/70 p-3 text-[11px] dark:border-red-900/50 dark:bg-red-950/25 space-y-1.5">
+                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400">
+                  <Calendar className="h-3 w-3" /> Owner Unavailable / Blocked Dates
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {availability.blocked_dates.map((b) => (
+                    <span
+                      key={b.id}
+                      className="rounded-lg border border-red-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-red-700 dark:border-red-900 dark:bg-zinc-950 dark:text-red-300"
+                    >
+                      {b.start_date} → {b.end_date}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Owner Summary Strip */}
             <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900">
               {resolveMediaUrl(vehicle.owner.avatar_url) ? (
@@ -551,6 +609,62 @@ export default function RenterVehiclePreviewPage() {
                   </label>
                 </div>
 
+                {/* Flexible Pricing Mode Selector (when owner enables hourly or per_km) */}
+                {(vehicle.pricing_modes?.length || 0) > 1 && (
+                  <div className="space-y-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 dark:border-zinc-800 dark:bg-zinc-900">
+                    <span className="block text-[11px] font-semibold text-neutral-500">
+                      Pricing Option
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(vehicle.pricing_modes || ["daily"]).map((m) => {
+                        const meta = PRICING_MODE_OPTIONS.find((o) => o.id === m);
+                        const active = pricingMode === m;
+                        return (
+                          <button
+                            key={m}
+                            type="button"
+                            onClick={() => setPricingMode(m as PricingModeId)}
+                            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold cursor-pointer ${
+                              active
+                                ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                                : "border-neutral-200 bg-white text-neutral-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                            }`}
+                          >
+                            {meta ? (lang === "sw" ? meta.labelSw : meta.labelEn) : m}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {pricingMode === "hourly" && (
+                      <label className="block text-[11px] font-medium text-neutral-500">
+                        Estimated Hours (min {vehicle.min_hours || 1} hr · {formatPrice(vehicle.hourly_rate_tzs || 0)}/hr)
+                        <input
+                          type="number"
+                          min={vehicle.min_hours || 1}
+                          value={estimatedHours}
+                          onChange={(e) => setEstimatedHours(Math.max(vehicle.min_hours || 1, Number(e.target.value)))}
+                          className="mt-1 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                        />
+                      </label>
+                    )}
+
+                    {pricingMode === "per_km" && (
+                      <label className="block text-[11px] font-medium text-neutral-500">
+                        Estimated Distance in km ({formatPrice(vehicle.per_km_rate_tzs || 0)}/km
+                        {vehicle.base_trip_fee_tzs ? ` + ${formatPrice(vehicle.base_trip_fee_tzs)} base fee` : ""})
+                        <input
+                          type="number"
+                          min={1}
+                          value={estimatedKm}
+                          onChange={(e) => setEstimatedKm(Math.max(1, Number(e.target.value)))}
+                          className="mt-1 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
+
                 {vehicle.rental_mode === "both" && (
                   <div className="grid grid-cols-2 gap-2">
                     {(["self_drive", "chauffeur"] as const).map((m) => (
@@ -626,7 +740,7 @@ export default function RenterVehiclePreviewPage() {
                     </div>
                   ) : (
                     <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-[11px] text-neutral-500 dark:border-zinc-800 dark:bg-zinc-900">
-                      Cash is paid directly to the vehicle owner. The owner confirms physical receipt in ROVANTA to issue your verifiable digital receipt.
+                      Cash is paid directly to the vehicle owner. The owner confirms physical receipt in MyRydeLink to issue your verifiable digital receipt.
                     </p>
                   )}
                 </div>
@@ -668,7 +782,13 @@ export default function RenterVehiclePreviewPage() {
 
                 <div className="space-y-1.5 rounded-2xl bg-neutral-50 p-4 text-xs dark:bg-zinc-900">
                   <div className="flex justify-between text-neutral-500">
-                    <span>Base rental ({days} days)</span>
+                    <span>
+                      {pricingMode === "hourly"
+                        ? `Hourly rental (${Math.max(vehicle.min_hours || 1, estimatedHours)} hrs)`
+                        : pricingMode === "per_km"
+                        ? `Moving / Distance (${Math.max(1, estimatedKm)} km)`
+                        : `Base rental (${days} days)`}
+                    </span>
                     <span className="font-semibold text-[#0A0A0A] dark:text-white tabular-nums">{formatPrice(pricing.base)}</span>
                   </div>
                   {pricing.chauffeur > 0 && (

@@ -52,7 +52,7 @@ export function CookieConsentBanner() {
             Cookies, Preferences &amp; Smart Sign-In
           </p>
           <p className="mt-1 leading-relaxed text-[11px] text-neutral-600 dark:text-zinc-400">
-            ROVANTA uses secure cookies to protect your session, remember your language, currency (TZS/USD),
+            MyRydeLink uses secure cookies to protect your session, remember your language, currency (TZS/USD),
             theme, city, Face ID/Passkey login, and nearby driver map accuracy under Tanzania PDPA 2022.
           </p>
 

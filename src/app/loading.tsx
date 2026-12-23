@@ -14,12 +14,12 @@ export default function GlobalLoadingPage() {
       >
         <img
           src="/logo.jpg"
-          alt="ROVANTA"
+          alt="MyRydeLink"
           className="h-16 w-16 rounded-2xl object-cover shadow-xl"
         />
         <div className="space-y-1">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-400">
-            ROVANTA Mobility
+            MyRydeLink Mobility
           </p>
           <p className="text-xs font-medium text-neutral-500 dark:text-zinc-400">
             Preparing your workspace…

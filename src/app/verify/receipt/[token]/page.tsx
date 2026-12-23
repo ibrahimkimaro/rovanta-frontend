@@ -49,7 +49,7 @@ export default function PublicReceiptVerificationPage() {
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0A0A0A] font-display text-sm font-extrabold text-white dark:bg-white dark:text-[#0A0A0A]">
             R
           </span>
-          <span className="font-display text-base font-bold tracking-tight">ROVANTA</span>
+          <span className="font-display text-base font-bold tracking-tight">MyRydeLink</span>
           <span className="rounded-full border border-neutral-200 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:border-zinc-800">
             Receipt Verification
           </span>
@@ -65,7 +65,7 @@ export default function PublicReceiptVerificationPage() {
             <XCircle className="mx-auto h-10 w-10 text-red-500" />
             <h1 className="mt-3 font-display text-lg font-bold">Receipt Not Found</h1>
             <p className="mt-1 text-xs text-neutral-500">
-              This verification link does not match any confirmed ROVANTA payment receipt.
+              This verification link does not match any confirmed MyRydeLink payment receipt.
             </p>
           </div>
         ) : (
@@ -79,7 +79,7 @@ export default function PublicReceiptVerificationPage() {
                     <AlertTriangle className="h-5 w-5 text-amber-400" />
                   )}
                   <h1 className="font-display text-base font-bold">
-                    {receipt.valid ? "Verified ROVANTA Receipt" : `Receipt Status: ${receipt.status}`}
+                    {receipt.valid ? "Verified MyRydeLink Receipt" : `Receipt Status: ${receipt.status}`}
                   </h1>
                 </div>
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase">
@@ -148,7 +148,7 @@ export default function PublicReceiptVerificationPage() {
               <div className="flex items-start gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-3 text-[11px] text-neutral-500 dark:border-zinc-800 dark:bg-zinc-900">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <span>
-                  Sensitive personal and payment account details are masked for privacy. ROVANTA records owner confirmations and does not hold customer funds directly.
+                  Sensitive personal and payment account details are masked for privacy. MyRydeLink records owner confirmations and does not hold customer funds directly.
                 </span>
               </div>
             </div>

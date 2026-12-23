@@ -23,7 +23,7 @@ export default function LegalPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to ROVANTA
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to MyRydeLink
         </Link>
 
         <header className="mt-6">
@@ -31,7 +31,7 @@ export default function LegalPage() {
             Trust, Governance &amp; Compliance
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
-            ROVANTA Legal &amp; Protection Policies
+            MyRydeLink Legal &amp; Protection Policies
           </h1>
           <p className="mt-2 text-sm text-neutral-600 dark:text-zinc-400">
             Clear rules governing vehicle rentals, Professional Driver hiring, direct Mobile Money / Cash payments, and personal data protection in Tanzania.
@@ -65,10 +65,10 @@ export default function LegalPage() {
                 1. Terms of Service
               </h2>
               <p>
-                ROVANTA operates a vehicle rental and professional driver marketplace in the United Republic of Tanzania. ROVANTA provides digital discovery, manual identity and licence verification, vehicle-specific digital agreements, handover PIN activation, and verifiable QR payment receipts.
+                MyRydeLink operates a vehicle rental and professional driver marketplace in the United Republic of Tanzania. MyRydeLink provides digital discovery, manual identity and licence verification, vehicle-specific digital agreements, handover PIN activation, and verifiable QR payment receipts.
               </p>
               <p>
-                <strong>Direct Marketplace Payments:</strong> During the direct-payment phase, renters pay vehicle owners or professional drivers directly via Tanzanian Mobile Money (M-Pesa, Airtel Money, Mixx by Yas, HaloPesa) or Cash. ROVANTA records, audits, and issues verifiable digital receipts once the receiving owner or driver confirms receipt of funds. ROVANTA does not hold customer funds directly.
+                <strong>Direct Marketplace Payments:</strong> During the direct-payment phase, renters pay vehicle owners or professional drivers directly via Tanzanian Mobile Money (M-Pesa, Airtel Money, Mixx by Yas, HaloPesa) or Cash. MyRydeLink records, audits, and issues verifiable digital receipts once the receiving owner or driver confirms receipt of funds. MyRydeLink does not hold customer funds directly.
               </p>
               <p>
                 <strong>Rental Activation:</strong> A rental countdown only starts after: (1) owner acceptance, (2) renter acceptance of vehicle-specific terms, (3) digital signing by both parties, (4) owner payment confirmation, and (5) physical handover confirmation via the 6-digit Handover PIN.
@@ -85,7 +85,7 @@ export default function LegalPage() {
                 2. Privacy Policy — Tanzania Personal Data Protection Act (2022)
               </h2>
               <p>
-                ROVANTA processes personal data in strict alignment with the <strong>Personal Data Protection Act, 2022</strong> and guidance from the Tanzania Personal Data Protection Commission (PDPC:{" "}
+                MyRydeLink processes personal data in strict alignment with the <strong>Personal Data Protection Act, 2022</strong> and guidance from the Tanzania Personal Data Protection Commission (PDPC:{" "}
                 <a
                   href="https://pdpc.go.tz/data-subject-rights/"
                   target="_blank"
@@ -119,13 +119,13 @@ export default function LegalPage() {
                 3. Cancellation, Refund &amp; First-Booking Protection Policy
               </h2>
               <p>
-                <strong>First-Booking Protection:</strong> If a verified owner cancels your confirmed booking unexpectedly before pickup, ROVANTA&apos;s support team will actively assist in matching you with a comparable verified vehicle at no additional platform fee, or support your direct refund resolution using the signed digital agreement and QR receipt audit trail.
+                <strong>First-Booking Protection:</strong> If a verified owner cancels your confirmed booking unexpectedly before pickup, MyRydeLink&apos;s support team will actively assist in matching you with a comparable verified vehicle at no additional platform fee, or support your direct refund resolution using the signed digital agreement and QR receipt audit trail.
               </p>
               <p>
                 <strong>Renter Cancellations:</strong> Each vehicle listing clearly displays its cancellation terms before booking (standard policy: free cancellation up to 24 hours before pickup).
               </p>
               <p>
-                <strong>Disputes &amp; Evidence:</strong> In the event of a payment or vehicle-condition disagreement, both parties may open a dispute inside their trip page. ROVANTA Compliance reviews the immutable SHA-256 signed agreement, timestamped handover/return inspection photos, and payment confirmation records to mediate a fair resolution.
+                <strong>Disputes &amp; Evidence:</strong> In the event of a payment or vehicle-condition disagreement, both parties may open a dispute inside their trip page. MyRydeLink Compliance reviews the immutable SHA-256 signed agreement, timestamped handover/return inspection photos, and payment confirmation records to mediate a fair resolution.
               </p>
             </>
           )}
@@ -136,15 +136,15 @@ export default function LegalPage() {
                 4. Vehicle Insurance, LATRA &amp; Safety Policy
               </h2>
               <p>
-                <strong>Commercial Cover Requirement:</strong> All vehicles listed for hire on ROVANTA are expected to hold valid Tanzania commercial hire-and-reward motor insurance and applicable LATRA operating permits. Listings with expired compliance documents are automatically paused until renewed documents are verified.
+                <strong>Commercial Cover Requirement:</strong> All vehicles listed for hire on MyRydeLink are expected to hold valid Tanzania commercial hire-and-reward motor insurance and applicable LATRA operating permits. Listings with expired compliance documents are automatically paused until renewed documents are verified.
               </p>
               <p>
-                <strong>Hire a Professional Driver:</strong> When hiring a Professional Driver to operate your own vehicle, you remain the owner of the insured vehicle while ROVANTA verifies the driver&apos;s identity, licence categories, and driving record. Both parties must complete the before-and-after digital vehicle inspection checklist (fuel, odometer, keys, and photos) before trip start and at delivery.
+                <strong>Hire a Professional Driver:</strong> When hiring a Professional Driver to operate your own vehicle, you remain the owner of the insured vehicle while MyRydeLink verifies the driver&apos;s identity, licence categories, and driving record. Both parties must complete the before-and-after digital vehicle inspection checklist (fuel, odometer, keys, and photos) before trip start and at delivery.
               </p>
               <p>
                 <strong>Contact Compliance &amp; Safety:</strong> Email{" "}
-                <a href="mailto:support@rovanta.co.tz" className="font-semibold underline">
-                  support@rovanta.co.tz
+                <a href="mailto:support@myrydelink.com" className="font-semibold underline">
+                  support@myrydelink.com
                 </a>{" "}
                 or WhatsApp{" "}
                 <a

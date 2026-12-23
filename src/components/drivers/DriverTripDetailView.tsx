@@ -517,7 +517,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
         tokenRef.current
       );
       loadBooking(true);
-      notify("EMERGENCY SOS sent to ROVANTA Operations & Admins immediately!");
+      notify("EMERGENCY SOS sent to MyRydeLink Operations & Admins immediately!");
     } catch (err) {
       setError(err instanceof Error ? err.message : "SOS failed");
     } finally {
@@ -545,7 +545,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
       setShowIncidentForm(false);
       setIncDesc("");
       loadBooking(true);
-      notify("Incident report logged and escalated to ROVANTA support.");
+      notify("Incident report logged and escalated to MyRydeLink support.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not submit incident");
     } finally {
@@ -1429,7 +1429,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
                       </p>
                       <p className="text-[11px] text-neutral-500">
                         Booking {booking.booking_ref} · Customer: {booking.customer?.full_name || "Customer"}. Once
-                        confirmed, an official ROVANTA QR receipt is automatically issued.
+                        confirmed, an official MyRydeLink QR receipt is automatically issued.
                       </p>
                       <div className="flex flex-wrap gap-2">
                         <button
@@ -1483,7 +1483,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
                       Confirmed by {booking.payment_confirmed_by_name} · {formatPrice(booking.total_amount_tzs)} via {booking.payment_method}
                     </p>
                     <p className="text-[10px] opacity-80">
-                      Payment received and confirmed directly by the professional driver through ROVANTA.
+                      Payment received and confirmed directly by the professional driver through MyRydeLink.
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
@@ -1659,7 +1659,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
                 </p>
               )}
               <p className="text-[11px] text-neutral-500">
-                24/7 ROVANTA Safety Desk: <strong>+255 754 000 100</strong>
+                24/7 MyRydeLink Safety Desk: <strong>+255 754 000 100</strong>
               </p>
 
               {showIncidentForm && (
@@ -1856,7 +1856,7 @@ export function DriverTripDetailView({ bookingId, portalRole }: DriverTripDetail
         </div>
       )}
 
-      {/* Reused ROVANTA Real-Time Chat Drawer */}
+      {/* Reused MyRydeLink Real-Time Chat Drawer */}
       {peerId && (
         <ChatDrawer
           open={chatOpen}

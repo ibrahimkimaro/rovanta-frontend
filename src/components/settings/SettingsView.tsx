@@ -1026,7 +1026,7 @@ function AppearanceSection({ portalRole }: { portalRole: "owner" | "renter" | "d
             hint={
               sync
                 ? saved === "saving"
-                  ? "Saving to your ROVANTA account…"
+                  ? "Saving to your MyRydeLink account…"
                   : saved === "saved"
                     ? "Saved to your account."
                     : "Applies automatically wherever you sign in."
@@ -1130,7 +1130,7 @@ function PrivacySection({ portalRole }: { portalRole: "owner" | "renter" | "driv
         </div>
       </Section>
 
-      <Section title="Masked chat privacy" hint="ROVANTA protects personal phone numbers inside real-time chat by default.">
+      <Section title="Masked chat privacy" hint="MyRydeLink protects personal phone numbers inside real-time chat by default.">
         <Toggle
           on={showPhone}
           onChange={(on) => {
@@ -1138,7 +1138,7 @@ function PrivacySection({ portalRole }: { portalRole: "owner" | "renter" | "driv
             persistPref({ show_phone_in_chat: on });
           }}
           title="Show my phone number in chat"
-          hint="Off by default. When off, peers can only message or call you inside ROVANTA WebRTC."
+          hint="Off by default. When off, peers can only message or call you inside MyRydeLink WebRTC."
         />
         <StatusMsg error={null} ok={ok} />
       </Section>
@@ -1147,7 +1147,7 @@ function PrivacySection({ portalRole }: { portalRole: "owner" | "renter" | "driv
         <Section title="Fleet storefront visibility" hint="Choose how renters discover your fleet storefront.">
           <div className="space-y-2">
             {[
-              { id: "public", label: "Public marketplace", hint: "Listed across ROVANTA discovery & shareable vehicle URLs", icon: Globe },
+              { id: "public", label: "Public marketplace", hint: "Listed across MyRydeLink discovery & shareable vehicle URLs", icon: Globe },
               { id: "unlisted", label: "Direct link only", hint: "Accessible only to clients who have your shareable link or QR code", icon: Link2 },
             ].map(({ id, label, hint, icon: Icon }) => (
               <button
@@ -1227,7 +1227,7 @@ function DataSection({ user }: { user: UserPublic }) {
     <>
       <Section
         title="Download your data"
-        hint="Export your ROVANTA profile, verification records, fleet listings, bookings, and receipt references as JSON (Personal Data Protection Act 2022)."
+        hint="Export your MyRydeLink profile, verification records, fleet listings, bookings, and receipt references as JSON (Personal Data Protection Act 2022)."
       >
         <button type="button" onClick={handleDownload} disabled={downloading} className={primaryCls}>
           {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}

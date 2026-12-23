@@ -95,6 +95,7 @@ import {
   type SupportAgentRow,
 } from "@/components/admin/AdminSupportManagementView";
 import { AdminAiMonitoringView } from "@/components/admin/AdminAiMonitoringView";
+import { AdminAiBuilderPanel } from "@/components/admin/AdminAiBuilderPanel";
 import { AdminOtpCenterView } from "@/components/admin/AdminOtpCenterView";
 import { AdminProDriversPanel } from "@/components/admin/AdminProDriversPanel";
 import { AdminMonetizationView } from "@/components/admin/AdminMonetizationView";
@@ -119,6 +120,7 @@ type AdminTab =
   | "finance_rules"
   | "broadcast"
   | "ai_monitoring"
+  | "ai_website_builder"
   | "settings"
   | "audit";
 
@@ -394,6 +396,7 @@ export default function AdminPanelPage() {
         "legal",
         "broadcast",
         "ai_monitoring",
+        "ai_website_builder",
         "settings",
         "audit",
       ].includes(t)
@@ -897,7 +900,7 @@ export default function AdminPanelPage() {
   if (authLoading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] text-sm text-neutral-500 dark:bg-[#09090B]">
-        Loading ROVANTA Governance Console...
+        Loading MyRydeLink Governance Console...
       </div>
     );
   }
@@ -995,6 +998,7 @@ export default function AdminPanelPage() {
         icon: KeyRound,
       },
       { id: "ai_monitoring", label: lang === "sw" ? "AI & Mipangilio" : "AI Monitoring", icon: Sparkles },
+      { id: "ai_website_builder", label: lang === "sw" ? "AI Kijenzi Tovuti" : "AI Website Builder", icon: Globe },
       {
         id: "vehicles",
         label: lang === "sw" ? "Vyombo & Sheria" : "Vehicles & Audits",
@@ -1033,6 +1037,7 @@ export default function AdminPanelPage() {
     finance_rules: "Finance & Plans / Interest & Commission Calculator",
     broadcast: "Broadcast Official Notices",
     ai_monitoring: "AI Monitoring & Provider Control",
+    ai_website_builder: "AI Website Builder · Gemini / ChatGPT / Claude Control",
     settings: "Commissions & Platform Rules",
     audit: "Immutable Audit Logs",
   };
@@ -1050,7 +1055,7 @@ export default function AdminPanelPage() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A0A0A] text-white font-display text-xs font-bold dark:bg-white dark:text-[#0A0A0A]">
                 R
               </span>
-              <span className="font-display text-sm font-bold tracking-tight">ROVANTA</span>
+              <span className="font-display text-sm font-bold tracking-tight">MyRydeLink</span>
             </Link>
             <span className="rounded-md bg-[#0A0A0A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white dark:bg-white dark:text-[#0A0A0A]">
               Admin
@@ -1794,7 +1799,7 @@ export default function AdminPanelPage() {
                 <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#111113] lg:col-span-5">
                   <h2 className="font-display text-sm font-semibold">Live Infrastructure Telemetry</h2>
                   <p className="mt-0.5 text-xs text-neutral-500">
-                    Real-time container health across ROVANTA core services
+                    Real-time container health across MyRydeLink core services
                   </p>
                   <div className="mt-5 space-y-3">
                     {[
@@ -1802,7 +1807,7 @@ export default function AdminPanelPage() {
                         name: "PostgreSQL 16 Primary DB",
                         icon: Database,
                         ok: Boolean(infra?.postgres),
-                        detail: "Shared ROVANTA + Phoenix Chat Schema",
+                        detail: "Shared MyRydeLink + Phoenix Chat Schema",
                       },
                       {
                         name: "Redis 7 Cache & Real-Time Pub/Sub",
@@ -1893,6 +1898,10 @@ export default function AdminPanelPage() {
           {/* ================= 1B. DEDICATED VERIFICATION SUBMENU (NIDA, DRIVING LICENCE, INSURANCE, LATRA) ================= */}
           {tab === "ai_monitoring" && token && (
             <AdminAiMonitoringView token={token} onNotify={notify} />
+          )}
+
+          {tab === "ai_website_builder" && token && (
+            <AdminAiBuilderPanel />
           )}
 
           {tab === "verification" && token && (

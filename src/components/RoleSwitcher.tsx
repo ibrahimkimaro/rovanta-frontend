@@ -299,7 +299,7 @@ export function RoleActivationModal({ switcher }: { switcher: RoleSwitcherContro
               </div>
               <div className="space-y-1">
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-400">
-                  ROVANTA Workspace
+                  MyRydeLink Workspace
                 </p>
                 <h3 className="font-display text-lg font-bold tracking-tight">
                   Switching to {ROLE_META[switchingTo].label}…
@@ -363,7 +363,7 @@ export function RoleActivationModal({ switcher }: { switcher: RoleSwitcherContro
             <p className="text-xs leading-relaxed text-neutral-600 dark:text-zinc-300">
               You don&apos;t have a <strong>{ROLE_META[promptRole].label}</strong> account activated on{" "}
               <strong>{user.email}</strong> yet. Proceed below to create and activate it while keeping your existing
-              ROVANTA workspaces intact.
+              MyRydeLink workspaces intact.
             </p>
 
             {promptRole === "individual" ? (

@@ -558,7 +558,7 @@ export function AdminMonetizationView({
       {/* COMMISSION & SERVICE FEE RULES + LIVE INTEREST CALCULATOR */}
       {subTab === "rules" && (
         <div className="space-y-5">
-          {/* Interactive ROVANTA Interest & Profit Simulator */}
+          {/* Interactive MyRydeLink Interest & Profit Simulator */}
           {(() => {
             const r = ruleDrafts[simService] || data.rules.find((x) => x.service_type === simService) || data.rules[0];
             if (!r) return null;
@@ -579,10 +579,10 @@ export function AdminMonetizationView({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <Calculator className="h-3.5 w-3.5" /> Live ROVANTA Interest &amp; Profit Calculator
+                      <Calculator className="h-3.5 w-3.5" /> Live MyRydeLink Interest &amp; Profit Calculator
                     </p>
                     <h3 className="font-display text-base font-bold">
-                      Preview How Much ROVANTA Earns From Your Commission &amp; Fee Rules
+                      Preview How Much MyRydeLink Earns From Your Commission &amp; Fee Rules
                     </h3>
                   </div>
                   <div className="inline-flex rounded-full border border-neutral-200 bg-white p-1 text-xs font-semibold dark:border-zinc-800 dark:bg-zinc-950">
@@ -625,7 +625,7 @@ export function AdminMonetizationView({
                     <p className="mt-1 font-display text-sm font-bold tabular-nums">{formatPrice(simGross - provComm)}</p>
                   </div>
                   <div className="rounded-xl border border-neutral-200 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-950">
-                    <p className="text-[10px] font-bold uppercase text-neutral-400">ROVANTA / Booking</p>
+                    <p className="text-[10px] font-bold uppercase text-neutral-400">MyRydeLink / Booking</p>
                     <p className="mt-1 font-display text-sm font-bold tabular-nums text-emerald-600">{formatPrice(interestPerBooking)}</p>
                   </div>
                   <div className="rounded-xl border border-emerald-500/30 bg-white p-3 dark:bg-zinc-950">
@@ -1014,7 +1014,7 @@ export function AdminMonetizationView({
                         <th className="py-2 text-right">Gross</th>
                         <th className="py-2 text-right">Commission</th>
                         <th className="py-2 text-right">Paid</th>
-                        <th className="py-2 text-right">Owes ROVANTA</th>
+                        <th className="py-2 text-right">Owes MyRydeLink</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-100 dark:divide-zinc-800/70">

@@ -51,6 +51,7 @@ import { BookingsDirectory } from "@/components/bookings/BookingsDirectory";
 import { HireDriverWizard } from "@/components/drivers/HireDriverWizard";
 import { SettingsView } from "@/components/settings/SettingsView";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   hasRoleEnabled,
   RoleActivationModal,
@@ -62,6 +63,11 @@ import {
   matchVehicleCategoryIds,
   type VehicleCategoryOption,
 } from "@/lib/vehicleCategories";
+import {
+  TANZANIA_REGIONS,
+  VEHICLE_USE_CASES,
+  vehicleAllowsRegion,
+} from "@/lib/vehicleOptions";
 
 type RenterTab =
   | "home"
@@ -144,6 +150,9 @@ function RenterPortalInner() {
   const [searchCategory, setSearchCategory] = useState("All");
   const [searchMode, setSearchMode] = useState("all");
   const [searchCrossBorder, setSearchCrossBorder] = useState(false);
+  const [searchDestRegion, setSearchDestRegion] = useState("All");
+  const [searchPricingFilter, setSearchPricingFilter] = useState<string>("all");
+  const [searchUseCase, setSearchUseCase] = useState<string>("all");
 
   // Modals & reviews
   const [receiptBooking, setReceiptBooking] = useState<Booking | null>(null);
@@ -337,6 +346,17 @@ function RenterPortalInner() {
       if (searchMode !== "all" && v.rental_mode !== "both" && v.rental_mode !== searchMode)
         return false;
       if (searchCrossBorder && !v.cross_border_allowed) return false;
+      if (searchDestRegion !== "All" && !vehicleAllowsRegion(v, searchDestRegion)) {
+        return false;
+      }
+      if (searchPricingFilter !== "all") {
+        const modes = v.pricing_modes?.length ? v.pricing_modes : ["daily"];
+        if (!modes.includes(searchPricingFilter)) return false;
+      }
+      if (searchUseCase !== "all") {
+        const cases = v.use_cases || [];
+        if (!cases.includes(searchUseCase)) return false;
+      }
       if (qLower) {
         const cat = vehicleCategories.find(
           (c) => c.id.toLowerCase() === v.category.toLowerCase()
@@ -362,6 +382,9 @@ function RenterPortalInner() {
     searchCategory,
     searchMode,
     searchCrossBorder,
+    searchDestRegion,
+    searchPricingFilter,
+    searchUseCase,
     searchQ,
     vehicleCategories,
     matchedSearchCategories,
@@ -560,15 +583,9 @@ function RenterPortalInner() {
           <button
             type="button"
             onClick={() => switchTab("home")}
-            className="flex items-center gap-2.5 cursor-pointer"
+            className="flex items-center cursor-pointer"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A0A0A] font-display text-xs font-bold text-white dark:bg-white dark:text-[#0A0A0A]">
-              R
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight">ROVANTA</span>
-            <span className="rounded-md border border-neutral-300 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider dark:border-zinc-700">
-              Renter
-            </span>
+            <BrandLogo size="sm" badge="Renter" />
           </button>
           <button
             type="button"
@@ -922,19 +939,69 @@ function RenterPortalInner() {
                 </select>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-neutral-500">
-                  {filteredVehicles.length} {lang === "sw" ? "vyombo vilivyothibitishwa vinapatikana" : "verified vehicles available"}
-                </span>
-                <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={searchCrossBorder}
-                    onChange={(e) => setSearchCrossBorder(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-[#0A0A0A]"
-                  />
-                  {lang === "sw" ? "Safari za Nje ya Nchi (COMESA) Pekee" : "COMESA Cross-Border Only"}
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <select
+                    value={searchDestRegion}
+                    onChange={(e) => setSearchDestRegion(e.target.value)}
+                    className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-900"
+                  >
+                    <option value="All">{lang === "sw" ? "Mkoa Unaokwenda: Yote" : "Destination Region: All"}</option>
+                    {TANZANIA_REGIONS.map((r) => (
+                      <option key={r} value={r}>
+                        {lang === "sw" ? `Kwenda ${r}` : `Going to ${r}`}
+                      </option>
+                    ))}
+                  </select>
+
+                  {[
+                    { id: "all", label: lang === "sw" ? "Bei Zote" : "All Rates" },
+                    { id: "daily", label: lang === "sw" ? "Kwa Siku" : "Daily" },
+                    { id: "hourly", label: lang === "sw" ? "Kwa Saa" : "Hourly" },
+                    { id: "per_km", label: lang === "sw" ? "Kwa KM / Kuhama" : "Per-KM / Moving" },
+                  ].map((pm) => (
+                    <button
+                      key={pm.id}
+                      type="button"
+                      onClick={() => setSearchPricingFilter(pm.id)}
+                      className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        searchPricingFilter === pm.id
+                          ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                          : "border-neutral-200 bg-white text-neutral-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      }`}
+                    >
+                      {pm.label}
+                    </button>
+                  ))}
+
+                  <select
+                    value={searchUseCase}
+                    onChange={(e) => setSearchUseCase(e.target.value)}
+                    className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium dark:border-zinc-800 dark:bg-zinc-900"
+                  >
+                    <option value="all">{lang === "sw" ? "Hitaji: Lolote" : "Need: Any"}</option>
+                    {VEHICLE_USE_CASES.map((uc) => (
+                      <option key={uc.id} value={uc.id}>
+                        {lang === "sw" ? uc.labelSw : uc.labelEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-neutral-500">
+                    {filteredVehicles.length} {lang === "sw" ? "vyombo vilivyothibitishwa" : "verified vehicles"}
+                  </span>
+                  <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={searchCrossBorder}
+                      onChange={(e) => setSearchCrossBorder(e.target.checked)}
+                      className="h-3.5 w-3.5 accent-[#0A0A0A]"
+                    />
+                    {lang === "sw" ? "COMESA Pekee" : "COMESA Only"}
+                  </label>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1083,7 +1150,7 @@ function RenterPortalInner() {
               className="rv-surface relative flex h-full w-80 max-w-[85vw] flex-col border-r"
             >
               <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4 dark:border-zinc-800">
-                <span className="font-display text-sm font-bold">ROVANTA · Renter</span>
+                <span className="font-display text-sm font-bold">MyRydeLink · Renter</span>
                 <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-lg p-1.5 cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>

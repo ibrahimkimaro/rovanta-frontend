@@ -23,7 +23,7 @@ export function ShareModal({ open, onClose, title, slug, priceText }: ShareModal
       : `https://rovanta.com/cars/${slug}`;
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    `${title} (${priceText}) — Verified on ROVANTA Tanzania: ${shareUrl}`
+    `${title} (${priceText}) — Verified on MyRydeLink Tanzania: ${shareUrl}`
   )}`;
 
   const handleCopy = async () => {

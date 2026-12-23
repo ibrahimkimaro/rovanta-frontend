@@ -68,7 +68,7 @@ const ROVANTA_TEAM: TeamMember[] = [
   {
     name: "Ibrahim Issa Kimaro",
     role: "Founder & Chief Executive Officer (CEO)",
-    bio: "Leads ROVANTA's vision and strategic direction, building Tanzania's transparent vehicle rental and professional driver marketplace.",
+    bio: "Leads MyRydeLink's vision and strategic direction, building Tanzania's transparent vehicle rental and professional driver marketplace.",
     phone: "+255 628 726 374",
     telHref: "tel:+255628726374",
     email: "ibrahimkimaro01@gmail.com",
@@ -91,7 +91,7 @@ const ROVANTA_TEAM: TeamMember[] = [
   {
     name: "Johnson Herman Mjwahuzi",
     role: "Chief Technology Officer (CTO)",
-    bio: "Architects ROVANTA's secure cloud platform, real-time messaging, digital rental agreements, and live trip tracking infrastructure.",
+    bio: "Architects MyRydeLink's secure cloud platform, real-time messaging, digital rental agreements, and live trip tracking infrastructure.",
     phone: "+255 762 916 047",
     telHref: "tel:+255762916047",
     email: "johnsonherman371@gmail.com",
@@ -536,7 +536,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. PROBLEMS WE SOLVE (BEFORE VS. ROVANTA) */}
+      {/* 4. PROBLEMS WE SOLVE (BEFORE VS. MyRydeLink) */}
       <section
         id="problems"
         className="border-y border-neutral-200 bg-[#FAFAFA] py-24 dark:border-zinc-800 dark:bg-[#111113]"
@@ -979,12 +979,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8.5 LEADERSHIP TEAM — ROVANTA Brand Executive Card Layout */}
+      {/* 8.5 LEADERSHIP TEAM — MyRydeLink Brand Executive Card Layout */}
       <section
         id="team"
         className="relative overflow-hidden border-t border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#09090B]"
       >
-        {/* Top ROVANTA Obsidian Header Band */}
+        {/* Top MyRydeLink Obsidian Header Band */}
         <div className="bg-[#0A0A0A] px-4 py-12 text-white dark:bg-[#111113] sm:px-6 lg:px-10">
           <div className="mx-auto max-w-5xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
@@ -994,7 +994,7 @@ export default function HomePage() {
               Our experienced management team
             </h2>
             <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
-              Meet the executives leading ROVANTA&apos;s vehicle marketplace, technology architecture, partnerships, and nationwide operations across Tanzania.
+              Meet the executives leading MyRydeLink&apos;s vehicle marketplace, technology architecture, partnerships, and nationwide operations across Tanzania.
             </p>
           </div>
         </div>
@@ -1065,7 +1065,7 @@ export default function HomePage() {
                           )}
                         </div>
 
-                        {/* Edge-to-Edge ROVANTA Obsidian Name Ribbon Bar */}
+                        {/* Edge-to-Edge MyRydeLink Obsidian Name Ribbon Bar */}
                         <div className="bg-[#0A0A0A] px-4 py-2.5 text-center text-white dark:bg-white dark:text-[#0A0A0A]">
                           <h3 className="truncate font-display text-sm font-bold tracking-tight">
                             {member.name}
@@ -1148,19 +1148,19 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8.7 VERIFIED BY ROVANTA & FIRST-BOOKING PROTECTION */}
+      {/* 8.7 VERIFIED BY MyRydeLink & FIRST-BOOKING PROTECTION */}
       <section className="border-t border-neutral-200 bg-white py-14 dark:border-zinc-800 dark:bg-[#09090B]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="rounded-3xl border border-neutral-200 bg-[#FAFAFA] p-6 dark:border-zinc-800 dark:bg-[#111113] lg:col-span-7 sm:p-7">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
-                Verified by ROVANTA Standard
+                Verified by MyRydeLink Standard
               </p>
               <h2 className="mt-1.5 font-display text-xl font-bold tracking-tight sm:text-2xl">
                 Exactly what our compliance team checks manually
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
-                Uploading a document never auto-verifies an account. Every badge on ROVANTA represents a real manual compliance check under Tanzania&apos;s Personal Data Protection Act, 2022.
+                Uploading a document never auto-verifies an account. Every badge on MyRydeLink represents a real manual compliance check under Tanzania&apos;s Personal Data Protection Act, 2022.
               </p>
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
                 {[
@@ -1189,7 +1189,7 @@ export default function HomePage() {
                   Our Booking Safety Promise
                 </h3>
                 <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
-                  If a verified owner cancels your confirmed booking unexpectedly, ROVANTA actively helps match you with a comparable verified vehicle at no extra platform fee — or supports your direct refund dispute with full signed agreement and receipt audit trails.
+                  If a verified owner cancels your confirmed booking unexpectedly, MyRydeLink actively helps match you with a comparable verified vehicle at no extra platform fee — or supports your direct refund dispute with full signed agreement and receipt audit trails.
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4">
@@ -1267,7 +1267,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9.5 DOWNLOAD ROVANTA MOBILE APP (iOS & ANDROID) */}
+      {/* 9.5 DOWNLOAD MyRydeLink MOBILE APP (iOS & ANDROID) */}
       <MobileAppDownloadSection />
 
       {/* 10. GET IN TOUCH WITH DAR ES SALAAM COASTAL BACKGROUND */}
@@ -1308,9 +1308,9 @@ export default function HomePage() {
                 },
                 {
                   icon: Mail,
-                  title: "support@rovanta.co.tz",
+                  title: "support@myrydelink.com",
                   sub: t.home.contactDirect,
-                  href: "mailto:support@rovanta.co.tz",
+                  href: "mailto:support@myrydelink.com",
                 },
               ].map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3.5">

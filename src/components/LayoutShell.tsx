@@ -45,7 +45,8 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
     pathname === "/messages" ||
     pathname.startsWith("/messages/") ||
     pathname === "/admin" ||
-    pathname.startsWith("/admin/");
+    pathname.startsWith("/admin/") ||
+    pathname.startsWith("/b/");
 
   if (isStandalone) {
     return <div className="min-h-screen bg-white text-[#0A0A0A] dark:bg-[#09090B] dark:text-[#FAFAFA]">{children}</div>;

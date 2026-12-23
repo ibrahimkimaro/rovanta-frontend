@@ -24,14 +24,14 @@ export default function ProtectionPage() {
       timeline: sw ? "Muda: Dakika 0–15 taarifa · Saa 1–4 msaada au mbadala" : "Timeline: 0–15 min report · 1–4 hrs roadside aid or replacement",
       whoDoesWhat: sw
         ? [
-            "Mteja: Simamisha gari sehemu salama, tuma eneo lako kwenye mazungumzo ya ROVANTA na mpigie mmiliki.",
+            "Mteja: Simamisha gari sehemu salama, tuma eneo lako kwenye mazungumzo ya MyRydeLink na mpigie mmiliki.",
             "Mmiliki: Anatuma fundi/msaidizi wa barabarani au gari mbadala haraka iwezekanavyo.",
-            "ROVANTA: Hurekodi muda uliopotea ili kurekebisha hesabu ya siku za kukodisha kwa haki.",
+            "MyRydeLink: Hurekodi muda uliopotea ili kurekebisha hesabu ya siku za kukodisha kwa haki.",
           ]
         : [
-            "Renter: Pull over safely, share your location in ROVANTA in-app chat, and call the owner immediately.",
+            "Renter: Pull over safely, share your location in MyRydeLink in-app chat, and call the owner immediately.",
             "Owner: Dispatches roadside assistance or arranges a comparable replacement vehicle.",
-            "ROVANTA Support: Logs downtime and helps mediate a fair pro-rata day adjustment if the trip is interrupted.",
+            "MyRydeLink Support: Logs downtime and helps mediate a fair pro-rata day adjustment if the trip is interrupted.",
           ],
     },
     {
@@ -42,12 +42,12 @@ export default function ProtectionPage() {
         ? [
             "Mteja / Dereva: Hakikisha usalama wa abiria kwanza, piga simu Polisi wa Usalama Barabarani, piga picha za tukio na mjulishe mmiliki ndani ya saa 1.",
             "Mmiliki: Anawasilisha madai ya bima ya biashara akitumia mkataba uliosainiwa na picha za ukaguzi wa kabla na baada.",
-            "ROVANTA: Hutoa nakala rasmi ya mkataba wa kidijitali (SHA-256) na picha za ukaguzi wenye tarehe na saa kusaidia utatuzi wa haki.",
+            "MyRydeLink: Hutoa nakala rasmi ya mkataba wa kidijitali (SHA-256) na picha za ukaguzi wenye tarehe na saa kusaidia utatuzi wa haki.",
           ]
         : [
             "Renter / Pro Driver: Prioritize passenger safety, notify Tanzania Traffic Police for an official report, capture photos, and alert the owner within 1 hour.",
             "Owner: Initiates the commercial insurance claim using the signed digital agreement and before/after inspection photos.",
-            "ROVANTA Compliance: Provides timestamped SHA-256 agreement records and handover inspection evidence to prevent unfair blame.",
+            "MyRydeLink Compliance: Provides timestamped SHA-256 agreement records and handover inspection evidence to prevent unfair blame.",
           ],
     },
     {
@@ -57,12 +57,12 @@ export default function ProtectionPage() {
       whoDoesWhat: sw
         ? [
             "Mteja: Bofya 'Ripoti Tatizo' kwenye ukurasa wa safari au tuma ujumbe WhatsApp +255 628 726 374.",
-            "ROVANTA (Ulinzi wa Oda ya Kwanza): Tunakutafutia gari lingine lililothibitishwa bila ada ya ziada ya jukwaa, au tunasimamia uthibitisho wa marejesho yako ya moja kwa moja.",
+            "MyRydeLink (Ulinzi wa Oda ya Kwanza): Tunakutafutia gari lingine lililothibitishwa bila ada ya ziada ya jukwaa, au tunasimamia uthibitisho wa marejesho yako ya moja kwa moja.",
             "Mmiliki: Kughairi bila sababu ya msingi hurekodiwa kwenye historia ya uaminifu ya mmiliki.",
           ]
         : [
-            "Renter: Report the cancellation from your trip page or contact ROVANTA Support on WhatsApp (+255 628 726 374).",
-            "ROVANTA (First-Booking Protection): We actively help match you with a comparable verified vehicle at no extra platform fee, or mediate your direct refund using the confirmed QR receipt.",
+            "Renter: Report the cancellation from your trip page or contact MyRydeLink Support on WhatsApp (+255 628 726 374).",
+            "MyRydeLink (First-Booking Protection): We actively help match you with a comparable verified vehicle at no extra platform fee, or mediate your direct refund using the confirmed QR receipt.",
             "Owner: Unjustified cancellations affect owner reliability metrics and may trigger account review.",
           ],
     },
@@ -73,12 +73,12 @@ export default function ProtectionPage() {
       whoDoesWhat: sw
         ? [
             "Mmiliki: Anawasilisha uthibitisho rasmi wa faini ya Polisi (TMS) yenye tarehe na saa ya kosa ndani ya siku 14.",
-            "ROVANTA: Inalinganisha tarehe/saa ya faini na muda halisi wa safari uliofungwa na PIN ya tarakimu 6 kwenye seva.",
+            "MyRydeLink: Inalinganisha tarehe/saa ya faini na muda halisi wa safari uliofungwa na PIN ya tarakimu 6 kwenye seva.",
             "Mteja: Hulipa tu faini iliyothibitishwa kutokea ndani ya muda wake halisi wa kuendesha gari.",
           ]
         : [
             "Owner: Uploads the official Tanzania Police e-Fine ticket showing the exact violation date and timestamp within 14 days of return.",
-            "ROVANTA: Cross-checks the ticket timestamp against the server-locked 6-digit PIN rental window.",
+            "MyRydeLink: Cross-checks the ticket timestamp against the server-locked 6-digit PIN rental window.",
             "Renter: Only responsible for verified tickets proven to have occurred during their active rental window.",
           ],
     },
@@ -91,7 +91,7 @@ export default function ProtectionPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> {sw ? "Rudi ROVANTA" : "Back to ROVANTA"}
+          <ArrowLeft className="h-3.5 w-3.5" /> {sw ? "Rudi MyRydeLink" : "Back to MyRydeLink"}
         </Link>
 
         <header className="mt-6">
@@ -149,8 +149,8 @@ export default function ProtectionPage() {
             </p>
             <p className="mt-0.5 text-xs text-zinc-300">
               {sw
-                ? "Timu ya ROVANTA inapatikana 07:00 – 21:00 EAT (Dar es Salaam & Arusha)."
-                : "ROVANTA Support Hours: 07:00 – 21:00 EAT (Dar es Salaam & Arusha offices)."}
+                ? "Timu ya MyRydeLink inapatikana 07:00 – 21:00 EAT (Dar es Salaam & Arusha)."
+                : "MyRydeLink Support Hours: 07:00 – 21:00 EAT (Dar es Salaam & Arusha offices)."}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

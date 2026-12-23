@@ -34,6 +34,14 @@ import {
   VEHICLE_TRANSMISSIONS,
   type VehicleCategoryOption,
 } from "@/lib/vehicleCategories";
+import {
+  PRICING_MODE_OPTIONS,
+  TANZANIA_REGIONS,
+  TRAVEL_SCOPE_OPTIONS,
+  VEHICLE_USE_CASES,
+  type PricingModeId,
+  type TravelScope,
+} from "@/lib/vehicleOptions";
 
 interface VehicleEditorDialogProps {
   open: boolean;
@@ -125,6 +133,15 @@ export function VehicleEditorDialog({
   const [rentalMode, setRentalMode] = useState<"self_drive" | "chauffeur" | "both">("both");
   const [zone, setZone] = useState("Upcountry Paved Roads");
   const [crossBorder, setCrossBorder] = useState(false);
+  const [travelScope, setTravelScope] = useState<TravelScope>("ALL_TANZANIA");
+  const [allowedRegions, setAllowedRegions] = useState<string[]>([]);
+  const [excludedRegions, setExcludedRegions] = useState<string[]>([]);
+  const [pricingModes, setPricingModes] = useState<PricingModeId[]>(["daily"]);
+  const [hourlyRate, setHourlyRate] = useState<number>(0);
+  const [minHours, setMinHours] = useState<number>(3);
+  const [perKmRate, setPerKmRate] = useState<number>(0);
+  const [baseTripFee, setBaseTripFee] = useState<number>(0);
+  const [useCases, setUseCases] = useState<string[]>([]);
   const [dailyRate, setDailyRate] = useState(240000);
   const [weeklyRate, setWeeklyRate] = useState(1500000);
   const [monthlyRate, setMonthlyRate] = useState(5200000);
@@ -196,6 +213,19 @@ export function VehicleEditorDialog({
       setRentalMode(editingVehicle.rental_mode);
       setZone(editingVehicle.operating_zone);
       setCrossBorder(editingVehicle.cross_border_allowed);
+      setTravelScope((editingVehicle.travel_scope as TravelScope) || "ALL_TANZANIA");
+      setAllowedRegions(editingVehicle.allowed_regions || []);
+      setExcludedRegions(editingVehicle.excluded_regions || []);
+      setPricingModes(
+        editingVehicle.pricing_modes?.length
+          ? (editingVehicle.pricing_modes as PricingModeId[])
+          : ["daily"]
+      );
+      setHourlyRate(editingVehicle.hourly_rate_tzs || 0);
+      setMinHours(editingVehicle.min_hours || 3);
+      setPerKmRate(editingVehicle.per_km_rate_tzs || 0);
+      setBaseTripFee(editingVehicle.base_trip_fee_tzs || 0);
+      setUseCases(editingVehicle.use_cases || []);
       setDailyRate(editingVehicle.daily_rate_tzs);
       setWeeklyRate(editingVehicle.weekly_rate_tzs || Math.round(editingVehicle.daily_rate_tzs * 6.3));
       setMonthlyRate(editingVehicle.monthly_rate_tzs || Math.round(editingVehicle.daily_rate_tzs * 22));
@@ -234,6 +264,15 @@ export function VehicleEditorDialog({
       setRentalMode("both");
       setZone("Upcountry Paved Roads");
       setCrossBorder(false);
+      setTravelScope("ALL_TANZANIA");
+      setAllowedRegions([]);
+      setExcludedRegions([]);
+      setPricingModes(["daily"]);
+      setHourlyRate(0);
+      setMinHours(3);
+      setPerKmRate(0);
+      setBaseTripFee(0);
+      setUseCases([]);
       setDailyRate(240000);
       setWeeklyRate(1500000);
       setMonthlyRate(5200000);
@@ -297,6 +336,31 @@ export function VehicleEditorDialog({
     setFeatures((prev) => (prev.includes(feat) ? prev.filter((f) => f !== feat) : [...prev, feat]));
   };
 
+  const togglePricingMode = (mode: PricingModeId) => {
+    setPricingModes((prev) => {
+      if (prev.includes(mode)) {
+        return prev.length > 1 ? prev.filter((m) => m !== mode) : prev;
+      }
+      return [...prev, mode];
+    });
+  };
+
+  const toggleRegion = (region: string) => {
+    if (travelScope === "INCLUDE_REGIONS") {
+      setAllowedRegions((prev) =>
+        prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]
+      );
+    } else if (travelScope === "EXCLUDE_REGIONS") {
+      setExcludedRegions((prev) =>
+        prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region]
+      );
+    }
+  };
+
+  const toggleUseCase = (uc: string) => {
+    setUseCases((prev) => (prev.includes(uc) ? prev.filter((x) => x !== uc) : [...prev, uc]));
+  };
+
   const addCustomAddon = () => {
     if (!customAddonName.trim()) return;
     setAddons((prev) => [
@@ -338,6 +402,15 @@ export function VehicleEditorDialog({
         city,
         operating_zone: zone,
         cross_border_allowed: crossBorder,
+        travel_scope: travelScope,
+        allowed_regions: travelScope === "INCLUDE_REGIONS" ? allowedRegions : [],
+        excluded_regions: travelScope === "EXCLUDE_REGIONS" ? excludedRegions : [],
+        pricing_modes: pricingModes,
+        hourly_rate_tzs: pricingModes.includes("hourly") && hourlyRate > 0 ? Number(hourlyRate) : null,
+        min_hours: pricingModes.includes("hourly") ? Math.max(1, Number(minHours) || 1) : 1,
+        per_km_rate_tzs: pricingModes.includes("per_km") && perKmRate > 0 ? Number(perKmRate) : null,
+        base_trip_fee_tzs: pricingModes.includes("per_km") && baseTripFee > 0 ? Number(baseTripFee) : null,
+        use_cases: useCases,
         rental_mode: rentalMode,
         daily_rate_tzs: Number(dailyRate),
         weekly_rate_tzs: Number(weeklyRate) || undefined,
@@ -811,6 +884,186 @@ export function VehicleEditorDialog({
                     className="h-4 w-4 accent-[#0A0A0A]"
                   />
                 </label>
+
+                {/* Flexible Pricing Modes (Daily / Hourly / Per-KM Moving) */}
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold">
+                      {lang === "sw" ? "Njia za Bei (Kwa Siku / Kwa Saa / Kwa KM)" : "Flexible Pricing Modes (Daily / Hourly / Per-KM Moving)"}
+                    </p>
+                    <p className="text-[11px] text-neutral-500">
+                      {lang === "sw"
+                        ? "Wezesha bei za saa au kilomita kwa magari ya kuhama, mizigo, au safari fupi."
+                        : "Enable hourly or per-km pricing for moving trucks, cargo, or short city trips."}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {PRICING_MODE_OPTIONS.map((pm) => {
+                      const active = pricingModes.includes(pm.id);
+                      return (
+                        <button
+                          key={pm.id}
+                          type="button"
+                          onClick={() => togglePricingMode(pm.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                              : "border-neutral-200 bg-white text-neutral-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                          }`}
+                        >
+                          {active && <Check className="h-3 w-3" />}
+                          {lang === "sw" ? pm.labelSw : pm.labelEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {pricingModes.includes("hourly") && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">
+                      <div>
+                        <label className={lblCls}>Hourly Rate (TZS / hr)</label>
+                        <input
+                          type="number"
+                          value={hourlyRate}
+                          onChange={(e) => setHourlyRate(Number(e.target.value))}
+                          placeholder="e.g. 35000"
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label className={lblCls}>Minimum Booking Hours</label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={minHours}
+                          onChange={(e) => setMinHours(Math.max(1, Number(e.target.value)))}
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {pricingModes.includes("per_km") && (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">
+                      <div>
+                        <label className={lblCls}>Per-KM Rate (TZS / km)</label>
+                        <input
+                          type="number"
+                          value={perKmRate}
+                          onChange={(e) => setPerKmRate(Number(e.target.value))}
+                          placeholder="e.g. 3500"
+                          className={inputCls}
+                        />
+                      </div>
+                      <div>
+                        <label className={lblCls}>Base Trip / Loading Fee (TZS)</label>
+                        <input
+                          type="number"
+                          value={baseTripFee}
+                          onChange={(e) => setBaseTripFee(Number(e.target.value))}
+                          placeholder="e.g. 40000"
+                          className={inputCls}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Tanzania Regional Travel Scope */}
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-3">
+                  <div>
+                    <p className="text-xs font-bold">
+                      {lang === "sw" ? "Mipaka ya Mikoa ya Tanzania" : "Tanzania Travel Area & Regional Restrictions"}
+                    </p>
+                    <p className="text-[11px] text-neutral-500">
+                      {lang === "sw"
+                        ? "Chagua kama gari linaweza kwenda Tanzania nzima, mikoa maalum pekee, au kuondoa baadhi ya mikoa."
+                        : "Control whether this vehicle can travel nationwide, only in selected regions, or exclude specific regions."}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {TRAVEL_SCOPE_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setTravelScope(opt.id)}
+                        className={`rounded-xl border p-2.5 text-left transition-colors cursor-pointer ${
+                          travelScope === opt.id
+                            ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                            : "border-neutral-200 bg-white text-neutral-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                        }`}
+                      >
+                        <p className="text-xs font-bold">{lang === "sw" ? opt.labelSw : opt.labelEn}</p>
+                        <p className="mt-0.5 text-[10px] opacity-75">{lang === "sw" ? opt.descSw : opt.descEn}</p>
+                      </button>
+                    ))}
+                  </div>
+
+                  {(travelScope === "INCLUDE_REGIONS" || travelScope === "EXCLUDE_REGIONS") && (
+                    <div className="pt-1">
+                      <p className="mb-2 text-[11px] font-semibold text-neutral-600 dark:text-zinc-300">
+                        {travelScope === "INCLUDE_REGIONS"
+                          ? lang === "sw"
+                            ? `Chagua mikoa inayoruhusiwa (${allowedRegions.length}):`
+                            : `Select permitted regions (${allowedRegions.length}):`
+                          : lang === "sw"
+                          ? `Chagua mikoa isiyoruhusiwa (${excludedRegions.length}):`
+                          : `Select excluded regions (${excludedRegions.length}):`}
+                      </p>
+                      <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                        {TANZANIA_REGIONS.map((region) => {
+                          const selected =
+                            travelScope === "INCLUDE_REGIONS"
+                              ? allowedRegions.includes(region)
+                              : excludedRegions.includes(region);
+                          return (
+                            <button
+                              key={region}
+                              type="button"
+                              onClick={() => toggleRegion(region)}
+                              className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                selected
+                                  ? travelScope === "EXCLUDE_REGIONS"
+                                    ? "border-red-600 bg-red-600 text-white"
+                                    : "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                                  : "border-neutral-200 bg-white text-neutral-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                              }`}
+                            >
+                              {region}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Best For / Customer Needs */}
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-2.5">
+                  <p className="text-xs font-bold">
+                    {lang === "sw" ? "Matumizi Yanayofaa (Mahitaji ya Mteja)" : "Recommended Customer Needs / Use Cases"}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {VEHICLE_USE_CASES.map((uc) => {
+                      const on = useCases.includes(uc.id);
+                      return (
+                        <button
+                          key={uc.id}
+                          type="button"
+                          onClick={() => toggleUseCase(uc.id)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                            on
+                              ? "border-[#0A0A0A] bg-[#0A0A0A] text-white dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                              : "border-neutral-200 bg-white text-neutral-600 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                          }`}
+                        >
+                          {on && <Check className="h-3 w-3" />}
+                          {lang === "sw" ? uc.labelSw : uc.labelEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 {/* Trip & Safari Add-Ons Inventory (PRD §5.3) */}
                 <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900">

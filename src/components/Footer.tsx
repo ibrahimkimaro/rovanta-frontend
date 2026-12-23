@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export function Footer() {
   const { t } = useI18n();
@@ -13,16 +14,7 @@ export function Footer() {
       <div className="mx-auto max-w-full px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/logo.jpg"
-                alt="ROVANTA"
-                className="h-9 w-9 rounded-xl object-cover shadow-xs"
-              />
-              <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
-                ROVANTA
-              </span>
-            </div>
+            <BrandLogo size="md" subtitle="Tanzania" />
             <p className="mt-4 max-w-md text-sm leading-relaxed">{t.footer.desc}</p>
             <p className="mt-4 text-xs font-medium tracking-widest uppercase text-neutral-400 dark:text-zinc-500">
               {t.brandTagline}
@@ -55,6 +47,16 @@ export function Footer() {
               <li>
                 <Link href="/explore" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
                   {t.nav.explore}
+                </Link>
+              </li>
+              <li>
+                <Link href="/b2b" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
+                  B2B &amp; Fleet Partners
+                </Link>
+              </li>
+              <li>
+                <Link href="/developers" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
+                  MyRydeLink API &amp; Webhooks
                 </Link>
               </li>
               <li>
@@ -97,7 +99,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} ROVANTA Mobility Tanzania. {t.footer.rights}</p>
+          <p>© {new Date().getFullYear()} MyRydeLink Mobility Tanzania. {t.footer.rights}</p>
           <p>
             <Link href="/legal" className="hover:underline">
               Terms &amp; PDPA 2022 Privacy

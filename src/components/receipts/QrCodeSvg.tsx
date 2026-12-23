@@ -35,7 +35,7 @@ export function QrCodeSvg({ value, size = 96, className = "" }: QrCodeSvgProps) 
 
   const rects = useMemo(() => {
     const out: Array<{ x: number; y: number }> = [];
-    let state = hashSeed(value || "ROVANTA");
+    let state = hashSeed(value || "MyRydeLink");
     const nextBit = () => {
       state ^= state << 13;
       state ^= state >>> 17;

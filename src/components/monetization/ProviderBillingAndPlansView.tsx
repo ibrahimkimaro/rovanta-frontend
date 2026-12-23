@@ -110,7 +110,7 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
   const [toast, setToast] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  // Pay ROVANTA Commission Debt modal
+  // Pay MyRydeLink Commission Debt modal
   const [showPayDebtModal, setShowPayDebtModal] = useState(false);
   const [debtAmount, setDebtAmount] = useState(0);
   const [debtMethod, setDebtMethod] = useState("M-Pesa");
@@ -252,12 +252,12 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
         </div>
       )}
 
-      {/* 1. ROVANTA COMMISSION BALANCE / DEBT CARD */}
+      {/* 1. MyRydeLink COMMISSION BALANCE / DEBT CARD */}
       <section className="rv-surface rounded-2xl border p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-              ROVANTA Commission Ledger · Direct Payment Settlement
+              MyRydeLink Commission Ledger · Direct Payment Settlement
             </p>
             <h2 className="mt-0.5 font-display text-xl font-bold">
               Your Commission Balance &amp; Earnings
@@ -280,7 +280,7 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
                 }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700 cursor-pointer"
               >
-                <Wallet className="h-3.5 w-3.5" /> Pay ROVANTA Balance ({formatPrice(bal.outstanding_debt_tzs)})
+                <Wallet className="h-3.5 w-3.5" /> Pay MyRydeLink Balance ({formatPrice(bal.outstanding_debt_tzs)})
               </button>
             )}
           </div>
@@ -289,7 +289,7 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <div className={`rounded-2xl border p-4 ${bal.outstanding_debt_tzs > 0 ? "border-amber-400 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/20" : "border-emerald-400 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/20"}`}>
             <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
-              Current Debt (You Owe ROVANTA)
+              Current Debt (You Owe MyRydeLink)
             </p>
             <p className={`mt-1.5 font-display text-2xl font-bold tabular-nums ${bal.outstanding_debt_tzs > 0 ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400"}`}>
               {formatPrice(bal.outstanding_debt_tzs)}
@@ -318,11 +318,11 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
           </div>
         </div>
 
-        {/* Simple ROVANTA Payment Box */}
+        {/* Simple MyRydeLink Payment Box */}
         <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-xs dark:border-zinc-800 dark:bg-zinc-900/70">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-bold">How to Pay ROVANTA (Simple Mobile Money / Lipa Namba)</p>
+              <p className="font-bold">How to Pay MyRydeLink (Simple Mobile Money / Lipa Namba)</p>
               <p className="mt-0.5 text-[11px] text-neutral-500">{info.instructions}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -553,12 +553,12 @@ export function ProviderBillingAndPlansView({ roleScope }: { roleScope: "owner" 
         </section>
       </div>
 
-      {/* PAY ROVANTA COMMISSION DEBT MODAL */}
+      {/* PAY MyRydeLink COMMISSION DEBT MODAL */}
       {showPayDebtModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 backdrop-blur-md">
           <form onSubmit={handlePayDebtSubmit} className="rv-surface w-full max-w-md rounded-2xl border p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold">Pay ROVANTA Commission Balance</h3>
+              <h3 className="font-display text-lg font-bold">Pay MyRydeLink Commission Balance</h3>
               <button type="button" onClick={() => setShowPayDebtModal(false)} className="rounded-lg p-1 cursor-pointer"><X className="h-4 w-4" /></button>
             </div>
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900 space-y-1">

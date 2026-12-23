@@ -52,8 +52,8 @@ interface RendererProps {
 }
 
 /**
- * Trusted-Catalog A2UI (a2ui.org) Surface Renderer for ROVANTA.
- * Renders declarative JSON UI surfaces emitted by the ROVANTA AI Agent
+ * Trusted-Catalog A2UI (a2ui.org) Surface Renderer for MyRydeLink.
+ * Renders declarative JSON UI surfaces emitted by the MyRydeLink AI Agent
  * with zero raw HTML/JS execution.
  */
 export function A2uiSurfaceRenderer({

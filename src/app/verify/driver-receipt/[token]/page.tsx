@@ -43,7 +43,7 @@ export default function VerifyDriverReceiptPage() {
       <div className="rv-surface w-full max-w-md rounded-3xl border p-6 shadow-xl space-y-5">
         <div className="flex items-center justify-between border-b border-neutral-200 pb-4 dark:border-zinc-800">
           <div>
-            <p className="font-display text-lg font-bold tracking-tight">ROVANTA</p>
+            <p className="font-display text-lg font-bold tracking-tight">MyRydeLink</p>
             <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-400">
               Pro Driver Receipt Verification
             </p>
@@ -65,7 +65,7 @@ export default function VerifyDriverReceiptPage() {
           <div className="space-y-4 text-xs">
             <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 px-4 py-3 font-bold text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="h-5 w-5 shrink-0" />
-              <span>Authentic ROVANTA Pro Driver Receipt</span>
+              <span>Authentic MyRydeLink Pro Driver Receipt</span>
             </div>
 
             <div className="space-y-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900">
@@ -105,7 +105,7 @@ export default function VerifyDriverReceiptPage() {
 
         <div className="pt-2 text-center">
           <Link href="/" className="text-xs font-semibold underline text-neutral-500 hover:text-[#0A0A0A] dark:hover:text-white">
-            Return to ROVANTA
+            Return to MyRydeLink
           </Link>
         </div>
       </div>

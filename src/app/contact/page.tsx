@@ -27,15 +27,15 @@ export default function ContactPage() {
           href="/"
           className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> {sw ? "Rudi ROVANTA" : "Back to ROVANTA"}
+          <ArrowLeft className="h-3.5 w-3.5" /> {sw ? "Rudi MyRydeLink" : "Back to MyRydeLink"}
         </Link>
 
         <header className="mt-6 max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
-            {sw ? "Wasiliana Nasi" : "Contact ROVANTA Tanzania"}
+            {sw ? "Wasiliana Nasi" : "Contact MyRydeLink Tanzania"}
           </p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            {sw ? "Zungumza na timu ya ROVANTA moja kwa moja" : "Talk directly with the ROVANTA team"}
+            {sw ? "Zungumza na timu ya MyRydeLink moja kwa moja" : "Talk directly with the MyRydeLink team"}
           </h1>
           <p className="mt-2 text-sm text-neutral-600 dark:text-zinc-400">
             {sw
@@ -68,9 +68,9 @@ export default function ContactPage() {
               },
               {
                 icon: Mail,
-                title: "support@rovanta.co.tz",
+                title: "support@myrydelink.com",
                 sub: sw ? "Barua pepe rasmi ya huduma na uthibitisho" : "Official support, compliance & corporate inquiries",
-                href: "mailto:support@rovanta.co.tz",
+                href: "mailto:support@myrydelink.com",
               },
               {
                 icon: Clock,

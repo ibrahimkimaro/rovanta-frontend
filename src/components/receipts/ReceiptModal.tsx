@@ -25,7 +25,7 @@ interface ReceiptModalProps {
 }
 
 const OWNER_CONFIRMED_STATEMENT =
-  "Payment received and confirmed by the vehicle owner through ROVANTA.";
+  "Payment received and confirmed by the vehicle owner through MyRydeLink.";
 
 function formatReceiptDate(iso?: string | null): string {
   const d = iso ? new Date(iso) : new Date();
@@ -70,7 +70,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
     const origin = typeof window !== "undefined" ? window.location.origin : "https://rovanta.tz";
     const verifyUrl = verificationToken ? `${origin}/verify/receipt/${verificationToken}` : null;
     const qrPayload =
-      verifyUrl || `ROVANTA|${booking.booking_ref}|${receiptNo}|${booking.total_amount_tzs}|${txRef}`;
+      verifyUrl || `MyRydeLink|${booking.booking_ref}|${receiptNo}|${booking.total_amount_tzs}|${txRef}`;
     const amountReceived = digitalReceipt?.amount_received_tzs ?? booking.total_amount_tzs;
     const confirmedBy = digitalReceipt?.confirmed_by_name || booking.owner_name || "Vehicle Owner";
     const confirmedAt = digitalReceipt?.confirmed_at || booking.paid_at;
@@ -110,7 +110,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
 
   const handleShare = async () => {
     const summary = [
-      `ROVANTA ${meta.isOfficial ? "Digital Payment Receipt" : "Booking Summary"} (${booking.booking_ref})`,
+      `MyRydeLink ${meta.isOfficial ? "Digital Payment Receipt" : "Booking Summary"} (${booking.booking_ref})`,
       meta.statement,
       `Amount Received: TZS ${meta.amountReceived.toLocaleString()}`,
       `Vehicle: ${booking.vehicle_title || "Verified Vehicle"}`,
@@ -126,7 +126,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
 
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: `ROVANTA Receipt ${booking.booking_ref}`, text: summary });
+        await navigator.share({ title: `MyRydeLink Receipt ${booking.booking_ref}`, text: summary });
         showToast("Receipt shared");
         return;
       }
@@ -195,7 +195,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
       ctx.fillRect(0, 0, w, 140);
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 30px sans-serif";
-      ctx.fillText("ROVANTA", 56, 68);
+      ctx.fillText("MyRydeLink", 56, 68);
       ctx.font = "15px sans-serif";
       ctx.fillStyle = "#A1A1AA";
       ctx.fillText(
@@ -236,7 +236,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
       const rows: [string, string][] = [
         ["Booking Ref", booking.booking_ref],
         ["Renter Account", (booking.renter_name || "VERIFIED RENTER").toUpperCase()],
-        ["Fleet Operator", booking.owner_name || "ROVANTA Fleet"],
+        ["Fleet Operator", booking.owner_name || "MyRydeLink Fleet"],
         ["Payment Rail", `${booking.payment_method}${booking.corporate_lpo_ref ? ` · ${booking.corporate_lpo_ref}` : ""}`],
         ["Route & Dates", `${booking.pickup_city} → ${booking.dropoff_city} (${booking.start_date} – ${booking.end_date})`],
         ["Security Deposit", `${formatPrice(booking.deposit_tzs)} (${booking.deposit_status || "HELD"})`],
@@ -286,7 +286,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
       ctx.fillText(meta.statement, 76, h - 73);
 
       const link = document.createElement("a");
-      link.download = `ROVANTA-Receipt-${booking.booking_ref}.png`;
+      link.download = `MyRydeLink-Receipt-${booking.booking_ref}.png`;
       link.href = canvas.toDataURL("image/png");
       link.click();
       showToast("Receipt saved as PNG");
@@ -305,7 +305,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
           transition={{ duration: 0.2 }}
           className="rv-surface flex max-h-[82dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl md:max-h-[88vh] md:rounded-3xl"
         >
-          {/* Executive Monochrome Header (Matches ROVANTA System Theme) */}
+          {/* Executive Monochrome Header (Matches MyRydeLink System Theme) */}
           <div className="flex shrink-0 items-center justify-between gap-3 bg-[#0A0A0A] px-4 py-3 text-white dark:border-b dark:border-zinc-800 dark:bg-[#09090B] md:px-7 md:py-5">
             <div className="flex items-center gap-3 min-w-0">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white font-display text-sm font-extrabold text-[#0A0A0A]">
@@ -342,7 +342,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-zinc-400">
-                  ROVANTA Mobility Tanzania · Ref <span className="font-mono text-zinc-200">{booking.booking_ref}</span>
+                  MyRydeLink Mobility Tanzania · Ref <span className="font-mono text-zinc-200">{booking.booking_ref}</span>
                 </p>
               </div>
             </div>
@@ -396,7 +396,7 @@ export function ReceiptModal({ booking, digitalReceipt, onClose }: ReceiptModalP
                 <div className="divide-y divide-neutral-100 rounded-2xl border border-neutral-200 px-4 text-xs dark:divide-zinc-800 dark:border-zinc-800">
                   {[
                     ["Renter", (booking.renter_name || "Verified Renter").toUpperCase()],
-                    ["Vehicle Owner", booking.owner_name || "ROVANTA Verified Fleet"],
+                    ["Vehicle Owner", booking.owner_name || "MyRydeLink Verified Fleet"],
                     ["Payment Method", meta.paymentMethodLabel],
                     ["Confirmed By", meta.isPaid ? meta.confirmedBy : "Awaiting Owner Confirmation"],
                     ["Confirmed At", meta.confirmedAt ? formatReceiptDate(meta.confirmedAt) : "Pending"],

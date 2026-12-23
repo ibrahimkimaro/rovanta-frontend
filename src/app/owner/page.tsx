@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
+  Building2,
   Calendar,
   Car,
   CheckCircle2,
@@ -21,10 +22,12 @@ import {
   Globe,
   KeyRound,
   LayoutGrid,
+  Lock,
   LogOut,
   Menu,
   MessageSquare,
   Moon,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -41,6 +44,8 @@ import {
   Trash2,
   TrendingUp,
   User as UserIcon,
+  UserCheck,
+  Users,
   Wallet,
   Wrench,
   X,
@@ -54,6 +59,8 @@ import { useTheme } from "@/lib/theme";
 import { unreadTotal, useInbox } from "@/lib/realtime";
 import { RealtimeChatView } from "@/components/chat/RealtimeChatView";
 import { VehicleEditorDialog } from "@/components/owner/VehicleEditorDialog";
+import { VehicleBlockedDatesDialog } from "@/components/owner/VehicleBlockedDatesDialog";
+import { BusinessWorkspacePanel, type BusinessSubTab } from "@/components/owner/BusinessWorkspacePanel";
 import { ShareFleetModal } from "@/components/owner/ShareFleetModal";
 import { VehicleAgreementDialog } from "@/components/owner/VehicleAgreementDialog";
 import { TransactionsReceiptList } from "@/components/receipts/TransactionsReceiptList";
@@ -67,6 +74,7 @@ import { OwnerPaymentProfileCard } from "@/components/payments/OwnerPaymentProfi
 import { SettingsView } from "@/components/settings/SettingsView";
 import { ProviderBillingAndPlansView } from "@/components/monetization/ProviderBillingAndPlansView";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   hasRoleEnabled,
   RoleActivationModal,
@@ -77,6 +85,13 @@ import { VerificationDeadlineBanner } from "@/components/VerificationDeadlineBan
 
 type OwnerTab =
   | "overview"
+  | "business"
+  | "business_website"
+  | "business_auth"
+  | "business_drivers"
+  | "business_staff"
+  | "business_calendar"
+  | "business_apikeys"
   | "vehicles"
   | "bookings"
   | "payments"
@@ -111,6 +126,7 @@ function OwnerPortalInner() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({
+    business_team: true,
     finance: true,
     workspace: true,
   });
@@ -129,6 +145,7 @@ function OwnerPortalInner() {
   const [vehicleDialogOpen, setVehicleDialogOpen] = useState(false);
   const [shareFleetOpen, setShareFleetOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+  const [blockedDatesVehicle, setBlockedDatesVehicle] = useState<Vehicle | null>(null);
   const [agreementVehicle, setAgreementVehicle] = useState<Vehicle | null>(null);
   const [shareVehicle, setShareVehicle] = useState<Vehicle | null>(null);
   const [receiptBooking, setReceiptBooking] = useState<Booking | null>(null);
@@ -310,7 +327,7 @@ function OwnerPortalInner() {
     setLateFeeDraft(b.late_fee_per_day_tzs || 50000);
     setAgreementDraft(
       b.custom_agreement_text ||
-        `ROVANTA SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
+        `MyRydeLink SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
           `1. Vehicle: ${b.vehicle_title} (${b.start_date} to ${b.end_date}).\n` +
           `2. Permitted Operating Zone: ${b.intended_zone}.\n` +
           `3. Fuel Policy: ${b.fuel_policy || "Return same fuel level"}.\n` +
@@ -541,6 +558,19 @@ function OwnerPortalInner() {
     items: Array<{ id: OwnerTab; label: string; icon: React.ComponentType<{ className?: string }> }>;
   }> = [
     {
+      id: "business_team",
+      label: lang === "sw" ? "Biashara & Timu" : "Business & Team",
+      items: [
+        { id: "business", label: lang === "sw" ? "Wasifu wa Biashara" : "Business Profile", icon: Building2 },
+        { id: "business_website", label: lang === "sw" ? "Kijenzi cha Tovuti (AI)" : "Website Builder", icon: Palette },
+        { id: "business_auth", label: lang === "sw" ? "Usajili & Auth" : "Auth & Signup", icon: Lock },
+        { id: "business_drivers", label: lang === "sw" ? "Madereva Wataalamu" : "Pro Drivers", icon: UserCheck },
+        { id: "business_staff", label: lang === "sw" ? "Timu & Majukumu" : "Team & RBAC", icon: Users },
+        { id: "business_calendar", label: lang === "sw" ? "Kalenda ya Upatikanaji" : "Availability Calendar", icon: Calendar },
+        { id: "business_apikeys", label: lang === "sw" ? "Funguo za API" : "API Keys", icon: KeyRound },
+      ],
+    },
+    {
       id: "finance",
       label: lang === "sw" ? "Fedha & Risiti" : "Finance & Receipts",
       items: [
@@ -562,6 +592,13 @@ function OwnerPortalInner() {
 
   const allTabLabels: Record<OwnerTab, string> = {
     overview: "Overview",
+    business: "Business Profile & Distribution",
+    business_website: "White-Label Website Builder & AI",
+    business_auth: "Customer Auth & OAuth Config",
+    business_drivers: "Business Pro Drivers",
+    business_staff: "Team & Staff RBAC",
+    business_calendar: "Fleet Availability Calendar",
+    business_apikeys: "Partner API Keys",
     vehicles: "Fleet & Vehicles",
     bookings: "Bookings & Handover",
     payments: "Direct Payments & Confirmations",
@@ -710,15 +747,9 @@ function OwnerPortalInner() {
           <button
             type="button"
             onClick={() => switchTab("overview")}
-            className="flex items-center gap-2.5 cursor-pointer"
+            className="flex items-center cursor-pointer"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A0A0A] font-display text-xs font-bold text-white dark:bg-white dark:text-[#0A0A0A]">
-              R
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight">ROVANTA</span>
-            <span className="rounded-md bg-[#0A0A0A] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white dark:bg-white dark:text-[#0A0A0A]">
-              Owner
-            </span>
+            <BrandLogo size="sm" badge="Owner" />
           </button>
           <button
             type="button"
@@ -1134,6 +1165,14 @@ function OwnerPortalInner() {
                           <div className="flex items-start justify-between gap-2">
                             <h3 className="truncate font-display text-sm font-bold">{v.title}</h3>
                             <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setBlockedDatesVehicle(v)}
+                                title="Block / Manage Calendar Dates"
+                                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
+                              >
+                                <Calendar className="h-3.5 w-3.5" />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => setShareVehicle(v)}
@@ -1586,7 +1625,31 @@ function OwnerPortalInner() {
             </div>
           )}
 
-          {/* TAB: PLANS & ROVANTA COMMISSION DEBT */}
+          {/* TAB: MULTI-TENANT BUSINESS WORKSPACE SUBMENU (PHASE 1–4) */}
+          {(
+            [
+              "business",
+              "business_website",
+              "business_auth",
+              "business_drivers",
+              "business_staff",
+              "business_calendar",
+              "business_apikeys",
+            ] as OwnerTab[]
+          ).includes(tab) && (
+            <BusinessWorkspacePanel
+              fleet={fleet}
+              activeSubTab={
+                (tab === "business"
+                  ? "profile"
+                  : tab.replace("business_", "")) as BusinessSubTab
+              }
+              onOpenBlockedDates={(v) => setBlockedDatesVehicle(v)}
+              onNotify={(msg) => notify(msg)}
+            />
+          )}
+
+          {/* TAB: PLANS & MyRydeLink COMMISSION DEBT */}
           {tab === "plans" && (
             <ProviderBillingAndPlansView roleScope="owner" />
           )}
@@ -1617,7 +1680,7 @@ function OwnerPortalInner() {
               className="rv-surface relative flex h-full w-80 max-w-[85vw] flex-col border-r"
             >
               <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4 dark:border-zinc-800">
-                <span className="font-display text-sm font-bold">ROVANTA · Owner</span>
+                <span className="font-display text-sm font-bold">MyRydeLink · Owner</span>
                 <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-lg p-1.5 cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>
@@ -1700,6 +1763,12 @@ function OwnerPortalInner() {
           setFleet((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
           notify(`Car-specific rental agreement & terms saved for ${updated.title}`);
         }}
+      />
+
+      {/* Vehicle Blocked Dates & Availability Manager */}
+      <VehicleBlockedDatesDialog
+        vehicle={blockedDatesVehicle}
+        onClose={() => setBlockedDatesVehicle(null)}
       />
 
       {/* Cryptographic Digital Signature Dialog (Passkey / Draw Canvas / Email OTP) */}

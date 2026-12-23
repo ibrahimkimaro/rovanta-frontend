@@ -38,7 +38,7 @@ export function ShareFleetModal({
   const sharePath = `/fleet/${encodeURIComponent(username)}`;
   const shareUrl = `${origin}${sharePath}`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Explore ${fleetName} (${vehiclesCount} verified vehicles) on ROVANTA Tanzania: ${shareUrl}`
+    `Explore ${fleetName} (${vehiclesCount} verified vehicles) on MyRydeLink Tanzania: ${shareUrl}`
   )}`;
 
   const handleCopy = async () => {
@@ -55,8 +55,8 @@ export function ShareFleetModal({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: `${fleetName} · ROVANTA Fleet`,
-          text: `Browse and book vehicles from ${fleetName} on ROVANTA Tanzania.`,
+          title: `${fleetName} · MyRydeLink Fleet`,
+          text: `Browse and book vehicles from ${fleetName} on MyRydeLink Tanzania.`,
           url: shareUrl,
         });
         return;
@@ -120,7 +120,7 @@ export function ShareFleetModal({
           >
             <QrCodeSvg value={shareUrl} size={196} />
             <p className="mt-2 font-display text-xs font-bold text-[#0A0A0A]">{fleetName}</p>
-            <p className="text-[10px] text-neutral-500">Scan to browse &amp; book on ROVANTA</p>
+            <p className="text-[10px] text-neutral-500">Scan to browse &amp; book on MyRydeLink</p>
           </div>
 
           <div className="mt-5 flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-2 dark:border-zinc-800 dark:bg-zinc-900">
