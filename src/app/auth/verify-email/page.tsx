@@ -110,7 +110,7 @@ function VerifyEmailContent() {
         );
       } else {
         setResendError(
-          "We could not send the verification email right now. Please try again in a moment, or contact MyRydeLink support."
+          "We could not send the verification email right now. Please try again in a moment, or contact RideFlare support."
         );
       }
     } catch (err) {
@@ -144,20 +144,17 @@ function VerifyEmailContent() {
       </div>
 
       <header className="relative z-10 px-5 py-4 sm:px-8">
-        <Link href="/" className="group inline-flex items-center gap-2.5">
+        <Link href="/" className="group inline-flex items-center">
           <img
-            src="/logo.jpg"
-            alt="MyRydeLink"
-            className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-black/10 transition-transform duration-200 group-hover:scale-105 dark:ring-white/15"
+            src="/rideflare-logo.png"
+            alt="RideFlare"
+            className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] block dark:hidden"
           />
-          <div className="leading-none">
-            <span className="font-display text-lg font-bold tracking-[-0.03em] text-[#0A0A0A] dark:text-white">
-              MyRydeLink
-            </span>
-            <span className="mt-0.5 block text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500 dark:text-zinc-400">
-              Drive · Ride · Rent
-            </span>
-          </div>
+          <img
+            src="/rideflare-logo-dark.png"
+            alt="RideFlare"
+            className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02] hidden dark:block"
+          />
         </Link>
       </header>
 
@@ -197,7 +194,7 @@ function VerifyEmailContent() {
                 {state === "verifying"
                   ? "Please wait while we validate your secure verification link."
                   : state === "verified"
-                  ? "Your email is confirmed and your MyRydeLink account is active."
+                  ? "Your email is confirmed and your RideFlare account is active."
                   : message}
               </p>
             </div>
@@ -219,7 +216,7 @@ function VerifyEmailContent() {
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] py-3 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 active:scale-[0.99] dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] cursor-pointer"
                 >
                   {state === "verified" && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Continue to MyRydeLink
+                  Continue to RideFlare
                 </button>
               </div>
             )}
@@ -331,13 +328,13 @@ function VerifyEmailContent() {
             href="/#contact"
             className="font-semibold text-[#0A0A0A] underline underline-offset-2 hover:opacity-75 dark:text-white"
           >
-            Contact MyRydeLink support
+            Contact RideFlare support
           </Link>
         </p>
       </main>
 
       <footer className="relative z-10 pb-3 text-center text-[10px] text-neutral-400 dark:text-zinc-600">
-        © {new Date().getFullYear()} MyRydeLink Mobility Tanzania
+        © {new Date().getFullYear()} RideFlare Mobility Tanzania
       </footer>
     </div>
   );

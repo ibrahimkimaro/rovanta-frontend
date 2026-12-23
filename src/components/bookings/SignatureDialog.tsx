@@ -194,7 +194,7 @@ export function SignatureDialog({
       const cred = (await navigator.credentials.create({
         publicKey: {
           challenge,
-          rp: { name: "MyRydeLink Mobility Tanzania" },
+          rp: { name: "RideFlare Mobility Tanzania" },
           user: {
             id: userIdBytes,
             name: user.email,
@@ -431,7 +431,7 @@ export function SignatureDialog({
                     <p className="text-[11px] text-neutral-500">
                       {otpSentTo
                         ? otpEmailSent
-                          ? `6-digit verification code emailed to ${otpSentTo} via MyRydeLink Email. Check your Inbox (or Spam).`
+                          ? `6-digit verification code emailed to ${otpSentTo} via RideFlare Email. Check your Inbox (or Spam).`
                           : `6-digit verification code generated for ${otpSentTo}.`
                         : `Send a 6-digit verification code to ${user.email}.`}
                     </p>

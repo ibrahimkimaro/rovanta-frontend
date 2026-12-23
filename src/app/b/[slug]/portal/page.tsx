@@ -412,7 +412,7 @@ export default function WhiteLabelCustomerPortalPage() {
               </div>
             )}
 
-            {/* MyRydeLink Mobile App Promotion Banner */}
+            {/* RideFlare Mobile App Promotion Banner */}
             <div className="rv-surface flex flex-wrap items-center justify-between gap-4 rounded-3xl border p-5 shadow-xs">
               <div className="flex items-center gap-3.5">
                 <span
@@ -423,7 +423,7 @@ export default function WhiteLabelCustomerPortalPage() {
                 </span>
                 <div>
                   <p className="font-display text-sm font-bold">
-                    Manage Your {business.name} Trips on the MyRydeLink Mobile App
+                    Manage Your {business.name} Trips on the RideFlare Mobile App
                   </p>
                   <p className="text-xs text-neutral-500">
                     Sign in with the exact same account on iOS &amp; Android for live route maps, instant push alerts, audio/video calls, and offline QR receipts.
@@ -435,7 +435,7 @@ export default function WhiteLabelCustomerPortalPage() {
                 className="rounded-full px-4 py-2 text-xs font-bold text-white"
                 style={{ backgroundColor: accent }}
               >
-                Get MyRydeLink App →
+                Get RideFlare App →
               </Link>
             </div>
           </div>
@@ -499,7 +499,7 @@ export default function WhiteLabelCustomerPortalPage() {
           <TransactionsReceiptList
             bookings={bookings}
             title={`${business.name} Receipts & Payments`}
-            subtitle="Official QR receipts synced with your MyRydeLink account."
+            subtitle="Official QR receipts synced with your RideFlare account."
           />
         )}
       </main>

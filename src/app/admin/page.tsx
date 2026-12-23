@@ -901,7 +901,7 @@ export default function AdminPanelPage() {
   if (authLoading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAFAFA] text-sm text-neutral-500 dark:bg-[#09090B]">
-        Loading MyRydeLink Governance Console...
+        Loading RideFlare Governance Console...
       </div>
     );
   }
@@ -1794,7 +1794,7 @@ export default function AdminPanelPage() {
                 <div className="rounded-2xl border border-neutral-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#111113] lg:col-span-5">
                   <h2 className="font-display text-sm font-semibold">Live Infrastructure Telemetry</h2>
                   <p className="mt-0.5 text-xs text-neutral-500">
-                    Real-time container health across MyRydeLink core services
+                    Real-time container health across RideFlare core services
                   </p>
                   <div className="mt-5 space-y-3">
                     {[
@@ -1802,7 +1802,7 @@ export default function AdminPanelPage() {
                         name: "PostgreSQL 16 Primary DB",
                         icon: Database,
                         ok: Boolean(infra?.postgres),
-                        detail: "Shared MyRydeLink + Phoenix Chat Schema",
+                        detail: "Shared RideFlare + Phoenix Chat Schema",
                       },
                       {
                         name: "Redis 7 Cache & Real-Time Pub/Sub",

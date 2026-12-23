@@ -1,16 +1,16 @@
 {
-  "name": "MyRydeLink — Drive · Ride · Rent",
-  "short_name": "MyRydeLink",
-  "description": "Tanzania Vehicle Rental, Direct Payments & Verified Pro Driver Marketplace",
+  "name": "RideFlare — Community · Vehicles · Drivers · Renters",
+  "short_name": "RideFlare",
+  "description": "RideFlare Tanzania — Verified Vehicle Rentals, Professional Drivers & Direct Payments",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#09090B",
-  "theme_color": "#0A0A0A",
+  "theme_color": "#E84D25",
   "icons": [
     {
-      "src": "/logo.jpg",
+      "src": "/rideflare-icon.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

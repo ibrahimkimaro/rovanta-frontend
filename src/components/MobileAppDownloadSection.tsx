@@ -18,8 +18,8 @@ export function MobileAppDownloadSection() {
     }
     setNotice(
       platform === "ios"
-        ? "MyRydeLink for iOS (App Store) is in final review — launching soon!"
-        : "MyRydeLink for Android (Google Play) is in final review — launching soon!"
+        ? "RideFlare for iOS (App Store) is in final review — launching soon!"
+        : "RideFlare for Android (Google Play) is in final review — launching soon!"
     );
   };
 
@@ -39,7 +39,7 @@ export function MobileAppDownloadSection() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#0A0A0A] shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
             <Smartphone className="h-3.5 w-3.5" />
-            MyRydeLink Mobile · iOS &amp; Android
+            RideFlare Mobile · iOS &amp; Android
           </div>
 
           <h2 className="mt-5 font-display text-3xl font-extrabold tracking-tight text-[#0A0A0A] dark:text-white sm:text-4xl lg:text-5xl">
@@ -77,7 +77,7 @@ export function MobileAppDownloadSection() {
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => handleStoreClick("ios")}
-              aria-label="Download MyRydeLink on the App Store"
+              aria-label="Download RideFlare on the App Store"
               className="group inline-flex items-center gap-3 rounded-2xl border border-[#0A0A0A] bg-[#0A0A0A] px-5 py-3 text-left text-white shadow-lg transition-shadow hover:shadow-xl dark:border-white/20 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
             >
               <svg
@@ -99,7 +99,7 @@ export function MobileAppDownloadSection() {
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => handleStoreClick("android")}
-              aria-label="Get MyRydeLink on Google Play"
+              aria-label="Get RideFlare on Google Play"
               className="group inline-flex items-center gap-3 rounded-2xl border border-neutral-300 bg-white px-5 py-3 text-left text-[#0A0A0A] shadow-lg transition-shadow hover:shadow-xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-white cursor-pointer"
             >
               <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0" aria-hidden="true">
@@ -159,13 +159,13 @@ export function MobileAppDownloadSection() {
             <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/MyRydeLink App Logo.png"
-                  alt="MyRydeLink"
+                  src="/RideFlare App Logo.png"
+                  alt="RideFlare"
                   className="h-8 w-8 rounded-lg object-contain"
                 />
                 <div>
                   <p className="text-[10px] text-zinc-400">Good morning,</p>
-                  <p className="text-xs font-bold text-white">MyRydeLink Tanzania</p>
+                  <p className="text-xs font-bold text-white">RideFlare Tanzania</p>
                 </div>
               </div>
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />

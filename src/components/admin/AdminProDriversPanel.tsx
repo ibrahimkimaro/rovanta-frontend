@@ -172,7 +172,7 @@ export function AdminProDriversPanel() {
           method: "PATCH",
           body: JSON.stringify({
             status: nextStatus,
-            admin_notes: nextStatus === "RESOLVED" ? "Investigated and resolved by MyRydeLink Operations." : "Under active admin investigation.",
+            admin_notes: nextStatus === "RESOLVED" ? "Investigated and resolved by RideFlare Operations." : "Under active admin investigation.",
           }),
         },
         tokenRef.current

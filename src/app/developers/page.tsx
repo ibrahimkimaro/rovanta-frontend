@@ -35,7 +35,7 @@ const ENDPOINT_SAMPLES: Record<
     path: "/api/vehicles?city=Dar+es+Salaam&pricing_mode=hourly",
     title: "Search Verified Fleet & Business Inventory",
     desc: "Filter available vehicles by city, destination region (respecting owner travel rules), category, pricing mode (daily/hourly/per_km), use case, or business_id.",
-    curl: `curl -X GET "https://api.myrydelink.com/api/vehicles?city=Dar+es+Salaam&destination_region=Arusha&pricing_mode=daily" \\
+    curl: `curl -X GET "https://api.rideflare.com/api/vehicles?city=Dar+es+Salaam&destination_region=Arusha&pricing_mode=daily" \\
   -H "Accept: application/json" \\
   -H "Authorization: Bearer <YOUR_API_TOKEN>"`,
     response: `[
@@ -58,7 +58,7 @@ const ENDPOINT_SAMPLES: Record<
     path: "/api/vehicles/{vehicle_id}/availability",
     title: "Real-Time 3-Layer Availability Check",
     desc: "Returns confirmed booking windows, owner-blocked maintenance dates, and active 15-minute checkout holds so your app never double-books.",
-    curl: `curl -X GET "https://api.myrydelink.com/api/vehicles/8e41c9a0-.../availability" \\
+    curl: `curl -X GET "https://api.rideflare.com/api/vehicles/8e41c9a0-.../availability" \\
   -H "Accept: application/json"`,
     response: `{
   "vehicle_id": "8e41c9a0-...",
@@ -77,7 +77,7 @@ const ENDPOINT_SAMPLES: Record<
     path: "/api/bookings/quote",
     title: "Authoritative Price Quote & Conflict Check",
     desc: "Calculates exact Daily, Weekly, Hourly, or Per-KM Moving totals including chauffeur fees, add-ons, one-way fees, and deposit custody.",
-    curl: `curl -X POST "https://api.myrydelink.com/api/bookings/quote" \\
+    curl: `curl -X POST "https://api.rideflare.com/api/bookings/quote" \\
   -H "Content-Type: application/json" \\
   -d '{
     "vehicle_id": "8e41c9a0-...",
@@ -105,7 +105,7 @@ const ENDPOINT_SAMPLES: Record<
     path: "/api/bookings",
     title: "Create Atomic Reservation (Partner API Channel)",
     desc: "Creates a concurrency-safe reservation using PostgreSQL row locking (SELECT ... FOR UPDATE), generates a unique reference, and notifies the fleet owner.",
-    curl: `curl -X POST "https://api.myrydelink.com/api/bookings" \\
+    curl: `curl -X POST "https://api.rideflare.com/api/bookings" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer <YOUR_API_TOKEN>" \\
   -d '{
@@ -130,10 +130,10 @@ const ENDPOINT_SAMPLES: Record<
   },
   webhook: {
     method: "WEBHOOK",
-    path: "POST https://your-partner-site.com/webhooks/myrydelink",
+    path: "POST https://your-partner-site.com/webhooks/rideflare",
     title: "Signed Real-Time Lifecycle Webhooks",
     desc: "Receive HMAC-SHA256 signed notifications whenever a booking is approved, dual-signed, paid, or completed.",
-    curl: `// Verify X-MyRydeLink-Signature header in Node.js
+    curl: `// Verify X-RideFlare-Signature header in Node.js
 import crypto from "crypto";
 
 const expected = crypto
@@ -173,12 +173,12 @@ export default function DevelopersApiPage() {
   };
 
   const widgetSnippet = `<iframe
-  src="https://myrydelink.com/b/your-business-slug?embed=true"
+  src="https://rideflare.com/b/your-business-slug?embed=true"
   width="100%"
   height="720"
   style="border:0;border-radius:16px;"
   loading="lazy"
-  title="Book with MyRydeLink"
+  title="Book with RideFlare"
 ></iframe>`;
 
   return (
@@ -194,7 +194,7 @@ export default function DevelopersApiPage() {
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
               <Code2 className="h-3.5 w-3.5" />
-              {isSw ? "MyRydeLink API & Waendelezaji" : "MyRydeLink Developer API"}
+              {isSw ? "RideFlare API & Waendelezaji" : "RideFlare Developer API"}
             </span>
             <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
               {isSw
@@ -204,7 +204,7 @@ export default function DevelopersApiPage() {
             <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-zinc-400">
               {isSw
                 ? "Tumia REST API yetu ya haraka kuangalia upatikanaji wa magari moja kwa moja, kukokotoa bei za siku/saa/KM, na kutuma maombi ya uhifadhi yaliyolindwa dhidi ya double-booking."
-                : "Connect hotels, travel portals, corporate ERPs, and partner apps directly to MyRydeLink's centralized booking engine with real-time availability, atomic locking, and signed webhooks."}
+                : "Connect hotels, travel portals, corporate ERPs, and partner apps directly to RideFlare's centralized booking engine with real-time availability, atomic locking, and signed webhooks."}
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link

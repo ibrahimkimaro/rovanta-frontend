@@ -30,7 +30,7 @@ export function ChatNotifier() {
       baseTitleRef.current = document.title.replace(/^\(\d+\)\s+/, "");
     }
     const total = unreadTotal(inbox);
-    const base = baseTitleRef.current || "MyRydeLink";
+    const base = baseTitleRef.current || "RideFlare";
     document.title = total > 0 ? `(${total}) ${base}` : base;
   }, [inbox]);
 

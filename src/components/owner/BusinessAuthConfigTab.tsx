@@ -82,7 +82,7 @@ export function BusinessAuthConfigTab({
     );
   }, [business]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://myrydelink.com";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://rideflare.com";
   const authUrl = `${origin}/b/${business.slug}/auth`;
   const callbackUrl = `${origin}/api/auth/oauth/callback/${business.slug}`;
 

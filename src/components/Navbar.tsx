@@ -79,7 +79,7 @@ export function Navbar() {
     },
     {
       href: "/#mobile-app",
-      title: isSw ? "App ya Simu (iOS & Android)" : "MyRydeLink Mobile App",
+      title: isSw ? "App ya Simu (iOS & Android)" : "RideFlare Mobile App",
       desc: isSw
         ? "Ramani ya moja kwa moja, simu za ndani, mikataba ya OTP na risiti za QR."
         : "Live route maps, in-app calls, OTP agreements & instant QR receipts.",
@@ -99,7 +99,7 @@ export function Navbar() {
     },
     {
       href: "/developers",
-      title: isSw ? "MyRydeLink API & Integration" : "MyRydeLink API & Webhooks",
+      title: isSw ? "RideFlare API & Integration" : "RideFlare API & Webhooks",
       desc: isSw
         ? "Unganisha upatikanaji wa magari, bei za moja kwa moja, booking na widget kwenye mfumo wako."
         : "REST API for live availability, pricing quotes, atomic bookings, HMAC webhooks & embed widget.",
@@ -156,7 +156,7 @@ export function Navbar() {
       onMouseLeave={handleDelayedClose}
     >
       <div className="mx-auto flex h-16 max-w-full items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Crisp MyRydeLink Brand Logo */}
+        {/* Crisp RideFlare Brand Logo */}
         <Link href="/" className="flex items-center group transition-transform duration-300 hover:scale-[1.01]">
           <BrandLogo size="md" subtitle="Tanzania" />
         </Link>
@@ -353,11 +353,11 @@ export function Navbar() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
                     {openMenu === "products"
                       ? isSw
-                        ? "Bidhaa za MyRydeLink"
-                        : "MyRydeLink Products"
+                        ? "Bidhaa za RideFlare"
+                        : "RideFlare Products"
                       : isSw
                       ? "Huduma za Biashara & Uaminifu"
-                      : "MyRydeLink Services & B2B"}
+                      : "RideFlare Services & B2B"}
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-500 dark:text-zinc-400">
                     {openMenu === "products"

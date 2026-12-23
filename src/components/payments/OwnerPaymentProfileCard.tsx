@@ -121,7 +121,7 @@ export function OwnerPaymentProfileCard({ initialProfile, onSaved }: OwnerPaymen
           </p>
           <h2 className="mt-0.5 font-display text-lg font-bold">Owner Payment Profile</h2>
           <p className="mt-0.5 text-xs text-neutral-500">
-            Renters pay directly to this registered mobile money account or in cash. MyRydeLink does not hold customer funds.
+            Renters pay directly to this registered mobile money account or in cash. RideFlare does not hold customer funds.
           </p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">

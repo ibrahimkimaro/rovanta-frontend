@@ -310,7 +310,7 @@ export function BookingDetailView({ bookingId, portalRole }: BookingDetailViewPr
     setLateFeeDraft(b.late_fee_per_day_tzs || 50000);
     setAgreementDraft(
       b.custom_agreement_text ||
-        `MyRydeLink SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
+        `RideFlare SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
           `1. Vehicle: ${b.vehicle_title} (${b.start_date} to ${b.end_date}).\n` +
           `2. Permitted Operating Zone: ${b.intended_zone}.\n` +
           `3. Fuel Policy: ${b.fuel_policy || "Return same fuel level"}.\n` +
@@ -1216,7 +1216,7 @@ export function BookingDetailView({ bookingId, portalRole }: BookingDetailViewPr
               ) : (
                 <div className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-neutral-800 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 sm:p-5">
                   {booking.custom_agreement_text ||
-                    `MyRydeLink STANDARD RENTAL AGREEMENT (${booking.booking_ref})\n\nVehicle: ${booking.vehicle_title}\nDates: ${booking.start_date} to ${booking.end_date}\nRoute: ${booking.pickup_city} → ${booking.dropoff_city}\nTotal Payable: ${formatPrice(booking.total_amount_tzs)}`}
+                    `RideFlare STANDARD RENTAL AGREEMENT (${booking.booking_ref})\n\nVehicle: ${booking.vehicle_title}\nDates: ${booking.start_date} to ${booking.end_date}\nRoute: ${booking.pickup_city} → ${booking.dropoff_city}\nTotal Payable: ${formatPrice(booking.total_amount_tzs)}`}
                 </div>
               )}
 

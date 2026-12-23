@@ -69,7 +69,7 @@ export function VehicleAgreementDialog({
   if (!vehicle) return null;
 
   const generateTemplate = () => {
-    const ownerName = user?.business_name || user?.full_name || "MyRydeLink Fleet Owner";
+    const ownerName = user?.business_name || user?.full_name || "RideFlare Fleet Owner";
     const generated =
       `SPECIFIC VEHICLE RENTAL TERMS & CONDITIONS\n` +
       `Vehicle: ${vehicle.title} (${vehicle.year} ${vehicle.make} ${vehicle.model})\n` +
@@ -78,7 +78,7 @@ export function VehicleAgreementDialog({
       `1. PERMITTED OPERATING ZONE & USE\n` +
       `   - This vehicle (${vehicle.plate_number}) is strictly approved for: ${vehicle.operating_zone}.\n` +
       `   - Cross-Border Eligibility: ${vehicle.cross_border_allowed ? "Permitted with COMESA Yellow Card & Owner Authorization Letter" : "Not permitted outside Tanzania"}.\n` +
-      `   - Service Mode: ${vehicle.rental_mode === "chauffeur" ? "Chauffeur-driven only (no unauthorized self-driving)" : vehicle.rental_mode === "self_drive" ? "Self-drive by verified primary renter or registered co-driver only" : "Self-drive or authorized MyRydeLink chauffeur"}.\n\n` +
+      `   - Service Mode: ${vehicle.rental_mode === "chauffeur" ? "Chauffeur-driven only (no unauthorized self-driving)" : vehicle.rental_mode === "self_drive" ? "Self-drive by verified primary renter or registered co-driver only" : "Self-drive or authorized RideFlare chauffeur"}.\n\n` +
       `2. MILEAGE, FUEL & LATE RETURNS\n` +
       `   - Daily Mileage Allowance: ${mileageLimit > 0 ? `${mileageLimit} km/day` : "Unlimited mileage"}.\n` +
       `   - Fuel Policy: ${fuelPolicy}.\n` +

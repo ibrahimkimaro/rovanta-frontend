@@ -740,7 +740,7 @@ export default function RenterVehiclePreviewPage() {
                     </div>
                   ) : (
                     <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-[11px] text-neutral-500 dark:border-zinc-800 dark:bg-zinc-900">
-                      Cash is paid directly to the vehicle owner. The owner confirms physical receipt in MyRydeLink to issue your verifiable digital receipt.
+                      Cash is paid directly to the vehicle owner. The owner confirms physical receipt in RideFlare to issue your verifiable digital receipt.
                     </p>
                   )}
                 </div>

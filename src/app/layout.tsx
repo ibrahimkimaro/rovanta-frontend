@@ -16,8 +16,8 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://rovanta-kappa.ver
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "MyRydeLink — Tanzania Vehicle Rental & Professional Driver Marketplace",
-    template: "%s | MyRydeLink Tanzania",
+    default: "RideFlare — Tanzania Vehicle Rental & Professional Driver Marketplace",
+    template: "%s | RideFlare Tanzania",
   },
   description:
     "Rent verified vehicles across Dar es Salaam, Arusha, Zanzibar, Dodoma, Moshi & Mwanza or hire a verified professional driver for your own car. Transparent pricing, digital agreements, direct Mobile Money & Cash payments, and QR receipts.",
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_TZ",
     url: SITE_URL,
-    siteName: "MyRydeLink",
-    title: "MyRydeLink — Tanzania Vehicle Rental & Professional Driver Marketplace",
+    siteName: "RideFlare",
+    title: "RideFlare — Tanzania Vehicle Rental & Professional Driver Marketplace",
     description:
       "Rent verified vehicles or hire a vetted professional driver across Tanzania with transparent pricing, digital agreements, and QR receipts.",
   },

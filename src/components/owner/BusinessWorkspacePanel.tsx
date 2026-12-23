@@ -264,7 +264,7 @@ export function BusinessWorkspacePanel({
       setNewName("");
       setNewSlug("");
       await loadBusinessDetail(created.id);
-      onNotify(`Business "${created.name}" created (${created.slug}.myrydelink.com)`);
+      onNotify(`Business "${created.name}" created (${created.slug}.rideflare.com)`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create business");
     } finally {
@@ -622,7 +622,7 @@ export function BusinessWorkspacePanel({
                   <Globe className="h-4 w-4 text-emerald-500" /> Public Marketplace Exposure
                 </strong>
                 <span className="mt-1 block text-[11px] text-neutral-500">
-                  When ON, your vehicles appear on the public MyRydeLink Marketplace. Turn OFF to operate strictly as an independent private fleet.
+                  When ON, your vehicles appear on the public RideFlare Marketplace. Turn OFF to operate strictly as an independent private fleet.
                 </span>
               </span>
               <input
@@ -639,7 +639,7 @@ export function BusinessWorkspacePanel({
                 {(
                   [
                     { id: "agency", label: "Agency (Direct Pay)", sub: "Clients pay you directly" },
-                    { id: "platform_collection", label: "Platform Collection", sub: "MyRydeLink collects & settles" },
+                    { id: "platform_collection", label: "Platform Collection", sub: "RideFlare collects & settles" },
                   ] as const
                 ).map((m) => (
                   <button
@@ -717,7 +717,7 @@ export function BusinessWorkspacePanel({
                 value={staffIdentifier}
                 onChange={(e) => setStaffIdentifier(e.target.value)}
                 required
-                placeholder="Enter existing MyRydeLink user email or username..."
+                placeholder="Enter existing RideFlare user email or username..."
                 className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900"
               />
             </div>

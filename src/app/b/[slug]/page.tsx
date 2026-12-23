@@ -279,7 +279,7 @@ export default function WhiteLabelStorefrontPage() {
             href="/"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
           >
-            Back to MyRydeLink <ArrowRight className="h-3.5 w-3.5" />
+            Back to RideFlare <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
@@ -1699,7 +1699,7 @@ export default function WhiteLabelStorefrontPage() {
           </section>
         )}
 
-        {/* 7. MyRydeLink Mobile App Companion Banner */}
+        {/* 7. RideFlare Mobile App Companion Banner */}
         {!isEmbed && cfg.showMobileAppPromo !== false && (
           <motion.section
             initial={{ opacity: 0, y: 18 }}
@@ -1719,7 +1719,7 @@ export default function WhiteLabelStorefrontPage() {
                     iOS &amp; Android Companion
                   </p>
                   <h3 className="mt-1 font-display text-xl font-bold leading-snug sm:text-2xl">
-                    Manage Your {business.name} Trips on the MyRydeLink App
+                    Manage Your {business.name} Trips on the RideFlare App
                   </h3>
                   <p className="mt-2 text-xs leading-relaxed text-white/90 sm:text-sm">
                     Sign digital agreements with OTP, chat &amp; call dispatch live, track route maps, and present verifiable QR receipts offline.
@@ -1910,7 +1910,7 @@ export default function WhiteLabelStorefrontPage() {
                 <p>
                   Powered by{" "}
                   <Link href="/" className="font-semibold text-white hover:underline">
-                    MyRydeLink
+                    RideFlare
                   </Link>{" "}
                   B2B Mobility Engine
                 </p>

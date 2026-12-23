@@ -305,7 +305,7 @@ export function ChatDrawer({ open, onClose, peerId, peerName, peerAvatar, contex
                 <div className="flex h-full flex-col items-center justify-center py-8 text-center">
                   <p className="text-xs font-semibold">Ask {peerName} about pickup, add-ons, or rates</p>
                   <p className="mt-1 max-w-xs text-[11px] text-neutral-500">
-                    Your personal phone number stays private inside MyRydeLink real-time chat.
+                    Your personal phone number stays private inside RideFlare real-time chat.
                   </p>
                 </div>
               )}

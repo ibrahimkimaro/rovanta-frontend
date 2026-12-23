@@ -748,8 +748,8 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
                 {lang === "sw"
-                  ? "NIDA yako tayari imethibitishwa kwenye akaunti yako ya MyRydeLink na imesawazishwa hapa! Unaweza kuendelea moja kwa moja Hatua C."
-                  : "Your NIDA is already verified on your MyRydeLink account and synced here automatically! You can continue directly to Step C."}
+                  ? "NIDA yako tayari imethibitishwa kwenye akaunti yako ya RideFlare na imesawazishwa hapa! Unaweza kuendelea moja kwa moja Hatua C."
+                  : "Your NIDA is already verified on your RideFlare account and synced here automatically! You can continue directly to Step C."}
               </span>
             </div>
           )}
@@ -864,8 +864,8 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
                 {lang === "sw"
-                  ? "Leseni yako ya Udereva tayari imethibitishwa kwenye akaunti yako ya MyRydeLink na imesawazishwa hapa!"
-                  : "Your Driving Licence is already verified on your MyRydeLink account and synced here automatically!"}
+                  ? "Leseni yako ya Udereva tayari imethibitishwa kwenye akaunti yako ya RideFlare na imesawazishwa hapa!"
+                  : "Your Driving Licence is already verified on your RideFlare account and synced here automatically!"}
               </span>
             </div>
           )}
@@ -1130,7 +1130,7 @@ export function DriverOnboardingWizard({ profile, onUpdated }: DriverOnboardingW
             <label className="flex items-start gap-2 cursor-pointer">
               <input type="checkbox" checked={dataConsent} onChange={(e) => setDataConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#0A0A0A]" />
               <span>
-                I consent to encrypted processing of my identity &amp; driving licence documents by MyRydeLink Compliance under Tanzania PDPC 2022.
+                I consent to encrypted processing of my identity &amp; driving licence documents by RideFlare Compliance under Tanzania PDPC 2022.
               </span>
             </label>
           </div>

@@ -101,8 +101,9 @@ const TEMPLATES = [
 ];
 
 const COLOR_SWATCHES = [
+  { label: "RideFlare Signature", primary: "#141618", accent: "#E84D25" },
   { label: "Obsidian", primary: "#0A0A0A", accent: "#2563EB" },
-  { label: "MyRyde Blue", primary: "#001B44", accent: "#007BFF" },
+  { label: "RideFlare Navy", primary: "#001B44", accent: "#007BFF" },
   { label: "Emerald", primary: "#064E3B", accent: "#10B981" },
   { label: "Safari Amber", primary: "#1C1917", accent: "#D97706" },
   { label: "Royal Indigo", primary: "#1E1B4B", accent: "#6366F1" },
@@ -232,7 +233,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [business.id, business.slug, business.name]);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://myrydelink.com";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://rideflare.com";
   const liveUrl = `${origin}/b/${business.slug}`;
   const embedHtml = `<iframe src="${liveUrl}?embed=true" width="100%" height="760" style="border:0;border-radius:16px;" loading="lazy" title="${business.name} Booking"></iframe>`;
 
@@ -1088,7 +1089,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                 onChange={(e) => setShowPoweredBy(e.target.checked)}
                 className="h-4 w-4 accent-[#0A0A0A]"
               />
-              Show &ldquo;Powered by MyRydeLink&rdquo; trust badge
+              Show &ldquo;Powered by RideFlare&rdquo; trust badge
             </label>
             <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
               <input
@@ -1097,7 +1098,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                 onChange={(e) => setShowMobileAppPromo(e.target.checked)}
                 className="h-4 w-4 accent-[#0A0A0A]"
               />
-              Promote MyRydeLink Mobile App download banner
+              Promote RideFlare Mobile App download banner
             </label>
           </div>
 
@@ -1298,7 +1299,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                 <p className="line-clamp-3">{aboutText || "Add a short business story on the left."}</p>
                 {showPoweredBy && (
                   <p className="border-t border-neutral-100 pt-2 text-[10px] text-neutral-400 dark:border-zinc-800">
-                    Powered by MyRydeLink B2B Mobility Engine
+                    Powered by RideFlare B2B Mobility Engine
                   </p>
                 )}
               </div>

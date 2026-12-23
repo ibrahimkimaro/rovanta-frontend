@@ -71,7 +71,7 @@ export default function WhiteLabelAuthPage() {
   const authCfg = cfg.authConfig || {};
   const primary = cfg.primaryColor || "#001B44";
   const accent = cfg.accentColor || "#007BFF";
-  const bizName = business?.name || "MyRydeLink Partner";
+  const bizName = business?.name || "RideFlare Partner";
   const logoSrc = resolveMediaUrl(cfg.logoUrl || business?.logo_url);
   const allowRegistration = authCfg.allowRegistration !== false;
   const requirePhone = authCfg.requirePhone !== false;
@@ -230,7 +230,7 @@ export default function WhiteLabelAuthPage() {
             <CheckCircle2 className="h-4 w-4 text-emerald-300" /> Direct Mobile Money &amp; Instant QR Receipts
           </p>
           {cfg.showPoweredBy !== false && (
-            <p className="pt-3 text-[11px] opacity-65">Powered by MyRydeLink</p>
+            <p className="pt-3 text-[11px] opacity-65">Powered by RideFlare</p>
           )}
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function WhiteLabelAuthPage() {
         <div className="w-full max-w-md rounded-3xl border border-neutral-200/90 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-[#0F131D] sm:p-8">
 
           <p className="mb-3 text-[11px] text-neutral-500 dark:text-zinc-400">
-            Sign in with your <strong>{bizName}</strong> or <strong>MyRydeLink</strong> credentials, or create a new customer account.
+            Sign in with your <strong>{bizName}</strong> or <strong>RideFlare</strong> credentials, or create a new customer account.
           </p>
 
           {/* Sign In / Create Account Switcher */}

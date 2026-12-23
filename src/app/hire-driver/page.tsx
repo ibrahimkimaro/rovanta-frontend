@@ -14,7 +14,7 @@ export default function HireDriverLandingPage() {
           <div className="max-w-3xl space-y-4">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]">
               <UserCheck className="h-3.5 w-3.5 text-emerald-400" />
-              MyRydeLink Professional Driver Hiring
+              RideFlare Professional Driver Hiring
             </span>
             <h1 className="font-display text-3xl font-bold leading-tight tracking-[-0.03em] sm:text-5xl">
               Hire a Verified Professional Driver to Drive Your Own Car.

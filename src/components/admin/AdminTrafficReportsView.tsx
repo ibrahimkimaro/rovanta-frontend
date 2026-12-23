@@ -514,7 +514,7 @@ export function AdminTrafficReportsView({
               Most Visited Pages & Routes
             </h3>
             <p className="mt-0.5 text-xs text-neutral-500">
-              Real-time anonymous page view distribution across MyRydeLink
+              Real-time anonymous page view distribution across RideFlare
             </p>
             <div className="mt-4 space-y-3">
               {pages.length === 0 ? (

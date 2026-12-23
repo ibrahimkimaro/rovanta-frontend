@@ -97,7 +97,7 @@ export function BusinessDriversTab({ business, onNotify }: BusinessDriversTabPro
           <UserCheck className="h-4 w-4 text-emerald-500" /> Business-Managed Professional Drivers
         </p>
         <p className="mt-0.5 text-[11px] text-neutral-500">
-          Attach verified MyRydeLink Pro Drivers to <strong>{business.name}</strong> so customers can book your drivers right on <code className="font-mono">/b/{business.slug}</code>.
+          Attach verified RideFlare Pro Drivers to <strong>{business.name}</strong> so customers can book your drivers right on <code className="font-mono">/b/{business.slug}</code>.
         </p>
       </div>
 

@@ -230,7 +230,7 @@ export default function B2BServicesPage() {
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-300 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" />
-                {isSw ? "MyRydeLink B2B SaaS & Miundombinu" : "MyRydeLink B2B Mobility OS"}
+                {isSw ? "RideFlare B2B SaaS & Miundombinu" : "RideFlare B2B Mobility OS"}
               </span>
 
               <h1 className="mt-4 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] sm:text-5xl lg:text-[50px]">
@@ -315,7 +315,7 @@ export default function B2BServicesPage() {
                     </div>
                     <div className="flex min-w-0 flex-1 items-center justify-center">
                       <span className="truncate rounded-full border border-white/10 bg-black/35 px-3.5 py-1 font-mono text-[10px] text-blue-200 sm:text-[11px]">
-                        myrydelink.com/b/{currentVertical.sampleSlug}
+                        rideflare.com/b/{currentVertical.sampleSlug}
                       </span>
                     </div>
                     <span className="hidden rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-300 sm:inline-block">
@@ -509,7 +509,7 @@ export default function B2BServicesPage() {
                     {isSw ? "Mfano wa Kiungo cha Tovuti Yako" : "Example Branded Storefront URL"}
                   </p>
                   <p className="mt-1 truncate font-mono text-xs font-bold text-white">
-                    myrydelink.com/b/{currentVertical.sampleSlug}
+                    rideflare.com/b/{currentVertical.sampleSlug}
                   </p>
                 </div>
               </div>
@@ -550,7 +550,7 @@ export default function B2BServicesPage() {
                   <Globe className="h-3.5 w-3.5" /> Mode 01 · Public Marketplace
                 </span>
                 <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">
-                  {isSw ? "Soko Kuu la MyRydeLink (Web & App)" : "MyRydeLink Public Marketplace"}
+                  {isSw ? "Soko Kuu la RideFlare (Web & App)" : "RideFlare Public Marketplace"}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-sm">
                   {isSw
@@ -691,7 +691,7 @@ export default function B2BServicesPage() {
               </span>
               <h3 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
                 {isSw
-                  ? "Uko Tayari Kujenga Tovuti ya Biashara Yako kwenye MyRydeLink?"
+                  ? "Uko Tayari Kujenga Tovuti ya Biashara Yako kwenye RideFlare?"
                   : "Ready to Launch Your Branded B2B Mobility Website?"}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-blue-100/85 sm:text-sm">

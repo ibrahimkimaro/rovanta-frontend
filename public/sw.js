@@ -15,10 +15,10 @@ self.addEventListener("push", (event) => {
     data = { title: "ROVANTA", body: event.data.text() };
   }
 
-  const title = data.title || "ROVANTA";
+  const title = data.title || "RideFlare";
   const options = {
     body: data.body || "New message",
-    tag: data.tag || "rovanta-chat",
+    tag: data.tag || "rideflare-chat",
     data: { url: data.url || "/messages" },
   };
 

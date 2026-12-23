@@ -154,7 +154,7 @@ export default function PublicOwnerFleetPage() {
           href="/"
           className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to MyRydeLink
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to RideFlare
         </Link>
       </div>
     );
@@ -174,7 +174,7 @@ export default function PublicOwnerFleetPage() {
             className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-600 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>MyRydeLink Marketplace</span>
+            <span>RideFlare Marketplace</span>
           </Link>
           <div className="flex items-center gap-2">
             {owner.phone && (
@@ -341,7 +341,7 @@ export default function PublicOwnerFleetPage() {
             <Share2 className="mx-auto h-8 w-8 text-neutral-300" />
             <p className="mt-3 font-display text-sm font-semibold">No matching vehicles found</p>
             <p className="mt-1 text-xs text-neutral-500">
-              Try clearing your filter or browse other verified owners on MyRydeLink.
+              Try clearing your filter or browse other verified owners on RideFlare.
             </p>
           </div>
         ) : viewMode === "grid" ? (

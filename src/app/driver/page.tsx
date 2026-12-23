@@ -810,7 +810,7 @@ function DriverPortalInner() {
                 <div>
                   <h2 className="font-display text-lg font-bold">My Hired Drivers ({myHires.length})</h2>
                   <p className="text-xs text-neutral-500">
-                    Track trips where you hired another MyRydeLink Professional Driver for your own vehicle.
+                    Track trips where you hired another RideFlare Professional Driver for your own vehicle.
                   </p>
                 </div>
                 <button

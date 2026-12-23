@@ -24,7 +24,7 @@ const dict = {
       eyebrow: "Tanzania Vehicle Rental & Pro Driver Marketplace",
       title: "Rent any verified vehicle or hire a professional driver across Tanzania.",
       subtitle:
-        "MyRydeLink connects renters, verified vehicle owners, and vetted professional drivers on one secure platform — covering cars, trucks, motorcycles, boats & aircraft, direct Mobile Money or Cash payments with QR receipts, digital agreements, live GPS tracking, and encrypted chat & video calls.",
+        "RideFlare connects renters, verified vehicle owners, and vetted professional drivers on one secure platform — covering cars, trucks, motorcycles, boats & aircraft, direct Mobile Money or Cash payments with QR receipts, digital agreements, live GPS tracking, and encrypted chat & video calls.",
       cityLabel: "City",
       allCities: "All Tanzania",
       categoryLabel: "Vehicle Type",
@@ -43,10 +43,10 @@ const dict = {
     },
     home: {
       // Interactive System Walkthrough
-      systemEyebrow: "How MyRydeLink Works",
-      systemTitle: "Understand everything MyRydeLink offers in 4 clear steps.",
+      systemEyebrow: "How RideFlare Works",
+      systemTitle: "Understand everything RideFlare offers in 4 clear steps.",
       systemSub:
-        "More than a listing site. MyRydeLink manages vehicle rentals across land, sea & air plus Professional Driver hiring — from discovery and direct payment confirmation to signed agreements, live GPS tracking, and encrypted communication.",
+        "More than a listing site. RideFlare manages vehicle rentals across land, sea & air plus Professional Driver hiring — from discovery and direct payment confirmation to signed agreements, live GPS tracking, and encrypted communication.",
       systemStages: [
         {
           step: "01",
@@ -63,7 +63,7 @@ const dict = {
           step: "02",
           tag: "Direct Payments & Official QR Receipts",
           title: "Pay owners & drivers directly via Mobile Money or Cash — verified cleanly",
-          desc: "View the owner's or driver's registered M-Pesa, Airtel Money, Mixx by Yas, or HaloPesa details (or choose Cash), pay directly, and submit your payment proof. Once the owner confirms receipt, MyRydeLink issues a verifiable digital QR receipt.",
+          desc: "View the owner's or driver's registered M-Pesa, Airtel Money, Mixx by Yas, or HaloPesa details (or choose Cash), pay directly, and submit your payment proof. Once the owner confirms receipt, RideFlare issues a verifiable digital QR receipt.",
           bullets: [
             "Zero hidden gateway markups — direct Mobile Money & Cash transparency",
             "Owner-confirmed payment ledger with immutable audit history",
@@ -83,9 +83,9 @@ const dict = {
         },
         {
           step: "04",
-          tag: "Live GPS, Encrypted Calls & MyRydeLink AI",
+          tag: "Live GPS, Encrypted Calls & RideFlare AI",
           title: "Handover inspections, live trip tracking, encrypted video calls & AI help",
-          desc: "Complete before-and-after vehicle inspections, track active Pro Driver trips live on the map, message or make encrypted HD voice & video calls inside the app, and ask MyRydeLink AI in English or Kiswahili to find nearby vehicles or drivers.",
+          desc: "Complete before-and-after vehicle inspections, track active Pro Driver trips live on the map, message or make encrypted HD voice & video calls inside the app, and ask RideFlare AI in English or Kiswahili to find nearby vehicles or drivers.",
           bullets: [
             "Before/after handover photo checklists & live GPS route tracking",
             "Encrypted real-time chat, voice notes & HD WebRTC video calls",
@@ -95,11 +95,11 @@ const dict = {
       ],
       // Problems we solve
       problemsEyebrow: "The Real Market Gap",
-      problemsTitle: "What is broken in Tanzanian car rental today — and what MyRydeLink replaces.",
+      problemsTitle: "What is broken in Tanzanian car rental today — and what RideFlare replaces.",
       problemsSub:
         "Informal WhatsApp rentals cost owners millions in unrecovered fines, uninsured accidents, and broker markups while leaving travelers exposed.",
       beforeLabel: "Informal Market Today",
-      afterLabel: "MyRydeLink Platform Standard",
+      afterLabel: "RideFlare Platform Standard",
       problems: [
         {
           issue: "Informal WhatsApp brokers & hidden price markups",
@@ -126,7 +126,7 @@ const dict = {
       pillarsEyebrow: "Three Complete Mobility Services",
       pillarsTitle: "One platform for vehicle rentals, professional drivers, and fleet businesses.",
       pillarsSub:
-        "Switch seamlessly between Renter, Fleet Owner, and Professional Driver accounts inside one MyRydeLink profile.",
+        "Switch seamlessly between Renter, Fleet Owner, and Professional Driver accounts inside one RideFlare profile.",
       pillars: [
         {
           tag: "All-Vehicle Marketplace",
@@ -150,7 +150,7 @@ const dict = {
       viewAll: "Explore full fleet",
       // What we maintain
       maintainEyebrow: "Platform Governance & Maintenance",
-      maintainTitle: "What MyRydeLink actively maintains so trust never breaks.",
+      maintainTitle: "What RideFlare actively maintains so trust never breaks.",
       maintainSub:
         "Software alone isn't enough—we maintain continuous compliance, deposit custody, vehicle health discipline, and regulatory alignment.",
       maintains: [
@@ -248,7 +248,7 @@ const dict = {
       // FAQ
       faqEyebrow: "Frequently Asked Questions",
       faqTitle: "Straight answers before you sign up.",
-      faqSub: "Everything renters, vehicle owners, and corporate teams ask about MyRydeLink.",
+      faqSub: "Everything renters, vehicle owners, and corporate teams ask about RideFlare.",
       faqs: [
         {
           q: "How do mobile money payments and security deposits work?",
@@ -259,7 +259,7 @@ const dict = {
           a: "Every active rental has an immutable server timestamp from PIN handover to return. Owners have a post-return window (7–14 days) to submit official Police e-Fine citations timestamped inside that rental window for verified deduction from the deposit.",
         },
         {
-          q: "Do I pay anything to list my first car on MyRydeLink?",
+          q: "Do I pay anything to list my first car on RideFlare?",
           a: "No. On our Starter Owner plan you pay TZS 0 per month and only pay a 10% platform commission when you receive a completed booking. Rental agencies upgrading to Fleet Pro drop their commission to 6%.",
         },
         {
@@ -267,7 +267,7 @@ const dict = {
           a: "Yes, on vehicles marked 'Safari & National Parks' or 'COMESA Cross-Border'. Operating zones are written directly into the digital rental agreement, and eligible cross-border trips include an owner-signed authorization letter and COMESA Yellow Card upload.",
         },
         {
-          q: "How does MyRydeLink stop fraud and unauthorized trips?",
+          q: "How does RideFlare stop fraud and unauthorized trips?",
           a: "Renters verify identity (NIDA/Passport) and driving licence. A rental only activates when the renter gives the owner their 6-digit Handover PIN at physical pickup after initial photo inspection.",
         },
         {
@@ -365,7 +365,7 @@ const dict = {
       shareWhatsapp: "Share via WhatsApp",
     },
     owner: {
-      workspaceLabel: "MyRydeLink Workspace",
+      workspaceLabel: "RideFlare Workspace",
       title: "Dashboard",
       subtitle: "Manage your fleet, bookings, trips, compliance, live messages, and billing in one place.",
       tabOverview: "Overview",
@@ -424,12 +424,12 @@ const dict = {
       connecting: "Connecting...",
       offline: "Offline",
       typing: "is typing...",
-      maskedNotice: "Protected MyRydeLink chat — your personal phone number stays private.",
+      maskedNotice: "Protected RideFlare chat — your personal phone number stays private.",
     },
     auth: {
-      signInTitle: "Sign in to MyRydeLink",
+      signInTitle: "Sign in to RideFlare",
       signInSub: "Access your dashboard, trips, fleet controls, and live messaging.",
-      registerTitle: "Create your MyRydeLink account",
+      registerTitle: "Create your RideFlare account",
       registerSub: "One verified account lets you rent vehicles or run a fleet.",
       tabLogin: "Sign In",
       tabRegister: "Create Account",
@@ -473,7 +473,7 @@ const dict = {
       eyebrow: "Soko la Magari na Mfumo wa Usimamizi Tanzania",
       title: "Mfumo kamili wa kukodisha magari kwa uaminifu Tanzania.",
       subtitle:
-        "MyRydeLink inaunganisha wateja, wamiliki wa vyombo waliothibitishwa, na madereva wataalamu kwenye jukwaa moja salama — magari, malori, pikipiki, boti na ndege, malipo ya moja kwa moja kwa Simu au Taslimu yenye risiti za QR, mikataba ya kidijitali, ufuatiliaji wa GPS na simu za video zilizosimbwa.",
+        "RideFlare inaunganisha wateja, wamiliki wa vyombo waliothibitishwa, na madereva wataalamu kwenye jukwaa moja salama — magari, malori, pikipiki, boti na ndege, malipo ya moja kwa moja kwa Simu au Taslimu yenye risiti za QR, mikataba ya kidijitali, ufuatiliaji wa GPS na simu za video zilizosimbwa.",
       cityLabel: "Mji",
       allCities: "Tanzania Nzima",
       categoryLabel: "Aina ya Chombo",
@@ -491,10 +491,10 @@ const dict = {
       handover: "Mikataba ya Kidijitali, Risiti za QR & PIN",
     },
     home: {
-      systemEyebrow: "Jinsi MyRydeLink Inavyofanya Kazi",
-      systemTitle: "Elewa huduma zote za MyRydeLink kwa hatua 4 wazi.",
+      systemEyebrow: "Jinsi RideFlare Inavyofanya Kazi",
+      systemTitle: "Elewa huduma zote za RideFlare kwa hatua 4 wazi.",
       systemSub:
-        "Zaidi ya tovuti ya matangazo. MyRydeLink inasimamia ukodishaji wa vyombo nchi kavu, majini na angani pamoja na kuajiri Dereva Mtaalamu — kuanzia kutafuta, malipo ya moja kwa moja, mikataba, GPS hadi mazungumzo salama.",
+        "Zaidi ya tovuti ya matangazo. RideFlare inasimamia ukodishaji wa vyombo nchi kavu, majini na angani pamoja na kuajiri Dereva Mtaalamu — kuanzia kutafuta, malipo ya moja kwa moja, mikataba, GPS hadi mazungumzo salama.",
       systemStages: [
         {
           step: "01",
@@ -511,7 +511,7 @@ const dict = {
           step: "02",
           tag: "Malipo ya Moja kwa Moja & Risiti za QR",
           title: "Lipa mmiliki au dereva moja kwa moja kwa Simu au Taslimu",
-          desc: "Ona namba iliyosajiliwa ya mmiliki (M-Pesa, Airtel Money, Mixx by Yas, au HaloPesa) au chagua Taslimu, lipa moja kwa moja, na mmiliki akithibitisha kupokea malipo, MyRydeLink hutoa risiti rasmi ya kidijitali yenye QR code.",
+          desc: "Ona namba iliyosajiliwa ya mmiliki (M-Pesa, Airtel Money, Mixx by Yas, au HaloPesa) au chagua Taslimu, lipa moja kwa moja, na mmiliki akithibitisha kupokea malipo, RideFlare hutoa risiti rasmi ya kidijitali yenye QR code.",
           bullets: [
             "Uwazi kamili bila makato ya siri — malipo ya Simu au Taslimu moja kwa moja",
             "Kumbukumbu salama ya uthibitisho wa malipo isiyoweza kufutwa kiholela",
@@ -531,9 +531,9 @@ const dict = {
         },
         {
           step: "04",
-          tag: "GPS ya Moja kwa Moja, Simu za Video & MyRydeLink AI",
+          tag: "GPS ya Moja kwa Moja, Simu za Video & RideFlare AI",
           title: "Ukaguzi wa gari, ufuatiliaji wa GPS, simu za video na msaada wa AI",
-          desc: "Kamilisha ukaguzi wa kabla na baada ya safari, fuatilia dereva moja kwa moja kwenye ramani, piga simu za sauti/video za HD zilizosimbwa ndani ya mfumo, na muulize MyRydeLink AI kwa Kiswahili au Kiingereza kutafuta vyombo au madereva wa karibu.",
+          desc: "Kamilisha ukaguzi wa kabla na baada ya safari, fuatilia dereva moja kwa moja kwenye ramani, piga simu za sauti/video za HD zilizosimbwa ndani ya mfumo, na muulize RideFlare AI kwa Kiswahili au Kiingereza kutafuta vyombo au madereva wa karibu.",
           bullets: [
             "Orodha ya ukaguzi wa picha kabla/baada na ramani ya GPS ya moja kwa moja",
             "Mazungumzo salama, ujumbe wa sauti na simu za video za HD ndani ya programu",
@@ -542,11 +542,11 @@ const dict = {
         },
       ],
       problemsEyebrow: "Changamoto Halisi Sokoni",
-      problemsTitle: "Matatizo ya soko la kawaida Tanzania — na suluhu ya MyRydeLink.",
+      problemsTitle: "Matatizo ya soko la kawaida Tanzania — na suluhu ya RideFlare.",
       problemsSub:
         "Ukodishaji usio rasmi wa WhatsApp huwasababishia wamiliki hasara za mamilioni kupitia faini, ajali bila bima ya biashara, na madalali.",
       beforeLabel: "Soko la Kawaida Leo",
-      afterLabel: "Kiwango cha MyRydeLink",
+      afterLabel: "Kiwango cha RideFlare",
       problems: [
         {
           issue: "Madalali wa WhatsApp na bei zilizoongezwa siri",
@@ -572,7 +572,7 @@ const dict = {
       pillarsEyebrow: "Huduma Tatu Kamili za Usafiri",
       pillarsTitle: "Jukwaa moja kwa ukodishaji wa vyombo, madereva wataalamu, na wamiliki wa meli.",
       pillarsSub:
-        "Badili kirahisi kati ya akaunti ya Mteja, Mmiliki wa Magari, na Dereva Mtaalamu ndani ya akaunti moja ya MyRydeLink.",
+        "Badili kirahisi kati ya akaunti ya Mteja, Mmiliki wa Magari, na Dereva Mtaalamu ndani ya akaunti moja ya RideFlare.",
       pillars: [
         {
           tag: "Soko la Vyombo Vyote",
@@ -597,7 +597,7 @@ const dict = {
       maintainEyebrow: "Viwango Tunavyovilinda Kila Siku",
       maintainTitle: "Tunachokisimamia kwa umakini ili uaminifu usivunjike.",
       maintainSub:
-        "Tovuti bora ni miundombinu hai ya ulinzi. Haya ndiyo tunayodumisha kila siku kwenye MyRydeLink.",
+        "Tovuti bora ni miundombinu hai ya ulinzi. Haya ndiyo tunayodumisha kila siku kwenye RideFlare.",
       maintains: [
         {
           title: "Udhibiti wa Vyeti Kiotomatiki",
@@ -691,7 +691,7 @@ const dict = {
       ],
       faqEyebrow: "Maswali Yanayoulizwa Mara kwa Mara",
       faqTitle: "Majibu ya wazi kabla ya kuanza.",
-      faqSub: "Mambo yote muhimu kuhusu malipo, vifurushi, na ulinzi wa MyRydeLink.",
+      faqSub: "Mambo yote muhimu kuhusu malipo, vifurushi, na ulinzi wa RideFlare.",
       faqs: [
         {
           q: "Malipo ya simu na amana (security deposit) hufanyaje kazi?",
@@ -710,7 +710,7 @@ const dict = {
           a: "Ndiyo, kwa magari yaliyowekwa alama ya 'Safari & National Parks' au 'COMESA Cross-Border', pamoja na barua rasmi ya mmiliki na bima ya COMESA.",
         },
         {
-          q: "MyRydeLink inazuiaje utapeli na safari zisizo na idhini?",
+          q: "RideFlare inazuiaje utapeli na safari zisizo na idhini?",
           a: "Wateja huthibitishwa kwa NIDA/Pasipoti na leseni. Safari huanza tu mteja anapotoa PIN ya tarakimu 6 ana kwa ana wakati wa kukabidhiwa funguo.",
         },
         {
@@ -807,7 +807,7 @@ const dict = {
       shareWhatsapp: "Shiriki kupitia WhatsApp",
     },
     owner: {
-      workspaceLabel: "Dashibodi ya MyRydeLink",
+      workspaceLabel: "Dashibodi ya RideFlare",
       title: "Dashibodi",
       subtitle: "Simamia magari, maombi ya wateja, safari zako, vyeti, mazungumzo, na kifurushi chako sehemu moja.",
       tabOverview: "Muhtasari",
@@ -866,12 +866,12 @@ const dict = {
       connecting: "Inaunganisha...",
       offline: "Haipo mtandaoni",
       typing: "anaandika...",
-      maskedNotice: "Mazungumzo salama ya MyRydeLink — namba yako binafsi inabaki kuwa siri.",
+      maskedNotice: "Mazungumzo salama ya RideFlare — namba yako binafsi inabaki kuwa siri.",
     },
     auth: {
-      signInTitle: "Ingia kwenye MyRydeLink",
+      signInTitle: "Ingia kwenye RideFlare",
       signInSub: "Fikia dashibodi yako, safari, magari, na mazungumzo ya moja kwa moja.",
-      registerTitle: "Fungua akaunti ya MyRydeLink",
+      registerTitle: "Fungua akaunti ya RideFlare",
       registerSub: "Akaunti moja inakuwezesha kukodi magari au kusimamia meli.",
       tabLogin: "Ingia",
       tabRegister: "Jisajili",

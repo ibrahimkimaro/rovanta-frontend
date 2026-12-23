@@ -56,7 +56,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/developers" className="hover:text-[#0A0A0A] dark:hover:text-white transition-colors">
-                  MyRydeLink API &amp; Webhooks
+                  RideFlare API &amp; Webhooks
                 </Link>
               </li>
               <li>
@@ -99,7 +99,7 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-zinc-800 dark:text-zinc-500 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} MyRydeLink Mobility Tanzania. {t.footer.rights}</p>
+          <p>© {new Date().getFullYear()} RideFlare Mobility Tanzania. {t.footer.rights}</p>
           <p>
             <Link href="/legal" className="hover:underline">
               Terms &amp; PDPA 2022 Privacy

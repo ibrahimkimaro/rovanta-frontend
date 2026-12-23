@@ -327,7 +327,7 @@ function OwnerPortalInner() {
     setLateFeeDraft(b.late_fee_per_day_tzs || 50000);
     setAgreementDraft(
       b.custom_agreement_text ||
-        `MyRydeLink SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
+        `RideFlare SPECIFIC RENTAL AGREEMENT (${b.booking_ref})\n\n` +
           `1. Vehicle: ${b.vehicle_title} (${b.start_date} to ${b.end_date}).\n` +
           `2. Permitted Operating Zone: ${b.intended_zone}.\n` +
           `3. Fuel Policy: ${b.fuel_policy || "Return same fuel level"}.\n` +
@@ -1678,7 +1678,7 @@ function OwnerPortalInner() {
             />
           )}
 
-          {/* TAB: PLANS & MyRydeLink COMMISSION DEBT */}
+          {/* TAB: PLANS & RideFlare COMMISSION DEBT */}
           {tab === "plans" && (
             <ProviderBillingAndPlansView roleScope="owner" />
           )}

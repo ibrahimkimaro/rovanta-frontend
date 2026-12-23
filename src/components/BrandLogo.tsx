@@ -12,67 +12,57 @@ interface BrandLogoProps {
 export function BrandLogo({
   size = "md",
   showWordmark = true,
-  subtitle,
   badge,
 }: BrandLogoProps) {
-  const markCls =
+  const fullHeightCls =
     size === "sm"
-      ? "h-5 w-auto"
+      ? "h-8 sm:h-9"
       : size === "lg"
-      ? "h-8 w-auto"
-      : "h-6 w-auto";
+      ? "h-12 sm:h-14"
+      : "h-9 sm:h-11";
 
-  const pillCls =
+  const markHeightCls =
     size === "sm"
-      ? "rounded-lg px-1.5 py-1"
+      ? "h-7 w-auto"
       : size === "lg"
-      ? "rounded-2xl px-2.5 py-1.5"
-      : "rounded-xl px-2 py-1";
-
-  const wordCls =
-    size === "sm"
-      ? "text-sm tracking-[0.07em]"
-      : size === "lg"
-      ? "text-2xl tracking-[0.08em]"
-      : "text-base sm:text-lg tracking-[0.07em]";
+      ? "h-11 w-auto"
+      : "h-8 w-auto";
 
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      {/* Crisp Brand Icon Pill */}
-      <span
-        className={`inline-flex shrink-0 items-center justify-center bg-white shadow-xs ring-1 ring-[#001B44]/12 dark:ring-white/15 ${pillCls}`}
-      >
-        <img
-          src="/myrydelink-mark.png"
-          alt="MY RIDE LINK"
-          className={`${markCls} object-contain`}
-        />
-      </span>
-
-      {/* Bold Styled MY RIDE LINK Wordmark */}
-      {showWordmark && (
-        <span className="flex flex-col leading-none">
-          <span className={`inline-flex items-baseline gap-1 font-display font-black uppercase ${wordCls}`}>
-            <span className="text-[#001B44] dark:text-white">MY</span>
-            <span className="bg-gradient-to-r from-[#0068FF] via-[#0099FF] to-[#0052CC] bg-clip-text text-transparent">
-              RIDE
-            </span>
-            <span className="text-[#001B44] dark:text-white">LINK</span>
-          </span>
-          <span className="mt-1 flex items-center gap-1.5">
-            <span className="h-[2px] w-4 rounded-full bg-gradient-to-r from-[#001B44] to-[#007BFF] dark:from-[#007BFF] dark:to-[#66B2FF]" />
-            {badge ? (
-              <span className="rounded bg-[#001B44] px-1.5 py-0.5 text-[8.5px] font-extrabold uppercase tracking-[0.14em] text-white dark:bg-[#007BFF]">
-                {badge}
-              </span>
-            ) : (
-              <span className="text-[8.5px] font-bold uppercase tracking-[0.16em] text-neutral-500 dark:text-zinc-400">
-                {subtitle || "Every Ride. One Connection."}
-              </span>
-            )}
-          </span>
-        </span>
+      {showWordmark ? (
+        <>
+          <img
+            src="/rideflare-logo.png"
+            alt="RideFlare — Community · Vehicles · Drivers · Renters"
+            className={`${fullHeightCls} w-auto object-contain block dark:hidden`}
+          />
+          <img
+            src="/rideflare-logo-dark.png"
+            alt="RideFlare — Community · Vehicles · Drivers · Renters"
+            className={`${fullHeightCls} w-auto object-contain hidden dark:block`}
+          />
+        </>
+      ) : (
+        <>
+          <img
+            src="/rideflare-mark.png"
+            alt="RideFlare"
+            className={`${markHeightCls} object-contain block dark:hidden`}
+          />
+          <img
+            src="/rideflare-mark-dark.png"
+            alt="RideFlare"
+            className={`${markHeightCls} object-contain hidden dark:block`}
+          />
+        </>
       )}
+
+      {badge ? (
+        <span className="rounded-full border border-[#E84D25]/35 bg-[#E84D25]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#C83D19] dark:border-[#F4562A]/40 dark:bg-[#F4562A]/15 dark:text-[#FF8566]">
+          {badge}
+        </span>
+      ) : null}
     </span>
   );
 }

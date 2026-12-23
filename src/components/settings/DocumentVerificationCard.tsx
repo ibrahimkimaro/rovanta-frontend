@@ -534,7 +534,7 @@ export function DocumentVerificationCard({
             </h2>
           </div>
           <p className="mt-1 text-xs text-neutral-500 dark:text-zinc-400">
-            Documents are encrypted at rest in private storage and manually reviewed by authorized MyRydeLink administrators.
+            Documents are encrypted at rest in private storage and manually reviewed by authorized RideFlare administrators.
             {portalRole === "renter" && " Driving Licence is optional unless booking a self-drive vehicle."}
           </p>
         </div>
@@ -859,7 +859,7 @@ export function DocumentVerificationCard({
             className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0A0A0A] dark:accent-white cursor-pointer"
           />
           <span>
-            I consent to MyRydeLink encrypting and temporarily storing my identity document solely for manual
+            I consent to RideFlare encrypting and temporarily storing my identity document solely for manual
             verification for up to <strong>{policy.retention_days} days</strong> in accordance with Tanzania&apos;s{" "}
             <strong>Personal Data Protection Act, 2022</strong>. I understand I may request deletion after verification.
           </span>

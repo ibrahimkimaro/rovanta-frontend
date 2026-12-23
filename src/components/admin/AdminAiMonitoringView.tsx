@@ -186,7 +186,7 @@ export function AdminAiMonitoringView({
         },
         token
       );
-      onNotify(`Saved MyRydeLink AI settings (provider: ${targetProvider})`);
+      onNotify(`Saved RideFlare AI settings (provider: ${targetProvider})`);
       await loadMonitoring();
     } catch (e) {
       onNotify(e instanceof Error ? e.message : "Failed to save AI config");
@@ -242,7 +242,7 @@ export function AdminAiMonitoringView({
           body: JSON.stringify({
             model: modelName,
             endpoint: ollamaUrl,
-            prompt: "Summarize MyRydeLink Tanzania in one short sentence.",
+            prompt: "Summarize RideFlare Tanzania in one short sentence.",
           }),
         },
         token
@@ -406,7 +406,7 @@ export function AdminAiMonitoringView({
 
           {/* Mode Selector */}
           <p className="mt-3 text-[11px] text-neutral-500 dark:text-zinc-400">
-            Choose which AI engine powers MyRydeLink AI right now:
+            Choose which AI engine powers RideFlare AI right now:
           </p>
           <div className="mt-2 grid grid-cols-2 gap-1.5 rounded-xl bg-neutral-100 p-1 sm:grid-cols-4 dark:bg-zinc-900">
             {(
@@ -710,7 +710,7 @@ export function AdminAiMonitoringView({
       {/* Recent AI Activity Log */}
       <div className="rounded-2xl border border-neutral-200 bg-white p-5 dark:border-zinc-800 dark:bg-[#111113]">
         <h3 className="flex items-center gap-2 font-display text-sm font-bold">
-          <Activity className="h-4 w-4" /> Recent MyRydeLink AI Usage
+          <Activity className="h-4 w-4" /> Recent RideFlare AI Usage
         </h3>
         <p className="mt-1 text-[10px] text-neutral-500">
           App-recorded requests and tokens only. Check Google AI Studio for project-wide quotas, billing, and usage from other clients.

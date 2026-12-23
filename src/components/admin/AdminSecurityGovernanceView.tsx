@@ -243,7 +243,7 @@ export function AdminSecurityGovernanceView({
             OWASP Top 10 & Real-Time Privacy Defenses
           </h2>
           <p className="mt-0.5 text-xs text-neutral-500">
-            Active defense layers protecting MyRydeLink against Injection, XSS, CSRF, SSRF, MITM, DDoS, and Broken Access Control
+            Active defense layers protecting RideFlare against Injection, XSS, CSRF, SSRF, MITM, DDoS, and Broken Access Control
           </p>
 
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

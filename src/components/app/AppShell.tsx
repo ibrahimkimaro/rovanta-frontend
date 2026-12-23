@@ -203,7 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A0A0A] font-display text-xs font-bold text-white dark:bg-white dark:text-[#0A0A0A]">
               R
             </span>
-            <span className="font-display text-sm font-bold tracking-tight">MyRydeLink</span>
+            <span className="font-display text-sm font-bold tracking-tight">RideFlare</span>
           </Link>
           <button
             type="button"
@@ -275,7 +275,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="rv-surface relative flex h-full w-80 max-w-[85vw] flex-col border-r"
             >
               <div className="flex h-14 items-center justify-between border-b border-neutral-200 px-4 dark:border-zinc-800">
-                <span className="font-display text-sm font-bold">MyRydeLink</span>
+                <span className="font-display text-sm font-bold">RideFlare</span>
                 <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-lg p-1.5 cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>
