@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { apiFetch, getApiUrl, resolveMediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useI18n } from "@/lib/i18n";
 import { useCurrency } from "@/lib/currency";
 import { useTheme } from "@/lib/theme";
@@ -1050,16 +1051,10 @@ export default function AdminPanelPage() {
       {/* Fixed / Sticky Executive Admin Sidebar — stays locked while main content scrolls */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between overflow-y-auto border-r border-neutral-200 bg-white p-4 dark:border-zinc-800 dark:bg-[#09090B] lg:flex">
         <div>
-          <div className="flex items-center justify-between px-2 py-1">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A0A0A] text-white font-display text-xs font-bold dark:bg-white dark:text-[#0A0A0A]">
-                R
-              </span>
-              <span className="font-display text-sm font-bold tracking-tight">MyRydeLink</span>
+          <div className="flex items-center justify-between px-1 py-1">
+            <Link href="/" className="flex items-center">
+              <BrandLogo size="sm" badge="Admin" />
             </Link>
-            <span className="rounded-md bg-[#0A0A0A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white dark:bg-white dark:text-[#0A0A0A]">
-              Admin
-            </span>
           </div>
 
           {/* Live System Pulse & Real-Time KYC Sync Box */}

@@ -10,8 +10,12 @@ import {
   ExternalLink,
   Loader2,
   Lock,
+  Monitor,
   Palette,
   Plus,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
   Sparkles,
   Trash2,
   UploadCloud,
@@ -19,6 +23,11 @@ import {
 } from "lucide-react";
 import { apiFetch, BusinessProfile, getApiUrl, resolveMediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import {
+  ALL_B2B_VEHICLE_TYPES,
+  B2B_SERVICE_CATALOG,
+  type B2BServiceId,
+} from "@/lib/b2bServices";
 
 export interface CustomStorefrontButton {
   label: string;
@@ -40,6 +49,10 @@ export interface WebsiteConfig {
   facebookUrl: string;
   tiktokUrl: string;
   showPoweredBy: boolean;
+  showMobileAppPromo?: boolean;
+  showRouteFinder?: boolean;
+  businessServices?: B2BServiceId[];
+  featuredVehicleTypes?: string[];
   announcementText?: string;
   showLoginButton?: boolean;
   loginButtonLabel?: string;
@@ -125,6 +138,14 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
   const [facebookUrl, setFacebookUrl] = useState(raw.facebookUrl || "");
   const [tiktokUrl, setTiktokUrl] = useState(raw.tiktokUrl || "");
   const [showPoweredBy, setShowPoweredBy] = useState(raw.showPoweredBy !== false);
+  const [showMobileAppPromo, setShowMobileAppPromo] = useState(raw.showMobileAppPromo !== false);
+  const [showRouteFinder, setShowRouteFinder] = useState(raw.showRouteFinder !== false);
+  const [businessServices, setBusinessServices] = useState<B2BServiceId[]>(
+    raw.businessServices?.length ? raw.businessServices : ["cars"]
+  );
+  const [featuredVehicleTypes, setFeaturedVehicleTypes] = useState<string[]>(
+    raw.featuredVehicleTypes?.length ? raw.featuredVehicleTypes : ["SUV", "Sedan"]
+  );
   const [announcementText, setAnnouncementText] = useState(raw.announcementText || "");
   const [showLoginButton, setShowLoginButton] = useState(raw.showLoginButton !== false);
   const [loginButtonLabel, setLoginButtonLabel] = useState(raw.loginButtonLabel || "Sign In");
@@ -162,9 +183,15 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
   const [hasUnpublishedDraft, setHasUnpublishedDraft] = useState(Boolean(aiMeta.has_unpublished_draft && draftCfg));
 
   const [saving, setSaving] = useState(false);
+  const [companyNameInput, setCompanyNameInput] = useState(business.name || "");
+  const [companySlugInput, setCompanySlugInput] = useState(
+    (business.slug || "").replace(/-[23456789abcdefghjkmnpqrstuvwxyz]{6,8}$/, "")
+  );
+  const [updatingSlug, setUpdatingSlug] = useState(false);
   const [uploadingField, setUploadingField] = useState<"logo" | "hero" | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
 
   useEffect(() => {
     const cfg = (business.website_config || {}) as Partial<WebsiteConfig>;
@@ -186,6 +213,10 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
     setFacebookUrl(cfg.facebookUrl || "");
     setTiktokUrl(cfg.tiktokUrl || "");
     setShowPoweredBy(cfg.showPoweredBy !== false);
+    setShowMobileAppPromo(cfg.showMobileAppPromo !== false);
+    setShowRouteFinder(cfg.showRouteFinder !== false);
+    setBusinessServices(cfg.businessServices?.length ? cfg.businessServices : ["cars"]);
+    setFeaturedVehicleTypes(cfg.featuredVehicleTypes?.length ? cfg.featuredVehicleTypes : ["SUV", "Sedan"]);
     setAnnouncementText(cfg.announcementText || "");
     setShowLoginButton(cfg.showLoginButton !== false);
     setLoginButtonLabel(cfg.loginButtonLabel || "Sign In");
@@ -196,7 +227,10 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
     setHeroPrimaryCtaLabel(cfg.heroPrimaryCtaLabel || "Browse Available Fleet");
     setBookButtonLabel(cfg.bookButtonLabel || "Book Now");
     setCustomButtons(cfg.customButtons || []);
-  }, [business]);
+    setCompanyNameInput(business.name || "");
+    setCompanySlugInput((business.slug || "").replace(/-[23456789abcdefghjkmnpqrstuvwxyz]{6,8}$/, ""));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [business.id, business.slug, business.name]);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "https://myrydelink.com";
   const liveUrl = `${origin}/b/${business.slug}`;
@@ -327,6 +361,10 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
         facebookUrl: facebookUrl.trim(),
         tiktokUrl: tiktokUrl.trim(),
         showPoweredBy,
+        showMobileAppPromo,
+        showRouteFinder,
+        businessServices,
+        featuredVehicleTypes,
         announcementText: announcementText.trim(),
         showLoginButton,
         loginButtonLabel: loginButtonLabel.trim() || "Sign In",
@@ -371,40 +409,131 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
     }
   };
 
+  const handleUpdateCompanyUrl = async (rotateToken = false) => {
+    if (!token) return;
+    if (companyNameInput.trim().length < 2) {
+      setError("Enter your Company / Brand Name (at least 2 characters).");
+      return;
+    }
+    setUpdatingSlug(true);
+    setError(null);
+    try {
+      const updated = await apiFetch<BusinessProfile>(
+        `/api/businesses/${business.id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            name: companyNameInput.trim(),
+            slug: companySlugInput.trim() || companyNameInput.trim(),
+            regenerate_secure_slug: rotateToken || true,
+          }),
+        },
+        token
+      );
+      onUpdated(updated);
+      onNotify(`Secure Company B2B URL updated to /b/${updated.slug}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update company URL");
+    } finally {
+      setUpdatingSlug(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Live Link + Preview Header */}
-      <div className="rv-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm">
-        <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            Live White-Label Storefront (Works on localhost &amp; vercel.app)
-          </p>
-          <p className="mt-0.5 truncate font-mono text-xs font-bold">{liveUrl}</p>
+      {/* Live Link + Secure Company URL Identity Header */}
+      <div className="rv-surface space-y-4 rounded-2xl border p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Protected Company Storefront URL (Personal User Name Hidden)
+            </p>
+            <p className="mt-1 truncate font-mono text-xs font-bold sm:text-sm">{liveUrl}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => copyVal("url", liveUrl)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-semibold dark:border-zinc-700 cursor-pointer"
+            >
+              {copied === "url" ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied === "url" ? "Copied Link" : "Copy Link"}
+            </button>
+            <button
+              type="button"
+              onClick={() => copyVal("embed", embedHtml)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-semibold dark:border-zinc-700 cursor-pointer"
+            >
+              {copied === "embed" ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Code2 className="h-3.5 w-3.5" />}
+              {copied === "embed" ? "Copied Embed HTML" : "Copy Embed Widget"}
+            </button>
+            <Link
+              href={`/b/${business.slug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-4 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
+            >
+              Open Live Website <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => copyVal("url", liveUrl)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-semibold dark:border-zinc-700 cursor-pointer"
-          >
-            {copied === "url" ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied === "url" ? "Copied Link" : "Copy Link"}
-          </button>
-          <button
-            type="button"
-            onClick={() => copyVal("embed", embedHtml)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 px-3.5 py-1.5 text-xs font-semibold dark:border-zinc-700 cursor-pointer"
-          >
-            {copied === "embed" ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Code2 className="h-3.5 w-3.5" />}
-            {copied === "embed" ? "Copied Embed HTML" : "Copy Embed Widget"}
-          </button>
-          <Link
-            href={`/b/${business.slug}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-4 py-1.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
-          >
-            Open Live Website <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+
+        {/* Inline Company Brand Name & Secure URL Customizer */}
+        <div className="grid grid-cols-1 gap-2.5 border-t border-neutral-200/80 pt-3.5 dark:border-zinc-800 sm:grid-cols-12 sm:items-end">
+          <label className="block text-[11px] font-semibold text-neutral-500 sm:col-span-4">
+            Company / Brand Name (Public)
+            <input
+              value={companyNameInput}
+              onChange={(e) => {
+                setCompanyNameInput(e.target.value);
+                setCompanySlugInput(
+                  e.target.value
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "")
+                );
+              }}
+              placeholder="e.g. Safari Wheels Tanzania"
+              className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-semibold text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
+            />
+          </label>
+          <label className="block text-[11px] font-semibold text-neutral-500 sm:col-span-5">
+            Company URL Handle (Auto-appends secure token)
+            <div className="mt-1 flex items-center rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-900">
+              <span className="font-mono text-neutral-400">/b/</span>
+              <input
+                value={companySlugInput}
+                onChange={(e) =>
+                  setCompanySlugInput(
+                    e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9-]+/g, "-")
+                      .replace(/^-+/g, "")
+                  )
+                }
+                placeholder="safari-wheels-tz"
+                className="min-w-0 flex-1 bg-transparent font-mono text-xs font-bold text-[#0A0A0A] outline-none dark:text-white"
+              />
+              <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                -secureID
+              </span>
+            </div>
+          </label>
+          <div className="flex gap-2 sm:col-span-3">
+            <button
+              type="button"
+              onClick={() => handleUpdateCompanyUrl(true)}
+              disabled={updatingSlug}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0068FF] px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+            >
+              {updatingSlug ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" />
+              )}
+              <span>Apply Secure URL</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -864,15 +993,113 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
-            <input
-              type="checkbox"
-              checked={showPoweredBy}
-              onChange={(e) => setShowPoweredBy(e.target.checked)}
-              className="h-4 w-4 accent-[#0A0A0A]"
-            />
-            Show &ldquo;Powered by MyRydeLink&rdquo; trust badge in footer
-          </label>
+          {/* 4. Business Services & Vehicle Types (Auto-Added to Route Finder & Promotions) */}
+          <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 dark:border-zinc-800 dark:bg-zinc-900 space-y-3.5">
+            <div>
+              <p className="text-xs font-bold">
+                4. What Does Your Business Deal With? (Auto-Added to Route Finder &amp; Promotions)
+              </p>
+              <p className="text-[11px] text-neutral-500">
+                Choose your mobility lines (Cars, Cargo/Moving Mizigo, Boats, Pro Drivers, Shuttles) and vehicle types. They automatically appear in your B2B Route Finder and service promotion cards.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {B2B_SERVICE_CATALOG.map((svc) => {
+                const selected = businessServices.includes(svc.id);
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => {
+                      setBusinessServices((prev) => {
+                        if (prev.includes(svc.id)) {
+                          return prev.length > 1 ? prev.filter((x) => x !== svc.id) : prev;
+                        }
+                        return [...prev, svc.id];
+                      });
+                    }}
+                    className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                      selected
+                        ? "border-[#007BFF] bg-gradient-to-r from-[#001B44]/10 to-[#007BFF]/10 dark:from-[#001B44]/40 dark:to-[#007BFF]/25"
+                        : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-zinc-700 dark:bg-zinc-950"
+                    }`}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-xs font-bold">{svc.label}</span>
+                      <span
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                          selected ? "bg-[#007BFF] text-white" : "border border-neutral-300 dark:border-zinc-600"
+                        }`}
+                      >
+                        {selected ? "✓" : ""}
+                      </span>
+                    </div>
+                    <span className="mt-1 text-[10px] leading-relaxed text-neutral-500">
+                      {svc.promoDesc}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-zinc-800">
+              <p className="text-[11px] font-bold">Vehicle &amp; Transport Types You Provide</p>
+              <div className="flex flex-wrap gap-1.5">
+                {ALL_B2B_VEHICLE_TYPES.map((vt) => {
+                  const active = featuredVehicleTypes.includes(vt);
+                  return (
+                    <button
+                      key={vt}
+                      type="button"
+                      onClick={() =>
+                        setFeaturedVehicleTypes((prev) =>
+                          prev.includes(vt) ? prev.filter((x) => x !== vt) : [...prev, vt]
+                        )
+                      }
+                      className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? "border-[#007BFF] bg-[#007BFF] text-white"
+                          : "border-neutral-200 bg-white text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
+                      }`}
+                    >
+                      {vt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4">
+            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showRouteFinder}
+                onChange={(e) => setShowRouteFinder(e.target.checked)}
+                className="h-4 w-4 accent-[#0A0A0A]"
+              />
+              Show Interactive Route &amp; Destination Finder on website
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showPoweredBy}
+                onChange={(e) => setShowPoweredBy(e.target.checked)}
+                className="h-4 w-4 accent-[#0A0A0A]"
+              />
+              Show &ldquo;Powered by MyRydeLink&rdquo; trust badge
+            </label>
+            <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showMobileAppPromo}
+                onChange={(e) => setShowMobileAppPromo(e.target.checked)}
+                className="h-4 w-4 accent-[#0A0A0A]"
+              />
+              Promote MyRydeLink Mobile App download banner
+            </label>
+          </div>
 
           <button
             type="submit"
@@ -884,112 +1111,197 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
           </button>
         </form>
 
-        {/* Right: Live Branded Mini-Preview */}
+        {/* Right: Live Branded Responsive Mini-Preview (Desktop & Mobile Switcher) */}
         <div className="lg:col-span-5">
-          <div className="sticky top-24 overflow-hidden rounded-3xl border border-neutral-200 bg-white shadow-md dark:border-zinc-800 dark:bg-[#111113]">
-            <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 text-[11px] text-neutral-500 dark:border-zinc-800 dark:bg-zinc-900">
-              <span className="font-mono truncate">/b/{business.slug}</span>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                Live Preview · {template}
+          <div className="sticky top-24 space-y-3">
+            {/* Device Viewport Switcher */}
+            <div className="flex items-center justify-between rounded-2xl border border-neutral-200 bg-white px-3.5 py-2 shadow-2xs dark:border-zinc-800 dark:bg-[#111113]">
+              <span className="text-[11px] font-bold text-neutral-500">
+                Responsive Preview · <span className="capitalize text-[#0A0A0A] dark:text-white">{template}</span>
               </span>
+              <div className="inline-flex rounded-xl bg-neutral-100 p-0.5 dark:bg-zinc-900">
+                <button
+                  type="button"
+                  onClick={() => setPreviewViewport("desktop")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer ${
+                    previewViewport === "desktop"
+                      ? "bg-white text-[#0A0A0A] shadow-2xs dark:bg-zinc-800 dark:text-white"
+                      : "text-neutral-500"
+                  }`}
+                >
+                  <Monitor className="h-3 w-3" /> Desktop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewViewport("mobile")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer ${
+                    previewViewport === "mobile"
+                      ? "bg-white text-[#0A0A0A] shadow-2xs dark:bg-zinc-800 dark:text-white"
+                      : "text-neutral-500"
+                  }`}
+                >
+                  <Smartphone className="h-3 w-3" /> Mobile
+                </button>
+              </div>
             </div>
 
             <div
-              className="relative p-6 text-white"
-              style={{
-                backgroundColor: primaryColor,
-                backgroundImage: heroImageUrl
-                  ? `linear-gradient(to bottom, rgba(0,0,0,0.48), rgba(0,0,0,0.75)), url(${resolveMediaUrl(heroImageUrl) || heroImageUrl})`
-                  : undefined,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }}
+              className={`mx-auto overflow-hidden border border-neutral-200 bg-white shadow-md transition-all duration-300 dark:border-zinc-800 dark:bg-[#111113] ${
+                previewViewport === "mobile"
+                  ? "max-w-[330px] rounded-[32px] ring-4 ring-neutral-900/10 dark:ring-white/10"
+                  : "w-full rounded-3xl"
+              }`}
             >
-              <div className="flex items-center gap-2.5">
-                {logoUrl ? (
-                  <img
-                    src={resolveMediaUrl(logoUrl) || logoUrl}
-                    alt={business.name}
-                    className="h-9 w-9 rounded-xl bg-white object-contain p-1"
-                  />
-                ) : (
+              <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 text-[11px] text-neutral-500 dark:border-zinc-800 dark:bg-zinc-900">
+                <span className="font-mono truncate">/b/{business.slug}</span>
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                  {previewViewport === "mobile" ? "375px Mobile" : "Responsive Live"}
+                </span>
+              </div>
+
+              {announcementText.trim() && (
+                <div
+                  className="px-3 py-1.5 text-center text-[10px] font-semibold text-white"
+                  style={{ background: `linear-gradient(90deg, ${primaryColor} 0%, ${accentColor} 100%)` }}
+                >
+                  {announcementText}
+                </div>
+              )}
+
+              <div
+                className="relative p-5 text-white"
+                style={{
+                  backgroundColor: primaryColor,
+                  backgroundImage: heroImageUrl
+                    ? `linear-gradient(115deg, rgba(4,9,20,0.85), rgba(4,9,20,0.65)), url(${resolveMediaUrl(heroImageUrl) || heroImageUrl})`
+                    : `radial-gradient(circle at 85% 20%, ${accentColor}55 0%, transparent 50%), linear-gradient(135deg, ${primaryColor} 0%, #050914 100%)`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {logoUrl ? (
+                      <img
+                        src={resolveMediaUrl(logoUrl) || logoUrl}
+                        alt={business.name}
+                        className="h-9 w-9 shrink-0 rounded-xl bg-white object-contain p-1"
+                      />
+                    ) : (
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white"
+                        style={{ background: `linear-gradient(135deg, ${primaryColor} 0%, ${accentColor} 100%)` }}
+                      >
+                        {business.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-xs font-bold sm:text-sm">{business.name}</p>
+                      <p className="truncate text-[10px] opacity-75">{business.city}, Tanzania</p>
+                    </div>
+                  </div>
+                  <span className="rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-bold">
+                    {previewViewport === "mobile" ? "☰" : "Verified"}
+                  </span>
+                </div>
+
+                <h3
+                  className={`mt-4 font-display font-bold leading-snug ${
+                    previewViewport === "mobile" ? "text-base" : "text-xl"
+                  }`}
+                >
+                  {heroTitle}
+                </h3>
+                <p className="mt-1.5 text-[11px] leading-relaxed opacity-85 line-clamp-3">{heroSubtitle}</p>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
                   <span
-                    className="flex h-9 w-9 items-center justify-center rounded-xl font-display text-sm font-bold text-white"
+                    className={`inline-block rounded-full px-3.5 py-1.5 text-[11px] font-bold text-white ${
+                      previewViewport === "mobile" ? "w-full text-center" : ""
+                    }`}
                     style={{ backgroundColor: accentColor }}
                   >
-                    {business.name.charAt(0).toUpperCase()}
+                    {heroPrimaryCtaLabel || "Browse Available Fleet"} →
                   </span>
-                )}
-                <div>
-                  <p className="font-display text-sm font-bold">{business.name}</p>
-                  <p className="text-[10px] opacity-75">{business.city}, Tanzania</p>
+                  {previewViewport === "desktop" && showLoginButton && (
+                    <span className="inline-block rounded-full border border-white/40 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white">
+                      {loginButtonLabel || "Sign In"}
+                    </span>
+                  )}
+                  {previewViewport === "desktop" && showRegisterButton && (
+                    <span className="inline-block rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-[#0A0A0A]">
+                      {registerButtonLabel || "Create Account"}
+                    </span>
+                  )}
                 </div>
-              </div>
 
-              <h3 className="mt-5 font-display text-xl font-bold leading-snug">{heroTitle}</h3>
-              <p className="mt-2 text-xs leading-relaxed opacity-85">{heroSubtitle}</p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <span
-                  className="inline-block rounded-full px-4 py-2 text-xs font-bold text-white"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  {heroPrimaryCtaLabel || "Browse Available Fleet"} →
-                </span>
-                {showLoginButton && (
-                  <span className="inline-block rounded-full border border-white/40 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white">
-                    {loginButtonLabel || "Sign In"}
-                  </span>
-                )}
-                {showRegisterButton && (
-                  <span className="inline-block rounded-full bg-white px-3.5 py-2 text-xs font-bold text-[#0A0A0A]">
-                    {registerButtonLabel || "Create Account"}
-                  </span>
-                )}
-                {customButtons.map((b, i) => (
-                  <span key={i} className="inline-block rounded-full border border-white/30 px-3 py-2 text-[11px] font-semibold text-white">
-                    {b.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-4 text-xs text-neutral-500 dark:text-zinc-400 space-y-3">
-              {hasUnpublishedDraft && (
-                <div className="rounded-xl border border-amber-400/70 bg-amber-50 p-2.5 text-[11px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-                  AI Draft Ready — Click &ldquo;Publish Website Changes&rdquo; to push this full site live to /b/{business.slug}.
-                </div>
-              )}
-              {(generatedSections.stats?.length || 0) > 0 && (
-                <div className="grid grid-cols-4 gap-1.5 text-center">
-                  {generatedSections.stats!.map((s, i) => (
-                    <div key={i} className="rounded-lg bg-neutral-50 p-2 dark:bg-zinc-900">
-                      <p className="font-display text-xs font-bold text-[#0A0A0A] dark:text-white">{s.value}</p>
-                      <p className="text-[9px]">{s.label}</p>
+                {showRouteFinder && (
+                  <div className="mt-4 rounded-2xl border border-white/15 bg-white/95 p-3 text-[#0B1220] shadow-md">
+                    <div className="flex gap-1 overflow-x-auto pb-1.5">
+                      {businessServices.map((sid, idx) => {
+                        const def = B2B_SERVICE_CATALOG.find((s) => s.id === sid);
+                        return (
+                          <span
+                            key={sid}
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold ${
+                              idx === 0 ? "text-white" : "bg-neutral-100 text-neutral-600"
+                            }`}
+                            style={idx === 0 ? { backgroundColor: accentColor } : undefined}
+                          >
+                            {def?.shortLabel || sid}
+                          </span>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
-              )}
-              {(generatedSections.highlights?.length || 0) > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                    Generated Sections ({generatedSections.highlights!.length} Highlights · {generatedSections.steps?.length || 0} Steps · {generatedSections.faqs?.length || 0} FAQs)
+                    <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                      <div className="rounded-lg bg-neutral-100 px-2 py-1 text-[9px] text-neutral-500">
+                        Origin: {business.city}
+                      </div>
+                      <div className="rounded-lg bg-neutral-100 px-2 py-1 text-[9px] text-neutral-500">
+                        All 27 Regions
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-4 text-xs text-neutral-500 dark:text-zinc-400 space-y-3">
+                {hasUnpublishedDraft && (
+                  <div className="rounded-xl border border-amber-400/70 bg-amber-50 p-2.5 text-[11px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                    AI Draft Ready — Click &ldquo;Publish Website Changes&rdquo; to push this full site live to /b/{business.slug}.
+                  </div>
+                )}
+                {(generatedSections.stats?.length || 0) > 0 && (
+                  <div className={`grid gap-1.5 text-center ${previewViewport === "mobile" ? "grid-cols-2" : "grid-cols-4"}`}>
+                    {generatedSections.stats!.map((s, i) => (
+                      <div key={i} className="rounded-lg bg-neutral-50 p-2 dark:bg-zinc-900">
+                        <p className="font-display text-xs font-bold text-[#0A0A0A] dark:text-white">{s.value}</p>
+                        <p className="text-[9px]">{s.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {(generatedSections.highlights?.length || 0) > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                      Generated Sections ({generatedSections.highlights!.length} Highlights · {generatedSections.steps?.length || 0} Steps · {generatedSections.faqs?.length || 0} FAQs)
+                    </p>
+                    {generatedSections.highlights!.slice(0, 2).map((h, i) => (
+                      <div key={i} className="rounded-lg bg-neutral-50 p-2 dark:bg-zinc-900">
+                        <p className="text-[11px] font-bold text-[#0A0A0A] dark:text-white">{h.title}</p>
+                        <p className="text-[10px] line-clamp-1">{h.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <p className="font-semibold text-[#0A0A0A] dark:text-white">About {business.name}</p>
+                <p className="line-clamp-3">{aboutText || "Add a short business story on the left."}</p>
+                {showPoweredBy && (
+                  <p className="border-t border-neutral-100 pt-2 text-[10px] text-neutral-400 dark:border-zinc-800">
+                    Powered by MyRydeLink B2B Mobility Engine
                   </p>
-                  {generatedSections.highlights!.slice(0, 2).map((h, i) => (
-                    <div key={i} className="rounded-lg bg-neutral-50 p-2 dark:bg-zinc-900">
-                      <p className="text-[11px] font-bold text-[#0A0A0A] dark:text-white">{h.title}</p>
-                      <p className="text-[10px] line-clamp-1">{h.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-              <p className="font-semibold text-[#0A0A0A] dark:text-white">About {business.name}</p>
-              <p className="line-clamp-3">{aboutText || "Add a short business story on the left."}</p>
-              {showPoweredBy && (
-                <p className="border-t border-neutral-100 pt-2 text-[10px] text-neutral-400 dark:border-zinc-800">
-                  Powered by MyRydeLink Centralized Booking Engine
-                </p>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>

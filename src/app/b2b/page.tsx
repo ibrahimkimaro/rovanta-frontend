@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUpRight,
   Building2,
   CalendarCheck,
+  Car,
   CheckCircle2,
   Code2,
   Compass,
@@ -16,7 +18,12 @@ import {
   Hotel,
   Layers,
   Lock,
+  Palette,
+  QrCode,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Star,
   Truck,
   Users,
 } from "lucide-react";
@@ -25,256 +32,633 @@ import { useI18n } from "@/lib/i18n";
 export default function B2BServicesPage() {
   const { lang } = useI18n();
   const isSw = lang === "sw";
+  const [activeVertical, setActiveVertical] = useState(0);
 
   const verticals = [
     {
+      id: "fleets",
       icon: Building2,
-      title: isSw ? "Makampuni ya Kukodisha Magari" : "Car Rental & Fleet Companies",
+      shortLabel: isSw ? "Kukodisha Magari" : "Car Rental Fleets",
+      badge: isSw ? "Tovuti Binafsi + RBAC" : "White-Label + RBAC",
+      title: isSw ? "Makampuni ya Kukodisha Magari & Fleets" : "Car Rental & Multi-Vehicle Fleet Companies",
       desc: isSw
-        ? "Pata tovuti yako ya white-label (/b/biashara-yako), dhibiti wafanyakazi kwa majukumu 6 ya RBAC, zuia tarehe za matengenezo na pokea malipo moja kwa moja."
-        : "Launch your branded storefront (/b/your-slug), manage staff with 6 RBAC roles, block calendar dates, and collect payments directly.",
-      points: [
-        isSw ? "Chagua kuonekana Marketplace au binafsi" : "Opt in to Marketplace or run 100% private",
-        isSw ? "Mikataba ya SHA-256 iliyosainiwa kwa OTP" : "SHA-256 OTP-signed rental contracts",
-        isSw ? "Bei za Siku, Saa au Kilomita (KM)" : "Daily, Hourly & Per-KM flexible pricing",
+        ? "Zindua tovuti yako ya white-label (/b/biashara-yako) yenye rangi na nembo yako, dhibiti wafanyakazi kwa majukumu 6 ya RBAC, zuia tarehe za matengenezo na pokea malipo moja kwa moja."
+        : "Launch your own branded booking website (/b/your-slug) under your logo and colors, manage staff across 6 RBAC roles, block maintenance windows, and collect payments directly.",
+      highlights: [
+        isSw ? "Tovuti ya AI na kikoa maalum (Custom Domain)" : "AI-generated white-label website & custom domain support",
+        isSw ? "Chagua kuonekana Marketplace au tovuti binafsi pekee" : "Opt into public Marketplace or operate 100% private",
+        isSw ? "Mikataba ya SHA-256 iliyosainiwa kwa OTP pande mbili" : "Dual-party OTP e-signed SHA-256 rental contracts",
+        isSw ? "Bei za Siku, Saa au Kilomita (KM)" : "Flexible Daily, Hourly, and Per-KM rate engines",
       ],
+      metricValue: "0%",
+      metricLabel: isSw ? "Double-Booking kwenye njia zote" : "Double-bookings across Web, App & API",
+      sampleSlug: "executive-motors-dar",
     },
     {
+      id: "safari",
       icon: Compass,
-      title: isSw ? "Waendeshaji wa Utalii & Safari" : "Tour & Safari Operators",
+      shortLabel: isSw ? "Utalii & Safari" : "Safari & Tour Operators",
+      badge: isSw ? "4x4 & COMESA" : "4x4 Overland & Tours",
+      title: isSw ? "Waendeshaji wa Utalii, 4x4 & Safari" : "Tour, Overland & 4x4 Safari Operators",
       desc: isSw
-        ? "Pata 4x4 zilizothibitishwa, madereva wenye uzoefu wa lugha mbili, vibali vya COMESA na risiti rasmi za QR kwa wageni wako."
-        : "Source verified 4x4 safari fleets, bilingual professional drivers, COMESA cross-border workflows, and official QR receipts.",
-      points: [
-        isSw ? "Mipaka ya mikoa 27 ya Tanzania" : "27-region Tanzania travel coverage controls",
-        isSw ? "Bima ya biashara na leseni za LATRA" : "Commercial insurance & LATRA compliance tracking",
-        isSw ? "Malipo ya TZS na USD kwa uwazi" : "Transparent TZS & USD pricing display",
+        ? "Tangaza 4x4 Land Cruisers zako, madereva wenye uzoefu wa lugha mbili, mipaka ya mikoa 27 ya Tanzania na risiti rasmi za QR kwa watalii wa ndani na nje."
+        : "Showcase expedition-ready 4x4 fleets, bilingual safari guides, 27-region travel-scope rules, COMESA cross-border readiness, and multi-currency TZS/USD quotes.",
+      highlights: [
+        isSw ? "Udhibiti wa mikoa inayoruhusiwa kwa kila gari" : "Per-vehicle 27-region & cross-border travel controls",
+        isSw ? "Ufuatiliaji wa Bima ya Biashara na LATRA" : "Automated Commercial Insurance & LATRA expiry alerts",
+        isSw ? "Onyesho la bei kwa TZS na USD papo hapo" : "Transparent TZS & USD currency display for international guests",
+        isSw ? " Orodha ya madereva na waongozaji watalii" : "Dedicated roster of vetted bilingual safari chauffeurs",
       ],
+      metricValue: "27",
+      metricLabel: isSw ? "Mikoa ya Tanzania inayotumika" : "Tanzania regions with route-scope rules",
+      sampleSlug: "serengeti-expeditions",
     },
     {
+      id: "hotels",
       icon: Hotel,
-      title: isSw ? "Hoteli, Lodge & Mawakala wa Safari" : "Hotels, Lodges & Travel Agencies",
+      shortLabel: isSw ? "Hoteli & Mawakala" : "Hotels & Travel Desks",
+      badge: isSw ? "Widget & API" : "Embed Widget & API",
+      title: isSw ? "Hoteli, Lodge & Mawakala wa Usafiri" : "Hotels, Lodges & Concierge Travel Desks",
       desc: isSw
-        ? "Weka huduma za usafiri wa uwanja wa ndege, kukodisha magari na madereva wataalamu moja kwa moja kwenye tovuti au dawati lako la mapokezi."
-        : "Offer airport transfers, verified vehicle hire, and vetted chauffeurs straight from your concierge desk or website.",
-      points: [
-        isSw ? "Widget ya booking inayopachikwa kwenye tovuti" : "Embeddable booking widget for your site",
-        isSw ? "Ufuatiliaji wa safari moja kwa moja (GPS)" : "Live GPS tracking & handover verification",
-        isSw ? "Ushirikiano wa kamisheni na API" : "Partner API & commission-ready workflows",
+        ? "Pachika widget ya booking moja kwa moja kwenye tovuti ya hoteli yako au tumia dawati la mapokezi kuweka usafiri wa uwanja wa ndege, magari na madereva wataalamu."
+        : "Embed a live booking widget directly inside your hotel or agency website—offering guests verified airport transfers, private cars, boats, and vetted chauffeurs.",
+      highlights: [
+        isSw ? "Iframe widget ya mstari mmoja kwa tovuti yoyote" : "1-line responsive iframe booking widget for any hotel site",
+        isSw ? "REST API na Webhooks za HMAC kwa mifumo ya nje" : "Scoped Partner REST API & signed HMAC webhooks",
+        isSw ? "PIN ya makabidhiano na uthibitisho wa dereva" : "Handover PIN verification & live trip tracking",
+        isSw ? "Risiti rasmi za kidijitali zenye QR code" : "Instant verifiable QR digital receipts for guests",
       ],
+      metricValue: "< 2 min",
+      metricLabel: isSw ? "Kupachika widget kwenye tovuti yako" : "To embed live fleet booking on your site",
+      sampleSlug: "zanzibar-resort-transfers",
     },
     {
+      id: "logistics",
       icon: Truck,
-      title: isSw ? "Makampuni, NGO & Usafirishaji" : "Corporates, NGOs & Moving Logistics",
+      shortLabel: isSw ? "Mizigo & Mashirika" : "Cargo & Corporate LPO",
+      badge: isSw ? "Kuhama & LPO" : "Per-KM Cargo & LPO",
+      title: isSw ? "Makampuni, NGO & Usafirishaji wa Mizigo" : "Corporates, NGOs & Moving Logistics",
       desc: isSw
-        ? "Ankara za Corporate LPO, malori na pickups kwa kuhamisha mizigo kwa bei ya saa au KM, na kumbukumbu kamili za ukaguzi."
-        : "Corporate LPO billing, cargo/moving trucks priced per-hour or per-km, and complete audit trails for finance teams.",
-      points: [
-        isSw ? "Ankara maalum za LPO na risiti za QR" : "Custom Corporate LPO invoices & QR receipts",
-        isSw ? "Amana salama na rekodi za ukaguzi" : "Deposit custody & pre/post trip inspections",
-        isSw ? "Msaada wa haraka wa timu ya B2B" : "Dedicated B2B onboarding & support",
+        ? "Toa huduma za kuhama nyumba/ofisi na kubeba mizigo kwa bei ya kilomita au saa, pamoja na ankara maalum za Corporate LPO na kumbukumbu kamili za ukaguzi."
+        : "Run house-moving, pickup/Canter cargo dispatch priced per-kilometer or per-hour, complete with Corporate LPO invoicing, loading-helper options, and finance audit trails.",
+      highlights: [
+        isSw ? "Kikokotoo cha njia, umbali (KM) na aina ya mzigo" : "Interactive route, per-KM distance & cargo-type booking flow",
+        isSw ? "Ankara maalum za Corporate LPO kwa timu za fedha" : "Custom Corporate LPO billing & itemized invoices",
+        isSw ? "Amana salama na ukaguzi wa kabla/baada ya safari" : "Security deposit custody & pre/post-trip photo inspections",
+        isSw ? "Majukumu maalum kwa Afisa Fedha (Finance RBAC)" : "Dedicated Finance Officer RBAC role for reconciliation",
       ],
+      metricValue: "6 Roles",
+      metricLabel: isSw ? "Udhibiti wa ruhusa za timu (RBAC)" : "Granular staff & finance access control",
+      sampleSlug: "kuhama-cargo-express",
+    },
+  ];
+
+  const launchSteps = [
+    {
+      step: "01",
+      icon: Building2,
+      title: isSw ? "Sajili Biashara Yako" : "Create Your Business Tenant",
+      desc: isSw
+        ? "Fungua akaunti ya mmiliki na upate kiungo chako cha kipekee (/b/jina-lako) chenye utengano kamili wa data."
+        : "Claim your isolated multi-tenant workspace and dedicated `/b/your-company` storefront URL in under two minutes.",
+    },
+    {
+      step: "02",
+      icon: Palette,
+      title: isSw ? "Sanifu Tovuti kwa AI" : "Design Your Branded Website",
+      desc: isSw
+        ? "Chagua template, rangi za kampuni, nembo na huduma zako (Magari, Mizigo, Boti, Madereva) au iache AI ikutengenezee."
+        : "Pick an architectural template, upload your logo, toggle services (Cars, Cargo, Boats, Drivers), or prompt AI to generate copy & FAQs.",
+    },
+    {
+      step: "03",
+      icon: Users,
+      title: isSw ? "Ongeza Magari & Timu" : "Add Fleet, Drivers & Staff",
+      desc: isSw
+        ? "Pakia magari yenye bei za siku/saa/KM na ualike timu yako kwa majukumu ya Admin, Manager, Agent au Finance."
+        : "Publish vehicles with daily/hourly/per-km rates, attach vetted drivers, and assign 6-tier RBAC permissions to your team.",
+    },
+    {
+      step: "04",
+      icon: CreditCard,
+      title: isSw ? "Pokea Uhifadhi & Malipo" : "Accept Bookings & Direct Pay",
+      desc: isSw
+        ? "Wateja wanaweka nafasi kwenye tovuti yako au app, wanasaini mkataba kwa OTP na kulipa moja kwa moja M-Pesa/Benki/LPO."
+        : "Customers book on your site or mobile app, e-sign SHA-256 contracts via OTP, and pay you directly with instant QR receipts.",
     },
   ];
 
   const capabilities = [
     {
       icon: Layers,
-      title: isSw ? "Mfumo Mmoja wa Uhifadhi" : "Centralized Booking Engine",
+      title: isSw ? "Injini Moja ya Upatikanaji" : "Unified Availability Engine",
       desc: isSw
-        ? "Kila uhifadhi kutoka Marketplace, tovuti yako binafsi, simu au API unatumia kalenda moja kuzuia double-booking."
-        : "Reservations from Marketplace, your white-label storefront, mobile app, and API share one locked PostgreSQL availability engine.",
+        ? "Uhifadhi kutoka Marketplace, tovuti yako binafsi, app ya simu na API unatumia kalenda moja iliyofungwa kuzuia double-booking."
+        : "Marketplace, your white-label website, mobile app, and Partner API share one row-locked PostgreSQL calendar with 15-minute checkout holds.",
     },
     {
       icon: Users,
-      title: isSw ? "Majukumu 6 ya Timu (RBAC)" : "6-Role Staff Permissions (RBAC)",
+      title: isSw ? "Majukumu 6 ya Timu (RBAC)" : "6-Role Staff RBAC",
       desc: isSw
-        ? "Gawa ruhusa maalum kwa Owner, Admin, Manager, Booking Agent, Finance na Staff bila kuchanganya data."
-        : "Assign scoped access for Owner, Admin, Manager, Booking Agent, Finance Officer, and Staff with strict tenant isolation.",
+        ? "Gawa ruhusa kwa Owner, Admin, Manager, Booking Agent, Finance na Staff ukiwa na kumbukumbu za ukaguzi."
+        : "Scoped permissions for Owner, Admin, Manager, Booking Agent, Finance Officer, and Staff with strict cross-tenant isolation.",
     },
     {
       icon: CreditCard,
-      title: isSw ? "Mfumo wa Malipo Unaochagua" : "Flexible Revenue Models",
+      title: isSw ? "Malipo ya Moja kwa Moja" : "Flexible Direct Settlement",
       desc: isSw
-        ? "Chagua Agency Model (wateja wanalipa moja kwa moja M-Pesa/Airtel/Yas/HaloPesa) au Platform Collection."
-        : "Operate on Agency Model (direct Mobile Money / Cash to your account) or Platform Collection with automated settlement tracking.",
+        ? "Endesha kwa Agency Model (malipo moja kwa moja M-Pesa, Airtel, Mixx by Yas, HaloPesa au Cash) au Platform Collection."
+        : "Run on Agency Model (clients pay your Mobile Money / Bank / Cash directly) or Platform Collection with automated ledger tracking.",
     },
     {
       icon: FileSignature,
-      title: isSw ? "Mikataba & Risiti za Kidijitali" : "Cryptographic Agreements & Receipts",
+      title: isSw ? "Mikataba ya SHA-256 & OTP" : "Cryptographic Contracts",
       desc: isSw
-        ? "Kila safari inasainiwa kidijitali kwa OTP na kuwekewa alama ya SHA-256 pamoja na risiti yenye QR."
-        : "Every rental includes dual OTP e-signatures, tamper-evident SHA-256 hashes, PDF contracts, and verifiable QR receipts.",
+        ? "Kila safari ina mkataba wa PDF uliosainiwa kwa OTP pande zote mbili na alama ya SHA-256 isiyoweza kughushiwa."
+        : "Every trip generates a car-specific PDF contract with dual OTP signatures, SHA-256 tamper-evident hash, and QR receipt.",
     },
     {
-      icon: CalendarCheck,
-      title: isSw ? "Kalenda ya Kuzuia Tarehe" : "3-Layer Availability Guard",
+      icon: Code2,
+      title: isSw ? "Partner API & Webhooks" : "REST API & Embed Widget",
       desc: isSw
-        ? "Inaunganisha safari zilizothibitishwa, tarehe ulizozuia kwa matengenezo na temporary holds za dakika 15."
-        : "Combines confirmed bookings, owner-blocked maintenance windows, and 15-minute checkout holds automatically.",
+        ? "Funguo za API zenye upeo maalum kwa kusoma upatikanaji, kukokotoa bei, kuweka booking na kupokea webhooks za HMAC."
+        : "Generate scoped API keys for live vehicle availability, instant rate quotes, atomic reservations, and HMAC-signed webhooks.",
     },
     {
       icon: Lock,
-      title: isSw ? "Usalama & PDPA 2022" : "Enterprise Security & PDPA 2022",
+      title: isSw ? "Usalama & Sheria ya PDPA 2022" : "Enterprise Security & PDPA",
       desc: isSw
-        ? "Nyaraka za NIDA, leseni na uthibitisho zimesimbwa kwa siri (encrypted) na zinafuata sheria ya Tanzania."
-        : "Encrypted KYC documents, strict cross-tenant isolation, audit logs, and full Tanzania PDPA 2022 alignment.",
+        ? "Nyaraka za NIDA, leseni na uthibitisho wa biashara zimesimbwa kwa siri na zinazingatia sheria ya Tanzania PDPA 2022."
+        : "Encrypted NIDA & licence KYC vault, audit trails, Ephemeral SSE tickets, and full alignment with Tanzania PDPA 2022.",
     },
   ];
 
+  const currentVertical = verticals[activeVertical];
+  const CurrentVerticalIcon = currentVertical.icon;
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#0A0A0A] dark:bg-[#09090B] dark:text-[#FAFAFA]">
-      {/* Executive Hero */}
-      <section className="border-b border-neutral-200/80 bg-white dark:border-zinc-800 dark:bg-[#0B0B0E]">
-        <div className="mx-auto max-w-full px-4 py-16 sm:px-8 lg:px-12 lg:py-22">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="max-w-4xl"
-          >
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-              <Building2 className="h-3.5 w-3.5" />
-              {isSw ? "MyRydeLink B2B & Washirika" : "MyRydeLink B2B & Fleet Partners"}
-            </span>
-            <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-              {isSw
-                ? "Miundombinu ya Kidijitali kwa Biashara za Usafiri Tanzania."
-                : "Digital Mobility Infrastructure for Fleets, Hotels & Enterprises."}
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-neutral-600 dark:text-zinc-400">
-              {isSw
-                ? "Endesha biashara yako ya kukodisha magari, madereva wataalamu au usafiri wa mizigo kupitia mfumo mmoja — ukiwa na tovuti yako binafsi, usimamizi wa timu, mikataba ya kidijitali na API."
-                : "Power your car rental company, tour operation, hotel transport desk, or moving fleet from one centralized booking engine — with white-label storefronts, staff RBAC, digital agreements, and Partner APIs."}
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href="/auth?mode=register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-[#0A0A0A]"
-              >
-                {isSw ? "Fungua Akaunti ya Biashara" : "Register Your Business"}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/developers"
-                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-3 text-xs font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-white"
-              >
-                <Code2 className="h-4 w-4" />
-                {isSw ? "Tazama API za Washirika" : "Explore Partner API"}
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-xs font-semibold text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
-              >
-                {isSw ? "Wasiliana na Timu ya B2B →" : "Talk to B2B Sales →"}
-              </Link>
-            </div>
-          </motion.div>
+    <div className="min-h-screen overflow-x-hidden bg-[#F6F8FC] text-[#0B1220] dark:bg-[#06080F] dark:text-[#F8FAFC]">
+      {/* 1. Architectural Dark Enterprise Hero + Live Storefront Mockup */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#050B18] text-white">
+        {/* Radial Electric Glows & Grid */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 82% 20%, rgba(0, 119, 255, 0.28) 0%, transparent 45%), radial-gradient(circle at 14% 85%, rgba(16, 185, 129, 0.16) 0%, transparent 40%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+            backgroundSize: "52px 52px",
+          }}
+        />
+
+        <div className="relative mx-auto w-full max-w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-22 2xl:px-16">
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            {/* Left Copy & Metrics */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="lg:col-span-6"
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-300 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" />
+                {isSw ? "MyRydeLink B2B SaaS & Miundombinu" : "MyRydeLink B2B Mobility OS"}
+              </span>
+
+              <h1 className="mt-4 font-display text-3xl font-bold leading-[1.12] tracking-[-0.03em] sm:text-5xl lg:text-[50px]">
+                {isSw ? (
+                  <>
+                    Tovuti Yako Binafsi na Mfumo wa{" "}
+                    <span className="text-[#2E95FF]">Usimamizi wa Fleet</span> Tanzania.
+                  </>
+                ) : (
+                  <>
+                    Your Own Branded Website &amp;{" "}
+                    <span className="text-[#2E95FF]">Fleet Booking OS</span>.
+                  </>
+                )}
+              </h1>
+
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                {isSw
+                  ? "Sanifu tovuti ya kampuni yako (/b/kampuni-yako) ndani ya dakika chache—ukiwa na utafutaji wa njia, mikataba ya kidijitali ya OTP, usimamizi wa timu (RBAC), malipo ya moja kwa moja na API."
+                  : "Design and launch your white-label mobility website (/b/your-company) in minutes—complete with live route filtering, OTP digital agreements, 6-role team RBAC, direct Mobile Money payments, and Partner APIs."}
+              </p>
+
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link
+                  href="/auth?mode=register"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0070FF] px-6 py-3.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:rounded-full"
+                >
+                  <span>{isSw ? "Fungua Akaunti ya Biashara" : "Launch Your Business Site"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/developers"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15 sm:rounded-full"
+                >
+                  <Code2 className="h-4 w-4 text-blue-300" />
+                  <span>{isSw ? "Nyaraka za API" : "Partner REST API"}</span>
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                >
+                  <span>{isSw ? "Ongea na Timu ya B2B" : "Talk to B2B Sales"}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+
+              {/* Responsive 4-KPI Strip */}
+              <div className="mt-9 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {[
+                  { v: "White-Label", l: isSw ? "/b/biashara-yako" : "/b/your-brand URL" },
+                  { v: "6 Roles", l: isSw ? "Timu & RBAC" : "Staff RBAC Access" },
+                  { v: "SHA-256", l: isSw ? "Mikataba ya OTP" : "Signed Contracts" },
+                  { v: "27 Regions", l: isSw ? "Tanzania Nzima" : "Nationwide Sync" },
+                ].map((item) => (
+                  <div
+                    key={item.v}
+                    className="rounded-2xl border border-white/12 bg-white/[0.05] px-3.5 py-3 backdrop-blur-sm"
+                  >
+                    <p className="font-display text-base font-bold text-white sm:text-lg">{item.v}</p>
+                    <p className="mt-0.5 truncate text-[10px] font-medium text-slate-400">{item.l}</p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Right Interactive Storefront Browser + Mobile Companion Preview */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="lg:col-span-6"
+            >
+              <div className="relative w-full">
+                {/* Browser Frame Mockup */}
+                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#0C1426]/95 shadow-2xl backdrop-blur-xl">
+                  {/* Browser Chrome Bar */}
+                  <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-4 py-3">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                    </div>
+                    <div className="flex min-w-0 flex-1 items-center justify-center">
+                      <span className="truncate rounded-full border border-white/10 bg-black/35 px-3.5 py-1 font-mono text-[10px] text-blue-200 sm:text-[11px]">
+                        myrydelink.com/b/{currentVertical.sampleSlug}
+                      </span>
+                    </div>
+                    <span className="hidden rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-300 sm:inline-block">
+                      LIVE
+                    </span>
+                  </div>
+
+                  {/* Mock Storefront Content */}
+                  <div className="space-y-4 p-4 sm:p-6">
+                    {/* Branded Storefront Top Row */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 font-display text-xs font-black text-white">
+                          B2B
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-display text-xs font-bold text-white sm:text-sm">
+                            {isSw ? "Tovuti ya Biashara Yako" : "Your Branded Storefront"}
+                          </p>
+                          <p className="text-[10px] text-slate-400">Dar es Salaam · Arusha · Zanzibar</p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/80">
+                          Sign In
+                        </span>
+                        <span className="rounded-full bg-[#0070FF] px-3 py-1 text-[10px] font-bold text-white">
+                          Book Direct
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Mini Branded Hero Preview */}
+                    <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#002255] via-[#071A3E] to-[#0055CC] p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {["Cars & SUVs", "Moving & Cargo", "Boats", "Pro Drivers"].map((pill, i) => (
+                          <span
+                            key={pill}
+                            className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold ${
+                              i === 0
+                                ? "bg-white text-[#041B4D]"
+                                : "bg-white/12 text-white/80"
+                            }`}
+                          >
+                            {pill}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-3 font-display text-base font-bold leading-snug text-white sm:text-lg">
+                        {isSw
+                          ? "Rangi Zako, Nembo Yako, Bila Magari ya Washindani."
+                          : "Your Logo, Your Colors, Zero Competitor Listings."}
+                      </p>
+                      <p className="mt-1 text-[11px] text-blue-100/80">
+                        {isSw
+                          ? "Inajumuisha utafutaji wa njia, mikataba ya kidijitali na malipo ya M-Pesa."
+                          : "Includes AI Website Builder, Route Finder, Customer Portal & QR Receipts."}
+                      </p>
+                    </div>
+
+                    {/* Mock Showroom Cards Row */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+                        <div className="flex items-center justify-between text-[10px] text-slate-400">
+                          <span className="inline-flex items-center gap-1 font-semibold text-blue-300">
+                            <Car className="h-3.5 w-3.5" /> Land Cruiser Prado TX
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 font-bold text-amber-300">
+                            <Star className="h-3 w-3 fill-current" /> 4.9
+                          </span>
+                        </div>
+                        <div className="mt-2.5 flex items-end justify-between">
+                          <div>
+                            <p className="text-[10px] text-slate-400">Daily / Hourly / KM</p>
+                            <p className="font-display text-sm font-bold text-white">TZS 220,000/day</p>
+                          </div>
+                          <span className="rounded-lg bg-blue-500/20 px-2.5 py-1 text-[10px] font-bold text-blue-300">
+                            Synced ✓
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] p-3.5">
+                        <div className="flex items-center justify-between text-[10px]">
+                          <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
+                            <QrCode className="h-3.5 w-3.5" /> Official QR Receipt
+                          </span>
+                          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] text-emerald-200">
+                            SHA-256
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[11px] font-semibold text-white">
+                          Direct M-Pesa / Corporate LPO
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-slate-300">
+                          Dual OTP E-Signed Contract + Handover PIN
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Two Operating Modes */}
-      <section className="mx-auto max-w-full px-4 py-14 sm:px-8 lg:px-12">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
-            {isSw ? "Njia Mbili za Kufanya Biashara" : "Two Flexible Operating Modes"}
+      {/* 2. Interactive Industry Verticals Switcher */}
+      <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 2xl:px-16">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+            {isSw ? "Sekta Tunazohudumia" : "Tailored For Every Mobility Business"}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
             {isSw
-              ? "Uza kwenye Marketplace, Tovuti Yako Binafsi, au Vyote Viwili."
-              : "Sell on the Marketplace, Your Own Branded Site, or Both."}
+              ? "Mfumo Mmoja kwa Magari, Utalii, Hoteli na Mizigo"
+              : "Purpose-Built Workflows Across Four Core Verticals"}
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-[#111113]">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-              <Globe className="h-3.5 w-3.5" /> Mode 1 · Marketplace Exposure
-            </span>
-            <h3 className="mt-3 font-display text-xl font-bold">
-              {isSw ? "MyRydeLink Public Marketplace" : "MyRydeLink Public Marketplace"}
-            </h3>
-            <p className="mt-2 text-sm text-neutral-600 dark:text-zinc-400">
-              {isSw
-                ? "Pata wateja wapya kutoka Dar es Salaam, Arusha, Zanzibar, Dodoma, Mwanza na mikoa yote 27 kupitia tovuti na app ya simu."
-                : "Get discovered by verified renters, tourists, and corporate clients searching across all 27 regions on Web & Mobile."}
-            </p>
-            <ul className="mt-4 space-y-2 text-xs text-neutral-600 dark:text-zinc-300">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Instant visibility on Web, iOS &amp; Android</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Verified NIDA &amp; licence screening on renters</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Toggle opt-in / opt-out anytime per business</li>
-            </ul>
-          </div>
-
-          <div className="rounded-3xl border border-neutral-200 bg-[#0A0A0A] p-6 text-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-[11px] font-bold text-blue-300">
-              <Building2 className="h-3.5 w-3.5" /> Mode 2 · Independent White-Label
-            </span>
-            <h3 className="mt-3 font-display text-xl font-bold">
-              {isSw ? "Tovuti & Mfumo Wako Binafsi" : "Independent White-Label Business Platform"}
-            </h3>
-            <p className="mt-2 text-sm text-zinc-300">
-              {isSw
-                ? "Tumia miundombinu ya MyRydeLink kuendesha biashara yako binafsi chini ya jina lako, rangi zako na timu yako — bila kuonyesha magari ya washindani."
-                : "Run your own branded booking storefront under your logo, colors, and domain — zero competitor listings, 100% synced inventory."}
-            </p>
-            <ul className="mt-4 space-y-2 text-xs text-zinc-200">
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400" /> Dedicated storefront link (/b/your-business) &amp; custom domain support</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400" /> Embeddable booking widget &amp; Partner REST API</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-blue-400" /> Strict tenant isolation for vehicles, clients &amp; reports</li>
-            </ul>
-          </div>
+        {/* Touch-Scrollable Industry Tabs */}
+        <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+          {verticals.map((v, idx) => {
+            const Icon = v.icon;
+            const active = activeVertical === idx;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setActiveVertical(idx)}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
+                  active
+                    ? "border-[#0068FF] bg-[#0068FF] text-white shadow-md shadow-blue-600/20"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-zinc-800 dark:bg-[#0E121B] dark:text-zinc-300"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                <span>{v.shortLabel}</span>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Active Industry Split Showcase Card */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentVertical.id}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className="mt-5 grid grid-cols-1 gap-6 rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-[#0E121B] sm:p-8 lg:grid-cols-12"
+          >
+            <div className="space-y-4 lg:col-span-7">
+              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-[11px] font-bold text-[#0068FF] dark:text-blue-300">
+                <CurrentVerticalIcon className="h-3.5 w-3.5" />
+                <span>{currentVertical.badge}</span>
+              </div>
+              <h3 className="font-display text-xl font-bold sm:text-2xl">
+                {currentVertical.title}
+              </h3>
+              <p className="text-xs leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-sm">
+                {currentVertical.desc}
+              </p>
+
+              <ul className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
+                {currentVertical.highlights.map((pt) => (
+                  <li
+                    key={pt}
+                    className="flex items-start gap-2 rounded-2xl bg-neutral-50 p-3 text-xs font-medium text-neutral-700 dark:bg-zinc-900/80 dark:text-zinc-200"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-col justify-between gap-5 rounded-3xl bg-gradient-to-br from-[#061229] to-[#0B2559] p-6 text-white lg:col-span-5">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300">
+                  {isSw ? "Faida ya Mfumo" : "Operational Advantage"}
+                </p>
+                <p className="mt-3 font-display text-4xl font-black tracking-tight text-white">
+                  {currentVertical.metricValue}
+                </p>
+                <p className="mt-1 text-xs text-blue-100/85">{currentVertical.metricLabel}</p>
+
+                <div className="mt-6 rounded-2xl border border-white/15 bg-white/[0.06] p-3.5 text-xs">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-200">
+                    {isSw ? "Mfano wa Kiungo cha Tovuti Yako" : "Example Branded Storefront URL"}
+                  </p>
+                  <p className="mt-1 truncate font-mono text-xs font-bold text-white">
+                    myrydelink.com/b/{currentVertical.sampleSlug}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/auth?mode=register"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 py-3 text-xs font-bold text-[#050B18] transition-transform hover:scale-[1.02]"
+                >
+                  <span>{isSw ? "Anza na Sekta Hii" : "Start With This Setup"}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </section>
 
-      {/* B2B Verticals */}
-      <section className="border-y border-neutral-200/80 bg-white py-14 dark:border-zinc-800 dark:bg-[#0B0B0E]">
-        <div className="mx-auto max-w-full px-4 sm:px-8 lg:px-12">
-          <div className="mb-8 max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
-              {isSw ? "Sekta Tunazohudumia" : "Built For Every Mobility Partner"}
+      {/* 3. Two Flexible Operating Modes (Marketplace + Private White-Label) */}
+      <section className="border-y border-neutral-200/80 bg-white py-12 dark:border-zinc-800/80 dark:bg-[#0A0D15] sm:py-16">
+        <div className="mx-auto w-full max-w-full px-4 sm:px-8 lg:px-12 2xl:px-16">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+              {isSw ? "Njia Mbili za Usambazaji" : "Dual Distribution Architecture"}
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {isSw ? "Suluhisho Maalum kwa Kila Aina ya Biashara" : "Tailored Solutions Across East Africa"}
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+              {isSw
+                ? "Uza Kwenye Marketplace, Tovuti Yako Binafsi, au Vyote kwa Pamoja."
+                : "Sell on the Public Marketplace, Your Private Branded Site, or Both."}
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {verticals.map((v) => {
-              const Icon = v.icon;
-              return (
-                <div
-                  key={v.title}
-                  className="rounded-3xl border border-neutral-200 bg-neutral-50/70 p-6 dark:border-zinc-800 dark:bg-zinc-900/50"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="mt-4 font-display text-lg font-bold">{v.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">{v.desc}</p>
-                  <ul className="mt-4 space-y-1.5 text-xs font-medium">
-                    {v.points.map((pt) => (
-                      <li key={pt} className="flex items-center gap-2 text-neutral-700 dark:text-zinc-300">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+          <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {/* Mode 1 */}
+            <div className="flex flex-col justify-between rounded-3xl border border-neutral-200 bg-[#F8FAFC] p-6 dark:border-zinc-800 dark:bg-[#101521] sm:p-8">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                  <Globe className="h-3.5 w-3.5" /> Mode 01 · Public Marketplace
+                </span>
+                <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">
+                  {isSw ? "Soko Kuu la MyRydeLink (Web & App)" : "MyRydeLink Public Marketplace"}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400 sm:text-sm">
+                  {isSw
+                    ? "Pata wateja wapya wanaotafuta magari, malori ya mizigo, boti na madereva kwenye mikoa yote 27 kupitia tovuti na app ya simu."
+                    : "Tap into organic demand from verified renters, tourists, and corporate teams searching across all 27 regions on Web, iOS & Android."}
+                </p>
+                <ul className="mt-5 space-y-2.5 text-xs font-medium text-neutral-700 dark:text-zinc-300">
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>Instant nationwide discovery across Web &amp; Mobile App</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>Automated NIDA &amp; driving licence KYC verification</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>1-click opt-in or opt-out toggle anytime from your dashboard</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Mode 2 */}
+            <div className="flex flex-col justify-between rounded-3xl border border-blue-500/30 bg-gradient-to-br from-[#050C1D] via-[#081738] to-[#061024] p-6 text-white shadow-lg sm:p-8">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-[11px] font-bold text-blue-300">
+                  <Building2 className="h-3.5 w-3.5" /> Mode 02 · White-Label Storefront
+                </span>
+                <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">
+                  {isSw ? "Tovuti & Mfumo Wako Binafsi wa Kampuni" : "Independent White-Label Brand Website"}
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  {isSw
+                    ? "Endesha tovuti yako binafsi chini ya nembo yako, rangi zako na kikoa chako—bila kuonyesha magari ya washindani wako."
+                    : "Operate your own standalone booking website under your logo, brand palette, and domain—zero competitor listings and full customer portal."}
+                </p>
+                <ul className="mt-5 space-y-2.5 text-xs font-medium text-slate-200">
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <span>Custom templates, AI copy generator, Route Finder &amp; custom CTAs</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <span>Dedicated `/b/your-slug/portal` customer dashboard &amp; branded auth</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <span>Embeddable iframe booking widget &amp; scoped REST API keys</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Core Platform Capabilities */}
-      <section className="mx-auto max-w-full px-4 py-14 sm:px-8 lg:px-12">
-        <div className="mb-8 max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
-            {isSw ? "Uwezo wa Mfumo" : "Platform Capabilities"}
+      {/* 4. 4-Step Launch Pipeline */}
+      <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 2xl:px-16">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+            {isSw ? "Jinsi ya Kuanza" : "Fast Onboarding"}
           </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-            {isSw ? "Kila Kitu Unachohitaji Kukuza Biashara Yako" : "Everything Required to Scale Operations"}
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            {isSw
+              ? "Hatua 4 za Kuzindua Tovuti ya Biashara Yako"
+              : "Go Live With Your B2B Website in 4 Steps"}
+          </h2>
+        </div>
+
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {launchSteps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.step}
+                className="relative flex flex-col justify-between rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#0E121B]"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0068FF]/10 text-[#0068FF] dark:bg-blue-500/15 dark:text-blue-300">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-xs font-bold text-neutral-400">
+                      STEP {s.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-base font-bold">{s.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                    {s.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 5. Core Enterprise Capabilities Bento */}
+      <section className="mx-auto w-full max-w-full px-4 pb-16 sm:px-8 lg:px-12 2xl:px-16">
+        <div className="mb-8 max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+            {isSw ? "Miundombinu ya Kiwango cha Juu" : "Enterprise-Grade Stack"}
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+            {isSw
+              ? "Kila Kitu Unachohitaji Kuendesha Kampuni ya Usafiri"
+              : "Built to Scale Multi-Branch Mobility Operations"}
           </h2>
         </div>
 
@@ -284,41 +668,55 @@ export default function B2BServicesPage() {
             return (
               <div
                 key={c.title}
-                className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-[#111113]"
+                className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-[#0E121B]"
               >
-                <Icon className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                <h3 className="mt-3 font-display text-sm font-bold">{c.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">{c.desc}</p>
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 text-[#0068FF] dark:bg-zinc-900 dark:text-blue-400">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 font-display text-base font-bold">{c.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                  {c.desc}
+                </p>
               </div>
             );
           })}
         </div>
 
-        {/* Bottom CTA */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl border border-neutral-200 bg-white p-8 shadow-sm dark:border-zinc-800 dark:bg-[#111113] md:flex-row md:items-center">
-          <div>
-            <h3 className="font-display text-xl font-bold">
-              {isSw ? "Uko Tayari Kujiunga na Mtandao wa MyRydeLink B2B?" : "Ready to Power Your Fleet with MyRydeLink B2B?"}
-            </h3>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-zinc-400">
-              {isSw
-                ? "Fungua akaunti ya biashara bure au unganisha mfumo wako kupitia API leo."
-                : "Create your business workspace in minutes or integrate directly using our REST API."}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/auth?mode=register"
-              className="rounded-full bg-[#0A0A0A] px-5 py-2.5 text-xs font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
-            >
-              {isSw ? "Anza Sasa" : "Get Started Free"}
-            </Link>
-            <Link
-              href="/developers"
-              className="rounded-full border border-neutral-300 px-5 py-2.5 text-xs font-semibold dark:border-zinc-700"
-            >
-              {isSw ? "Nyaraka za API →" : "View API Docs →"}
-            </Link>
+        {/* High-Contrast Responsive Enterprise CTA */}
+        <div className="mt-12 overflow-hidden rounded-3xl bg-gradient-to-r from-[#050C1D] via-[#091E47] to-[#0058D6] p-7 text-white shadow-xl sm:p-10">
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-200">
+                <Smartphone className="h-3.5 w-3.5" /> Web + Mobile + White-Label + API
+              </span>
+              <h3 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
+                {isSw
+                  ? "Uko Tayari Kujenga Tovuti ya Biashara Yako kwenye MyRydeLink?"
+                  : "Ready to Launch Your Branded B2B Mobility Website?"}
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-blue-100/85 sm:text-sm">
+                {isSw
+                  ? "Fungua akaunti ya mmiliki bure, sanifu tovuti yako ndani ya Owner Studio → Website Builder, na uanze kupokea uhifadhi leo."
+                  : "Open your Owner Studio workspace for free, customize your site in the Website Builder, and start accepting direct reservations today."}
+              </p>
+            </div>
+
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+              <Link
+                href="/auth?mode=register"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-xs font-bold text-[#050B18] shadow-md transition-transform hover:scale-[1.02] sm:rounded-full"
+              >
+                <span>{isSw ? "Fungua Akaunti Sasa" : "Create Business Account"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/developers"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-5 py-3.5 text-xs font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:rounded-full"
+              >
+                <Code2 className="h-4 w-4" />
+                <span>{isSw ? "Tazama API Docs" : "Explore API Docs"}</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>

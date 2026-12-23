@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { apiFetch, ConversationSummary, resolveMediaUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useCurrency } from "@/lib/currency";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
@@ -334,14 +335,8 @@ function DriverPortalInner() {
   const renderSidebar = () => (
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
-        <div className="flex items-center gap-2.5 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0A0A0A] font-display text-sm font-bold text-white dark:bg-white dark:text-[#0A0A0A]">
-            R
-          </span>
-          <div className="leading-tight">
-            <p className="font-display text-sm font-bold tracking-tight">MyRydeLink</p>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Pro Driver</p>
-          </div>
+        <div className="flex items-center px-1">
+          <BrandLogo size="sm" subtitle="Pro Driver" />
         </div>
 
         <nav className="space-y-1">

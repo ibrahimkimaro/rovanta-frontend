@@ -28,7 +28,7 @@ export default function WhiteLabelAuthPage() {
   const slug = String(params?.slug || "");
   const initialMode = searchParams.get("mode") === "register" ? "register" : "login";
 
-  const { user, login, register, verifyAccount } = useAuth();
+  const { login, register, verifyAccount } = useAuth();
 
   const [loadingBiz, setLoadingBiz] = useState(true);
   const [business, setBusiness] = useState<BusinessProfile | null>(null);
@@ -54,11 +54,8 @@ export default function WhiteLabelAuthPage() {
       .finally(() => setLoadingBiz(false));
   }, [slug]);
 
-  useEffect(() => {
-    if (user && slug) {
-      router.replace(`/b/${slug}`);
-    }
-  }, [user, slug, router]);
+  // Note: Do NOT auto-bounce away when user explicitly clicks Sign In;
+  // show a clean "Continue to Customer Portal" or "Sign Out / Switch Account" choice instead.
 
   if (loadingBiz) {
     return (
@@ -84,12 +81,13 @@ export default function WhiteLabelAuthPage() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await login(email.trim(), password, true);
+      // Independent B2B storefront session: do not persist remember-me cookie
+      const res = await login(email.trim(), password, false);
       if ("requires_verification" in res && res.requires_verification) {
         setOtpNotice(`Enter the 6-digit code sent to ${email.trim()}.`);
         setMode("otp");
       } else {
-        router.replace(`/b/${slug}`);
+        router.replace(`/b/${slug}/portal`);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid email or password");
@@ -133,8 +131,8 @@ export default function WhiteLabelAuthPage() {
     setSubmitting(true);
     setError(null);
     try {
-      await verifyAccount(email.trim(), otpCode.trim(), true);
-      router.replace(`/b/${slug}`);
+      await verifyAccount(email.trim(), otpCode.trim(), false);
+      router.replace(`/b/${slug}/portal`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Invalid or expired verification code");
     } finally {
@@ -143,11 +141,52 @@ export default function WhiteLabelAuthPage() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-[#FAFAFA] dark:bg-[#09090B] lg:grid-cols-12">
-      {/* Left Branded Showcase Panel */}
+    <div className="flex min-h-screen flex-col bg-[#F6F8FB] dark:bg-[#07090F] lg:grid lg:grid-cols-12">
+      {/* Responsive Mobile & Tablet Branded Header Banner */}
+      <div
+        className="px-4 py-5 text-white lg:hidden"
+        style={{
+          backgroundColor: primary,
+          backgroundImage: `radial-gradient(circle at 85% 20%, ${accent}55 0%, transparent 55%), linear-gradient(135deg, ${primary} 0%, #050914 100%)`,
+        }}
+      >
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {logoSrc ? (
+              <img
+                src={logoSrc}
+                alt={bizName}
+                className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-1"
+              />
+            ) : (
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white"
+                style={{ backgroundColor: accent }}
+              >
+                {bizName.charAt(0).toUpperCase()}
+              </span>
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-bold">{bizName}</p>
+              <p className="truncate text-[11px] text-white/75">{business?.city || "Tanzania"}</p>
+            </div>
+          </div>
+          <Link
+            href={`/b/${slug}`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur-sm"
+          >
+            <ArrowLeft className="h-3 w-3" /> Storefront
+          </Link>
+        </div>
+      </div>
+
+      {/* Left Branded Showcase Panel (Desktop) */}
       <div
         className="hidden flex-col justify-between p-10 text-white lg:col-span-5 lg:flex"
-        style={{ backgroundColor: primary }}
+        style={{
+          backgroundColor: primary,
+          backgroundImage: `radial-gradient(circle at 82% 18%, ${accent}55 0%, transparent 50%), linear-gradient(135deg, ${primary} 0%, #050914 100%)`,
+        }}
       >
         <div>
           <Link
@@ -197,13 +236,12 @@ export default function WhiteLabelAuthPage() {
       </div>
 
       {/* Right Clean Auth Form Card */}
-      <div className="flex items-center justify-center p-5 sm:p-10 lg:col-span-7">
-        <div className="w-full max-w-md rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-[#111113] sm:p-8">
-          <div className="mb-5 flex items-center justify-between lg:hidden">
-            <Link href={`/b/${slug}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500">
-              <ArrowLeft className="h-3.5 w-3.5" /> {bizName}
-            </Link>
-          </div>
+      <div className="flex flex-1 items-center justify-center p-4 sm:p-8 lg:col-span-7 lg:p-10">
+        <div className="w-full max-w-md rounded-3xl border border-neutral-200/90 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-[#0F131D] sm:p-8">
+
+          <p className="mb-3 text-[11px] text-neutral-500 dark:text-zinc-400">
+            Sign in with your <strong>{bizName}</strong> or <strong>MyRydeLink</strong> credentials, or create a new customer account.
+          </p>
 
           {/* Sign In / Create Account Switcher */}
           {mode !== "otp" && (

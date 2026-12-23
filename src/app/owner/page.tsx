@@ -126,9 +126,9 @@ function OwnerPortalInner() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({
-    business_team: true,
-    finance: true,
-    workspace: true,
+    business_team: false,
+    finance: false,
+    workspace: false,
   });
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -647,9 +647,9 @@ function OwnerPortalInner() {
                 key={item.id}
                 type="button"
                 onClick={() => switchTab(item.id)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all cursor-pointer ${
                   active
-                    ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
+                    ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                 }`}
               >
@@ -661,9 +661,9 @@ function OwnerPortalInner() {
                   <span
                     className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums ${
                       item.id === "messages"
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-emerald-500 text-white"
                         : active
-                        ? "bg-white/20 text-white dark:bg-black/15 dark:text-[#0A0A0A]"
+                        ? "bg-white/25 text-white"
                         : "bg-neutral-200 text-neutral-700 dark:bg-zinc-800 dark:text-zinc-300"
                     }`}
                   >
@@ -675,43 +675,72 @@ function OwnerPortalInner() {
           })}
         </div>
 
-        {/* Collapsible Categories */}
-        <div className="space-y-4">
+        {/* Collapsible Submenu Categories (Closed by default, Gradient Active State) */}
+        <div className="space-y-2.5">
           {navCategories.map((cat) => {
             const open = !!expandedCats[cat.id];
+            const hasActiveChild = cat.items.some((item) => item.id === tab);
             return (
-              <div key={cat.id}>
+              <div key={cat.id} className="rounded-xl">
                 <button
                   type="button"
                   onClick={() => setExpandedCats((p) => ({ ...p, [cat.id]: !p[cat.id] }))}
-                  className="flex w-full items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 hover:text-[#0A0A0A] dark:hover:text-white cursor-pointer"
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    hasActiveChild
+                      ? "bg-gradient-to-r from-[#001B44]/10 to-[#007BFF]/15 text-[#00449E] dark:from-[#001B44]/40 dark:to-[#007BFF]/25 dark:text-[#66B2FF]"
+                      : "text-neutral-500 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                  }`}
                 >
-                  <span>{cat.label}</span>
-                  <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "" : "-rotate-90"}`} />
+                  <span className="flex items-center gap-2">
+                    {hasActiveChild && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#001B44] to-[#007BFF]" />
+                    )}
+                    <span>{cat.label}</span>
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? "rotate-0" : "-rotate-90"}`}
+                  />
                 </button>
-                {open && (
-                  <div className="mt-1 space-y-1">
-                    {cat.items.map((item) => {
-                      const Icon = item.icon;
-                      const active = tab === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => switchTab(item.id)}
-                          className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                            active
-                              ? "bg-[#0A0A0A] font-semibold text-white dark:bg-white dark:text-[#0A0A0A]"
-                              : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0" />
-                          <span>{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: "easeInOut" }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-1 ml-2 space-y-1 border-l border-neutral-200/80 pl-2 dark:border-zinc-800">
+                        {cat.items.map((item) => {
+                          const Icon = item.icon;
+                          const active = tab === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => switchTab(item.id)}
+                              className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+                                active
+                                  ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
+                                  : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                              }`}
+                            >
+                              {active && (
+                                <motion.span
+                                  layoutId="owner-submenu-active-bar"
+                                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                                  className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-white/90"
+                                />
+                              )}
+                              <Icon className="h-3.5 w-3.5 shrink-0" />
+                              <span>{item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
@@ -1680,7 +1709,7 @@ function OwnerPortalInner() {
               className="rv-surface relative flex h-full w-80 max-w-[85vw] flex-col border-r"
             >
               <div className="flex h-16 items-center justify-between border-b border-neutral-200 px-4 dark:border-zinc-800">
-                <span className="font-display text-sm font-bold">MyRydeLink · Owner</span>
+                <BrandLogo size="sm" badge="Owner" />
                 <button type="button" onClick={() => setDrawerOpen(false)} className="rounded-lg p-1.5 cursor-pointer">
                   <X className="h-4 w-4" />
                 </button>

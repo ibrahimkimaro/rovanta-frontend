@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Building2,
   Calendar,
@@ -81,6 +81,8 @@ export function BusinessWorkspacePanel({
   const [loading, setLoading] = useState(true);
   const [businesses, setBusinesses] = useState<BusinessProfile[]>([]);
   const [selectedId, setSelectedId] = useState<string>("");
+  const selectedIdRef = useRef<string>("");
+  selectedIdRef.current = selectedId;
   const [activeBiz, setActiveBiz] = useState<BusinessProfile | null>(null);
   const [staff, setStaff] = useState<BusinessStaffMember[]>([]);
   const [availabilityMap, setAvailabilityMap] = useState<Record<string, VehicleAvailabilityResponse>>({});
@@ -88,6 +90,7 @@ export function BusinessWorkspacePanel({
 
   // Edit business form
   const [name, setName] = useState("");
+  const [slugHandle, setSlugHandle] = useState("");
   const [category, setCategory] = useState("vehicle_rental");
   const [city, setCity] = useState("Dar es Salaam");
   const [contactEmail, setContactEmail] = useState("");
@@ -114,6 +117,7 @@ export function BusinessWorkspacePanel({
 
   const hydrateForm = (biz: BusinessProfile) => {
     setName(biz.name || "");
+    setSlugHandle((biz.slug || "").replace(/-[23456789abcdefghjkmnpqrstuvwxyz]{6,8}$/, ""));
     setCategory(biz.category || "vehicle_rental");
     setCity(biz.city || "Dar es Salaam");
     setContactEmail(biz.contact_email || "");
@@ -152,7 +156,11 @@ export function BusinessWorkspacePanel({
       const res = await apiFetch<{ businesses: BusinessProfile[] }>("/api/businesses/me", {}, token);
       const list = res.businesses || [];
       setBusinesses(list);
-      const targetId = selectedId && list.some((b) => b.id === selectedId) ? selectedId : list[0]?.id || "";
+      const currentSelected = selectedIdRef.current;
+      const targetId =
+        currentSelected && list.some((b) => b.id === currentSelected)
+          ? currentSelected
+          : list[0]?.id || "";
       setSelectedId(targetId);
       if (targetId) {
         await loadBusinessDetail(targetId);
@@ -162,7 +170,7 @@ export function BusinessWorkspacePanel({
     } finally {
       setLoading(false);
     }
-  }, [token, selectedId, loadBusinessDetail]);
+  }, [token, loadBusinessDetail]);
 
   useEffect(() => {
     loadBusinesses();
@@ -202,6 +210,7 @@ export function BusinessWorkspacePanel({
           method: "PATCH",
           body: JSON.stringify({
             name: name.trim(),
+            slug: slugHandle.trim() || name.trim(),
             category,
             city,
             contact_email: contactEmail.trim() || null,
@@ -217,6 +226,7 @@ export function BusinessWorkspacePanel({
         token
       );
       setActiveBiz((prev) => ({ ...updated, analytics: prev?.analytics }));
+      hydrateForm(updated);
       setBusinesses((prev) => prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)));
       onNotify("Business tenant profile & distribution settings saved");
     } catch (err) {
@@ -471,13 +481,44 @@ export function BusinessWorkspacePanel({
         <form onSubmit={handleSaveBusiness} className="rv-surface space-y-5 rounded-2xl border p-5 shadow-sm sm:p-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="text-xs font-medium text-neutral-500">
-              Business Name
+              Company / Brand Name (Public Storefront Title)
               <input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setSlugHandle(
+                    e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "-")
+                      .replace(/^-+|-+$/g, "")
+                  );
+                }}
                 required
+                placeholder="e.g. Safari Wheels Tanzania"
                 className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
               />
+            </label>
+            <label className="text-xs font-medium text-neutral-500">
+              Secure Company URL Handle (Personal Identity Hidden)
+              <div className="mt-1 flex items-center rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                <span className="font-mono text-xs text-neutral-400">/b/</span>
+                <input
+                  value={slugHandle}
+                  onChange={(e) =>
+                    setSlugHandle(
+                      e.target.value
+                        .toLowerCase()
+                        .replace(/[^a-z0-9-]+/g, "-")
+                        .replace(/^-+/g, "")
+                    )
+                  }
+                  placeholder="safari-wheels-tz"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-sm font-semibold text-[#0A0A0A] outline-none dark:text-white"
+                />
+                <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                  +{activeBiz.slug.split("-").pop()}
+                </span>
+              </div>
             </label>
             <label className="text-xs font-medium text-neutral-500">
               Business Category
