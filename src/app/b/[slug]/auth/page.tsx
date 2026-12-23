@@ -118,9 +118,7 @@ export default function WhiteLabelAuthPage() {
         preferred_language: "en",
       });
       setOtpNotice(
-        challenge.dev_verification_code
-          ? `Verification code: ${challenge.dev_verification_code}`
-          : `We sent a 6-digit verification code to ${email.trim()}.`
+        challenge.message || `We sent a 6-digit verification code to ${email.trim()}.`
       );
       setMode("otp");
     } catch (err) {
