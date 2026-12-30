@@ -98,7 +98,7 @@ export function BusinessApiKeysTab({ business, onNotify }: BusinessApiKeysTabPro
       <div className="rv-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-xs">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold">
-            <KeyRound className="h-4 w-4 text-blue-500" /> Scoped Business Partner API Keys
+            <KeyRound className="h-4 w-4 text-[#D97706]" /> Scoped Business Partner API Keys
           </p>
           <p className="mt-0.5 text-[11px] text-neutral-500">
             Keys are SHA-256 hashed at rest and strictly isolated to <strong>{business.name}</strong>.

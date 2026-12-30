@@ -208,17 +208,23 @@ export default function DevelopersApiPage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                href="/auth?mode=register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-xs font-semibold text-white hover:opacity-90 dark:bg-white dark:text-[#0A0A0A]"
+                href="/developers/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-6 py-3 text-xs font-bold text-white shadow-md shadow-amber-700/20 hover:brightness-110"
               >
-                {isSw ? "Omba Ufunguo wa API" : "Request Partner API Access"}
+                {isSw ? "Fungua Dashibodi ya API" : "Open Developer Portal"}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/b2b"
-                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-3 text-xs font-semibold hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-white"
+                href="/developers/register"
+                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-3 text-xs font-semibold hover:border-amber-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-amber-400"
               >
-                {isSw ? "Tazama Huduma za B2B" : "Explore B2B Solutions"}
+                {isSw ? "Sajili Shirika la API" : "Register Developer Org"}
+              </Link>
+              <Link
+                href="/developers/plans"
+                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 py-3 text-xs font-semibold hover:border-amber-500 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-amber-400"
+              >
+                {isSw ? "Mipango ya API" : "API Plans & Sandbox"}
               </Link>
             </div>
           </motion.div>
@@ -236,7 +242,7 @@ export default function DevelopersApiPage() {
                   key={item.title}
                   className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-900/50"
                 >
-                  <Icon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                  <Icon className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   <p className="mt-2 font-display text-xs font-bold">{item.title}</p>
                   <p className="mt-1 text-[11px] text-neutral-500 dark:text-zinc-400">{item.desc}</p>
                 </div>

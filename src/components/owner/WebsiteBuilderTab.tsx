@@ -103,7 +103,7 @@ const TEMPLATES = [
 const COLOR_SWATCHES = [
   { label: "RideFlare Signature", primary: "#141618", accent: "#E84D25" },
   { label: "Obsidian", primary: "#0A0A0A", accent: "#2563EB" },
-  { label: "RideFlare Navy", primary: "#001B44", accent: "#007BFF" },
+  { label: "RideFlare Gold", primary: "#0A0A0A", accent: "#D97706" },
   { label: "Emerald", primary: "#064E3B", accent: "#10B981" },
   { label: "Safari Amber", primary: "#1C1917", accent: "#D97706" },
   { label: "Royal Indigo", primary: "#1E1B4B", accent: "#6366F1" },
@@ -120,8 +120,8 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
   const raw = (business.website_config || {}) as Partial<WebsiteConfig>;
 
   const [template, setTemplate] = useState<WebsiteConfig["template"]>(raw.template || "executive");
-  const [primaryColor, setPrimaryColor] = useState(raw.primaryColor || "#001B44");
-  const [accentColor, setAccentColor] = useState(raw.accentColor || "#007BFF");
+  const [primaryColor, setPrimaryColor] = useState(raw.primaryColor || "#0A0A0A");
+  const [accentColor, setAccentColor] = useState(raw.accentColor || "#D97706");
   const [heroTitle, setHeroTitle] = useState(
     raw.heroTitle || `Book Directly with ${business.name}`
   );
@@ -197,8 +197,8 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
   useEffect(() => {
     const cfg = (business.website_config || {}) as Partial<WebsiteConfig>;
     setTemplate(cfg.template || "executive");
-    setPrimaryColor(cfg.primaryColor || "#001B44");
-    setAccentColor(cfg.accentColor || "#007BFF");
+    setPrimaryColor(cfg.primaryColor || "#0A0A0A");
+    setAccentColor(cfg.accentColor || "#D97706");
     setHeroTitle(cfg.heroTitle || `Book Directly with ${business.name}`);
     setHeroSubtitle(
       cfg.heroSubtitle ||
@@ -525,7 +525,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
               type="button"
               onClick={() => handleUpdateCompanyUrl(true)}
               disabled={updatingSlug}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0068FF] px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               {updatingSlug ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -545,10 +545,10 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
       )}
 
       {/* AI Website Generator Card — 70,000 TZS One-Time Per Website */}
-      <div className="rv-surface rounded-2xl border border-blue-500/30 bg-gradient-to-br from-blue-50/70 via-white to-emerald-50/40 p-5 shadow-sm dark:border-blue-500/30 dark:from-blue-950/25 dark:via-[#111113] dark:to-emerald-950/20">
+      <div className="rv-surface rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-50/70 via-white to-orange-50/40 p-5 shadow-sm dark:border-amber-500/30 dark:from-amber-950/25 dark:via-[#111113] dark:to-orange-950/20">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#C83D19] dark:text-amber-400">
               <Wand2 className="h-3.5 w-3.5" /> AI Full-Website Generator · 1-Week Single Website Plan
             </p>
             <h3 className="mt-1 font-display text-base font-bold">
@@ -593,7 +593,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
               type="button"
               onClick={handleUnlockAi}
               disabled={unlockingAi}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
             >
               {unlockingAi ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
               Pay TZS 70,000 &amp; Unlock AI
@@ -611,7 +611,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                   key={preset}
                   type="button"
                   onClick={() => setAiPrompt(preset)}
-                  className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[10px] font-medium text-neutral-600 hover:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 cursor-pointer"
+                  className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[10px] font-medium text-neutral-600 hover:border-amber-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300 cursor-pointer"
                 >
                   + {preset.slice(0, 48)}…
                 </button>
@@ -629,7 +629,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                 type="button"
                 onClick={handleGenerateAi}
                 disabled={generatingAi}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer sm:self-stretch"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-110 disabled:opacity-50 cursor-pointer sm:self-stretch"
               >
                 {generatingAi ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                 {generatingAi ? "Generating..." : "Generate Website"}
@@ -644,7 +644,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
         <form onSubmit={handleSave} className="rv-surface space-y-5 rounded-2xl border p-5 shadow-sm lg:col-span-7">
           <div>
             <p className="flex items-center gap-1.5 text-xs font-bold">
-              <Sparkles className="h-3.5 w-3.5 text-blue-500" /> 1. Choose Website Template
+              <Sparkles className="h-3.5 w-3.5 text-[#D97706]" /> 1. Choose Website Template
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
               {TEMPLATES.map((tpl) => (
@@ -667,7 +667,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
 
           <div>
             <p className="flex items-center gap-1.5 text-xs font-bold">
-              <Palette className="h-3.5 w-3.5 text-blue-500" /> 2. Brand Colors
+              <Palette className="h-3.5 w-3.5 text-[#D97706]" /> 2. Brand Colors
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {COLOR_SWATCHES.map((sw) => (
@@ -1022,7 +1022,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                     }}
                     className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer ${
                       selected
-                        ? "border-[#007BFF] bg-gradient-to-r from-[#001B44]/10 to-[#007BFF]/10 dark:from-[#001B44]/40 dark:to-[#007BFF]/25"
+                        ? "border-amber-500 bg-gradient-to-r from-[#92400E]/10 to-[#F59E0B]/15 dark:from-[#92400E]/35 dark:to-[#F59E0B]/20"
                         : "border-neutral-200 bg-white hover:border-neutral-400 dark:border-zinc-700 dark:bg-zinc-950"
                     }`}
                   >
@@ -1030,7 +1030,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                       <span className="text-xs font-bold">{svc.label}</span>
                       <span
                         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                          selected ? "bg-[#007BFF] text-white" : "border border-neutral-300 dark:border-zinc-600"
+                          selected ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white" : "border border-neutral-300 dark:border-zinc-600"
                         }`}
                       >
                         {selected ? "✓" : ""}
@@ -1060,7 +1060,7 @@ export function WebsiteBuilderTab({ business, onUpdated, onNotify }: WebsiteBuil
                       }
                       className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         active
-                          ? "border-[#007BFF] bg-[#007BFF] text-white"
+                          ? "border-transparent bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs"
                           : "border-neutral-200 bg-white text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300"
                       }`}
                     >

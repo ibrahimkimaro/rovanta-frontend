@@ -129,7 +129,7 @@ export function BusinessAuthConfigTab({
     <div className="space-y-5">
       <div className="rv-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#C83D19] dark:text-amber-400">
             Branded Customer Sign-In &amp; Registration Page
           </p>
           <p className="mt-0.5 truncate font-mono text-xs font-bold">{authUrl}</p>
@@ -152,7 +152,7 @@ export function BusinessAuthConfigTab({
       <form onSubmit={handleSave} className="rv-surface space-y-5 rounded-2xl border p-5 shadow-sm sm:p-6">
         <div>
           <h3 className="flex items-center gap-1.5 font-display text-sm font-bold">
-            <UserPlus className="h-4 w-4 text-blue-500" /> 1. Customer Registration Rules
+            <UserPlus className="h-4 w-4 text-[#D97706]" /> 1. Customer Registration Rules
           </h3>
           <p className="mt-0.5 text-xs text-neutral-500">
             Customers register with Full Name, Email, Phone Number, and Password under your brand.
@@ -264,7 +264,7 @@ export function BusinessAuthConfigTab({
         {/* Auth Page Copy */}
         <div className="space-y-3">
           <h3 className="flex items-center gap-1.5 font-display text-sm font-bold">
-            <Lock className="h-4 w-4 text-blue-500" /> 3. Auth Page Copy &amp; Consent
+            <Lock className="h-4 w-4 text-[#D97706]" /> 3. Auth Page Copy &amp; Consent
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="text-xs font-medium text-neutral-500">

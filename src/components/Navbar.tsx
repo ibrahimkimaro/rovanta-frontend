@@ -36,6 +36,11 @@ interface MegaItem {
   desc: string;
   badge?: string;
   icon: React.ComponentType<{ className?: string }>;
+  iconBg: string;
+  hoverBorder: string;
+  hoverTitle: string;
+  badgeCls: string;
+  mobileIconCls: string;
 }
 
 export function Navbar() {
@@ -50,6 +55,22 @@ export function Navbar() {
 
   const isSw = lang === "sw";
 
+  const flareGoldStyle = {
+    iconBg: "bg-gradient-to-br from-[#E84D25] via-[#F26419] to-[#F59E0B] text-white shadow-xs shadow-[#E84D25]/20",
+    hoverBorder: "hover:border-neutral-300 dark:hover:border-zinc-700",
+    hoverTitle: "group-hover:text-[#C83D19] dark:group-hover:text-[#F59E0B]",
+    badgeCls: "bg-[#E84D25]/10 text-[#C83D19] dark:bg-[#F59E0B]/15 dark:text-[#FCD34D]",
+    mobileIconCls: "text-[#E84D25] dark:text-[#F59E0B]",
+  };
+
+  const metallicGoldStyle = {
+    iconBg: "bg-gradient-to-br from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs shadow-amber-700/20",
+    hoverBorder: "hover:border-neutral-300 dark:hover:border-zinc-700",
+    hoverTitle: "group-hover:text-amber-800 dark:group-hover:text-amber-400",
+    badgeCls: "bg-amber-600/10 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
+    mobileIconCls: "text-amber-700 dark:text-amber-400",
+  };
+
   const productItems: MegaItem[] = [
     {
       href: "/explore",
@@ -59,6 +80,7 @@ export function Navbar() {
         : "Verified cars, SUVs, vans & 4x4s across all 27 regions of Tanzania.",
       badge: isSw ? "Maarufu" : "Popular",
       icon: Car,
+      ...flareGoldStyle,
     },
     {
       href: "/hire-driver",
@@ -67,6 +89,7 @@ export function Navbar() {
         ? "Madereva waliokaguliwa kuendesha gari lako kwa saa, siku au safari za mikoani."
         : "Background-checked drivers for your own car — hourly, daily, or upcountry.",
       icon: UserCheck,
+      ...flareGoldStyle,
     },
     {
       href: "/explore?category=Pickup",
@@ -76,6 +99,7 @@ export function Navbar() {
         : "Book pickups & cargo trucks by hour or per-km for moving & deliveries.",
       badge: isSw ? "Mpya" : "New",
       icon: Truck,
+      ...flareGoldStyle,
     },
     {
       href: "/#mobile-app",
@@ -84,6 +108,7 @@ export function Navbar() {
         ? "Ramani ya moja kwa moja, simu za ndani, mikataba ya OTP na risiti za QR."
         : "Live route maps, in-app calls, OTP agreements & instant QR receipts.",
       icon: Smartphone,
+      ...flareGoldStyle,
     },
   ];
 
@@ -96,6 +121,7 @@ export function Navbar() {
         : "For rental companies, hotels, tour operators & corporates — white-label storefronts & staff RBAC.",
       badge: "B2B",
       icon: Building2,
+      ...metallicGoldStyle,
     },
     {
       href: "/developers",
@@ -105,6 +131,7 @@ export function Navbar() {
         : "REST API for live availability, pricing quotes, atomic bookings, HMAC webhooks & embed widget.",
       badge: "API",
       icon: Code2,
+      ...metallicGoldStyle,
     },
     {
       href: "/#how-it-works",
@@ -113,6 +140,7 @@ export function Navbar() {
         ? "Mikataba iliyosainiwa kwa OTP (SHA-256) na malipo salama ya M-Pesa, Airtel, Yas & HaloPesa."
         : "SHA-256 OTP-signed contracts with direct M-Pesa, Airtel, Yas & HaloPesa receipts.",
       icon: FileSignature,
+      ...metallicGoldStyle,
     },
     {
       href: "/contact",
@@ -121,6 +149,7 @@ export function Navbar() {
         ? "Ankara za LPO kwa mashirika, NGO na msaada wa haraka kupitia WhatsApp na simu."
         : "Corporate & NGO LPO billing plus dedicated WhatsApp and phone support.",
       icon: Headphones,
+      ...metallicGoldStyle,
     },
   ];
 
@@ -142,10 +171,10 @@ export function Navbar() {
     ? user.account_type === "admin"
       ? "/admin"
       : user.account_type === "driver"
-      ? "/driver"
-      : user.account_type === "business"
-      ? "/owner"
-      : "/renter"
+        ? "/driver"
+        : user.account_type === "business"
+          ? "/owner"
+          : "/renter"
     : "/auth";
 
   const activeItems = openMenu === "products" ? productItems : openMenu === "services" ? serviceItems : [];
@@ -177,17 +206,15 @@ export function Navbar() {
             onMouseEnter={() => handleOpenMenu("products")}
             onClick={() => setOpenMenu((prev) => (prev === "products" ? null : "products"))}
             aria-expanded={openMenu === "products"}
-            className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-              openMenu === "products"
-                ? "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
-                : "text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
-            }`}
+            className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${openMenu === "products"
+              ? "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
+              : "text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
+              }`}
           >
             <span>{isSw ? "Bidhaa Zetu" : "Products"}</span>
             <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "products" ? "rotate-180" : ""
-              }`}
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${openMenu === "products" ? "rotate-180" : ""
+                }`}
             />
           </button>
 
@@ -197,17 +224,15 @@ export function Navbar() {
             onMouseEnter={() => handleOpenMenu("services")}
             onClick={() => setOpenMenu((prev) => (prev === "services" ? null : "services"))}
             aria-expanded={openMenu === "services"}
-            className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-              openMenu === "services"
-                ? "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
-                : "text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
-            }`}
+            className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${openMenu === "services"
+              ? "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-white"
+              : "text-neutral-600 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
+              }`}
           >
             <span>{isSw ? "Huduma" : "Services"}</span>
             <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                openMenu === "services" ? "rotate-180" : ""
-              }`}
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${openMenu === "services" ? "rotate-180" : ""
+                }`}
             />
           </button>
 
@@ -246,11 +271,10 @@ export function Navbar() {
               <button
                 key={code}
                 onClick={() => setLang(code)}
-                className={`relative rounded-full px-2.5 py-1 uppercase transition-colors cursor-pointer ${
-                  lang === code
-                    ? "text-white dark:text-[#0A0A0A]"
-                    : "text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
-                }`}
+                className={`relative rounded-full px-2.5 py-1 uppercase transition-colors cursor-pointer ${lang === code
+                  ? "text-white dark:text-[#0A0A0A]"
+                  : "text-neutral-500 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:text-white"
+                  }`}
               >
                 {lang === code && (
                   <motion.span
@@ -283,11 +307,11 @@ export function Navbar() {
             {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
           </button>
 
-          {/* Auth / Dashboard Entry */}
+          {/* Auth / Dashboard Entry (Metallic Gold Gradient CTA) */}
           {user ? (
             <Link
               href={dashboardHref}
-              className="ml-1 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A]"
+              className="ml-1 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-amber-600/25 transition-all hover:brightness-110"
             >
               <LayoutDashboard className="h-3.5 w-3.5" />
               {t.nav.dashboard}
@@ -302,7 +326,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/auth?mode=register"
-                className="rounded-full bg-[#0A0A0A] px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A]"
+                className="rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-amber-600/25 transition-all hover:brightness-110"
               >
                 {t.nav.getStarted}
               </Link>
@@ -350,14 +374,20 @@ export function Navbar() {
             <div className="mx-auto max-w-6xl px-6 py-6">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600 dark:text-blue-400">
+                  <p
+                    className={`text-[10px] font-bold uppercase tracking-[0.18em] ${
+                      openMenu === "products"
+                        ? "text-[#E84D25] dark:text-[#F59E0B]"
+                        : "text-amber-700 dark:text-amber-400"
+                    }`}
+                  >
                     {openMenu === "products"
                       ? isSw
                         ? "Bidhaa za RideFlare"
                         : "RideFlare Products"
                       : isSw
-                      ? "Huduma za Biashara & Uaminifu"
-                      : "RideFlare Services & B2B"}
+                        ? "Huduma za Biashara & Uaminifu"
+                        : "RideFlare Services & B2B"}
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-500 dark:text-zinc-400">
                     {openMenu === "products"
@@ -365,8 +395,8 @@ export function Navbar() {
                         ? "Kila safari, chombo na dereva katika muunganiko mmoja."
                         : "Every ride, vehicle, and professional driver in one connection."
                       : isSw
-                      ? "Zana za kidijitali kwa wamiliki wa magari, makampuni na wasafiri."
-                      : "Digital mobility infrastructure for fleet owners, businesses & travelers."}
+                        ? "Zana za kidijitali kwa wamiliki wa magari, makampuni na wasafiri."
+                        : "Digital mobility infrastructure for fleet owners, businesses & travelers."}
                   </p>
                 </div>
                 <Link
@@ -379,8 +409,8 @@ export function Navbar() {
                       ? "Tazama Magari Yote"
                       : "Explore All Vehicles"
                     : isSw
-                    ? "Anza Biashara Yako"
-                    : "Launch Your Fleet"}
+                      ? "Anza Biashara Yako"
+                      : "Launch Your Fleet"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
@@ -393,18 +423,24 @@ export function Navbar() {
                       key={item.title}
                       href={item.href}
                       onClick={() => setOpenMenu(null)}
-                      className="group flex items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 transition-all hover:border-blue-500/50 hover:bg-white hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-blue-400/50 dark:hover:bg-zinc-900"
+                      className={`group flex items-start gap-3.5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 p-4 transition-all hover:bg-white hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:bg-zinc-900 ${item.hoverBorder}`}
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0A0A0A] text-white transition-transform duration-200 group-hover:scale-105 dark:bg-white dark:text-[#0A0A0A]">
+                      <span
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${item.iconBg}`}
+                      >
                         <Icon className="h-5 w-5" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <p className="font-display text-sm font-bold text-[#0A0A0A] group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400">
+                          <p
+                            className={`font-display text-sm font-bold text-[#0A0A0A] dark:text-white ${item.hoverTitle}`}
+                          >
                             {item.title}
                           </p>
                           {item.badge ? (
-                            <span className="rounded-full bg-blue-600/10 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:bg-blue-400/15 dark:text-blue-300">
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${item.badgeCls}`}
+                            >
                               {item.badge}
                             </span>
                           ) : null}
@@ -459,9 +495,8 @@ export function Navbar() {
                 >
                   <span>{isSw ? "Bidhaa Zetu" : "Products"}</span>
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
-                      mobileSection === "products" ? "rotate-180" : ""
-                    }`}
+                    className={`h-4 w-4 transition-transform ${mobileSection === "products" ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {mobileSection === "products" && (
@@ -475,7 +510,7 @@ export function Navbar() {
                           onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-zinc-900"
                         >
-                          <Icon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                          <Icon className={`h-4 w-4 ${item.mobileIconCls}`} />
                           <span>{item.title}</span>
                         </Link>
                       );
@@ -493,9 +528,8 @@ export function Navbar() {
                 >
                   <span>{isSw ? "Huduma" : "Services"}</span>
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
-                      mobileSection === "services" ? "rotate-180" : ""
-                    }`}
+                    className={`h-4 w-4 transition-transform ${mobileSection === "services" ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {mobileSection === "services" && (
@@ -509,7 +543,7 @@ export function Navbar() {
                           onClick={() => setMobileOpen(false)}
                           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium hover:bg-neutral-100 dark:hover:bg-zinc-900"
                         >
-                          <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                          <Icon className={`h-4 w-4 ${item.mobileIconCls}`} />
                           <span>{item.title}</span>
                         </Link>
                       );

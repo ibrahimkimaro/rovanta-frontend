@@ -197,16 +197,16 @@ export default function B2BServicesPage() {
   const CurrentVerticalIcon = currentVertical.icon;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F6F8FC] text-[#0B1220] dark:bg-[#06080F] dark:text-[#F8FAFC]">
+    <div className="min-h-screen overflow-x-hidden bg-[#FAFAFA] text-[#0A0A0A] dark:bg-[#09090B] dark:text-[#FAFAFA]">
       {/* 1. Architectural Dark Enterprise Hero + Live Storefront Mockup */}
-      <section className="relative overflow-hidden border-b border-white/10 bg-[#050B18] text-white">
-        {/* Radial Electric Glows & Grid */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#09090B] text-white">
+        {/* Subtle Flare-Gold & Metallic Gold Ambient Glows + Grid */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 82% 20%, rgba(0, 119, 255, 0.28) 0%, transparent 45%), radial-gradient(circle at 14% 85%, rgba(16, 185, 129, 0.16) 0%, transparent 40%)",
+              "radial-gradient(circle at 82% 20%, rgba(232, 77, 37, 0.22) 0%, transparent 45%), radial-gradient(circle at 14% 85%, rgba(245, 158, 11, 0.14) 0%, transparent 42%)",
           }}
         />
         <div
@@ -228,7 +228,7 @@ export default function B2BServicesPage() {
               transition={{ duration: 0.45 }}
               className="lg:col-span-6"
             >
-              <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-300 backdrop-blur-md">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-gradient-to-r from-[#E84D25]/15 to-[#F59E0B]/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" />
                 {isSw ? "RideFlare B2B SaaS & Miundombinu" : "RideFlare B2B Mobility OS"}
               </span>
@@ -237,17 +237,23 @@ export default function B2BServicesPage() {
                 {isSw ? (
                   <>
                     Tovuti Yako Binafsi na Mfumo wa{" "}
-                    <span className="text-[#2E95FF]">Usimamizi wa Fleet</span> Tanzania.
+                    <span className="bg-gradient-to-r from-[#E84D25] via-[#F26419] to-[#F59E0B] bg-clip-text text-transparent">
+                      Usimamizi wa Fleet
+                    </span>{" "}
+                    Tanzania.
                   </>
                 ) : (
                   <>
                     Your Own Branded Website &amp;{" "}
-                    <span className="text-[#2E95FF]">Fleet Booking OS</span>.
+                    <span className="bg-gradient-to-r from-[#E84D25] via-[#F26419] to-[#F59E0B] bg-clip-text text-transparent">
+                      Fleet Booking OS
+                    </span>
+                    .
                   </>
                 )}
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
                 {isSw
                   ? "Sanifu tovuti ya kampuni yako (/b/kampuni-yako) ndani ya dakika chache—ukiwa na utafutaji wa njia, mikataba ya kidijitali ya OTP, usimamizi wa timu (RBAC), malipo ya moja kwa moja na API."
                   : "Design and launch your white-label mobility website (/b/your-company) in minutes—complete with live route filtering, OTP digital agreements, 6-role team RBAC, direct Mobile Money payments, and Partner APIs."}
@@ -255,25 +261,25 @@ export default function B2BServicesPage() {
 
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
-                  href="/auth?mode=register"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0070FF] px-6 py-3.5 text-xs font-bold text-white shadow-lg shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:rounded-full"
+                  href="/business/auth"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-6 py-3.5 text-xs font-bold text-white shadow-lg shadow-amber-700/25 transition-all hover:brightness-110 sm:rounded-full"
                 >
                   <span>{isSw ? "Fungua Akaunti ya Biashara" : "Launch Your Business Site"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
+                  href="/business/auth"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15 sm:rounded-full"
+                >
+                  <Building2 className="h-4 w-4 text-amber-400" />
+                  <span>{isSw ? "Ingia Dashibodi ya B2B" : "B2B Sign In"}</span>
+                </Link>
+                <Link
                   href="/developers"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[0.07] px-5 py-3.5 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/15 sm:rounded-full"
                 >
-                  <Code2 className="h-4 w-4 text-blue-300" />
+                  <Code2 className="h-4 w-4 text-amber-400" />
                   <span>{isSw ? "Nyaraka za API" : "Partner REST API"}</span>
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
-                >
-                  <span>{isSw ? "Ongea na Timu ya B2B" : "Talk to B2B Sales"}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
@@ -305,7 +311,7 @@ export default function B2BServicesPage() {
             >
               <div className="relative w-full">
                 {/* Browser Frame Mockup */}
-                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#0C1426]/95 shadow-2xl backdrop-blur-xl">
+                <div className="overflow-hidden rounded-3xl border border-white/15 bg-[#111113]/95 shadow-2xl backdrop-blur-xl">
                   {/* Browser Chrome Bar */}
                   <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-white/[0.04] px-4 py-3">
                     <div className="flex items-center gap-1.5">
@@ -314,11 +320,11 @@ export default function B2BServicesPage() {
                       <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
                     </div>
                     <div className="flex min-w-0 flex-1 items-center justify-center">
-                      <span className="truncate rounded-full border border-white/10 bg-black/35 px-3.5 py-1 font-mono text-[10px] text-blue-200 sm:text-[11px]">
+                      <span className="truncate rounded-full border border-white/10 bg-black/40 px-3.5 py-1 font-mono text-[10px] text-amber-200 sm:text-[11px]">
                         rideflare.com/b/{currentVertical.sampleSlug}
                       </span>
                     </div>
-                    <span className="hidden rounded-full bg-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-300 sm:inline-block">
+                    <span className="hidden rounded-full bg-amber-500/20 px-2 py-0.5 text-[9px] font-bold text-amber-300 sm:inline-block">
                       LIVE
                     </span>
                   </div>
@@ -328,36 +334,36 @@ export default function B2BServicesPage() {
                     {/* Branded Storefront Top Row */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 font-display text-xs font-black text-white">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#E84D25] via-[#D97706] to-[#F59E0B] font-display text-xs font-black text-white">
                           B2B
                         </span>
                         <div className="min-w-0">
                           <p className="truncate font-display text-xs font-bold text-white sm:text-sm">
                             {isSw ? "Tovuti ya Biashara Yako" : "Your Branded Storefront"}
                           </p>
-                          <p className="text-[10px] text-slate-400">Dar es Salaam · Arusha · Zanzibar</p>
+                          <p className="text-[10px] text-zinc-400">Dar es Salaam · Arusha · Zanzibar</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] font-semibold text-white/80">
                           Sign In
                         </span>
-                        <span className="rounded-full bg-[#0070FF] px-3 py-1 text-[10px] font-bold text-white">
+                        <span className="rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-3 py-1 text-[10px] font-bold text-white">
                           Book Direct
                         </span>
                       </div>
                     </div>
 
                     {/* Mini Branded Hero Preview */}
-                    <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#002255] via-[#071A3E] to-[#0055CC] p-4 sm:p-5">
+                    <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#16120D] via-[#23180E] to-[#92400E]/80 p-4 sm:p-5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {["Cars & SUVs", "Moving & Cargo", "Boats", "Pro Drivers"].map((pill, i) => (
                           <span
                             key={pill}
                             className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold ${
                               i === 0
-                                ? "bg-white text-[#041B4D]"
-                                : "bg-white/12 text-white/80"
+                                ? "bg-white text-[#0A0A0A]"
+                                : "bg-white/12 text-white/85"
                             }`}
                           >
                             {pill}
@@ -369,7 +375,7 @@ export default function B2BServicesPage() {
                           ? "Rangi Zako, Nembo Yako, Bila Magari ya Washindani."
                           : "Your Logo, Your Colors, Zero Competitor Listings."}
                       </p>
-                      <p className="mt-1 text-[11px] text-blue-100/80">
+                      <p className="mt-1 text-[11px] text-amber-100/80">
                         {isSw
                           ? "Inajumuisha utafutaji wa njia, mikataba ya kidijitali na malipo ya M-Pesa."
                           : "Includes AI Website Builder, Route Finder, Customer Portal & QR Receipts."}
@@ -379,38 +385,38 @@ export default function B2BServicesPage() {
                     {/* Mock Showroom Cards Row */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
-                        <div className="flex items-center justify-between text-[10px] text-slate-400">
-                          <span className="inline-flex items-center gap-1 font-semibold text-blue-300">
+                        <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                          <span className="inline-flex items-center gap-1 font-semibold text-amber-300">
                             <Car className="h-3.5 w-3.5" /> Land Cruiser Prado TX
                           </span>
-                          <span className="inline-flex items-center gap-0.5 font-bold text-amber-300">
+                          <span className="inline-flex items-center gap-0.5 font-bold text-amber-400">
                             <Star className="h-3 w-3 fill-current" /> 4.9
                           </span>
                         </div>
                         <div className="mt-2.5 flex items-end justify-between">
                           <div>
-                            <p className="text-[10px] text-slate-400">Daily / Hourly / KM</p>
+                            <p className="text-[10px] text-zinc-400">Daily / Hourly / KM</p>
                             <p className="font-display text-sm font-bold text-white">TZS 220,000/day</p>
                           </div>
-                          <span className="rounded-lg bg-blue-500/20 px-2.5 py-1 text-[10px] font-bold text-blue-300">
+                          <span className="rounded-lg bg-amber-500/20 px-2.5 py-1 text-[10px] font-bold text-amber-300">
                             Synced ✓
                           </span>
                         </div>
                       </div>
 
-                      <div className="rounded-2xl border border-emerald-400/25 bg-emerald-500/[0.08] p-3.5">
+                      <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] p-3.5">
                         <div className="flex items-center justify-between text-[10px]">
-                          <span className="inline-flex items-center gap-1 font-bold text-emerald-300">
+                          <span className="inline-flex items-center gap-1 font-bold text-amber-300">
                             <QrCode className="h-3.5 w-3.5" /> Official QR Receipt
                           </span>
-                          <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9px] text-emerald-200">
+                          <span className="rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[9px] text-amber-200">
                             SHA-256
                           </span>
                         </div>
                         <p className="mt-2 text-[11px] font-semibold text-white">
                           Direct M-Pesa / Corporate LPO
                         </p>
-                        <p className="mt-0.5 text-[10px] text-slate-300">
+                        <p className="mt-0.5 text-[10px] text-zinc-300">
                           Dual OTP E-Signed Contract + Handover PIN
                         </p>
                       </div>
@@ -426,7 +432,7 @@ export default function B2BServicesPage() {
       {/* 2. Interactive Industry Verticals Switcher */}
       <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 2xl:px-16">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C83D19] dark:text-amber-400">
             {isSw ? "Sekta Tunazohudumia" : "Tailored For Every Mobility Business"}
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -448,8 +454,8 @@ export default function B2BServicesPage() {
                 onClick={() => setActiveVertical(idx)}
                 className={`inline-flex shrink-0 items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
                   active
-                    ? "border-[#0068FF] bg-[#0068FF] text-white shadow-md shadow-blue-600/20"
-                    : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-zinc-800 dark:bg-[#0E121B] dark:text-zinc-300"
+                    ? "border-transparent bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-md shadow-amber-700/20"
+                    : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-zinc-800 dark:bg-[#111113] dark:text-zinc-300"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -467,10 +473,10 @@ export default function B2BServicesPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="mt-5 grid grid-cols-1 gap-6 rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-[#0E121B] sm:p-8 lg:grid-cols-12"
+            className="mt-5 grid grid-cols-1 gap-6 rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-[#111113] sm:p-8 lg:grid-cols-12"
           >
             <div className="space-y-4 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-1 text-[11px] font-bold text-[#0068FF] dark:text-blue-300">
+              <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
                 <CurrentVerticalIcon className="h-3.5 w-3.5" />
                 <span>{currentVertical.badge}</span>
               </div>
@@ -487,25 +493,26 @@ export default function B2BServicesPage() {
                     key={pt}
                     className="flex items-start gap-2 rounded-2xl bg-neutral-50 p-3 text-xs font-medium text-neutral-700 dark:bg-zinc-900/80 dark:text-zinc-200"
                   >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#D97706]" />
                     <span>{pt}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="flex flex-col justify-between gap-5 rounded-3xl bg-gradient-to-br from-[#061229] to-[#0B2559] p-6 text-white lg:col-span-5">
+            <div className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-[#09090B] via-[#1B130C] to-[#09090B] p-6 text-white lg:col-span-5">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-300">
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-400">
                   {isSw ? "Faida ya Mfumo" : "Operational Advantage"}
                 </p>
                 <p className="mt-3 font-display text-4xl font-black tracking-tight text-white">
                   {currentVertical.metricValue}
                 </p>
-                <p className="mt-1 text-xs text-blue-100/85">{currentVertical.metricLabel}</p>
+                <p className="mt-1 text-xs text-zinc-300">{currentVertical.metricLabel}</p>
 
                 <div className="mt-6 rounded-2xl border border-white/15 bg-white/[0.06] p-3.5 text-xs">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-200">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-300">
                     {isSw ? "Mfano wa Kiungo cha Tovuti Yako" : "Example Branded Storefront URL"}
                   </p>
                   <p className="mt-1 truncate font-mono text-xs font-bold text-white">
@@ -516,8 +523,8 @@ export default function B2BServicesPage() {
 
               <div className="flex flex-wrap gap-2.5">
                 <Link
-                  href="/auth?mode=register"
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 py-3 text-xs font-bold text-[#050B18] transition-transform hover:scale-[1.02]"
+                  href="/business/auth"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-4 py-3 text-xs font-bold text-white shadow-sm shadow-amber-700/25 transition-all hover:brightness-110"
                 >
                   <span>{isSw ? "Anza na Sekta Hii" : "Start With This Setup"}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -529,10 +536,10 @@ export default function B2BServicesPage() {
       </section>
 
       {/* 3. Two Flexible Operating Modes (Marketplace + Private White-Label) */}
-      <section className="border-y border-neutral-200/80 bg-white py-12 dark:border-zinc-800/80 dark:bg-[#0A0D15] sm:py-16">
+      <section className="border-y border-neutral-200/80 bg-white py-12 dark:border-zinc-800/80 dark:bg-[#0B0B0E] sm:py-16">
         <div className="mx-auto w-full max-w-full px-4 sm:px-8 lg:px-12 2xl:px-16">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C83D19] dark:text-amber-400">
               {isSw ? "Njia Mbili za Usambazaji" : "Dual Distribution Architecture"}
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -544,10 +551,10 @@ export default function B2BServicesPage() {
 
           <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Mode 1 */}
-            <div className="flex flex-col justify-between rounded-3xl border border-neutral-200 bg-[#F8FAFC] p-6 dark:border-zinc-800 dark:bg-[#101521] sm:p-8">
+            <div className="flex flex-col justify-between rounded-3xl border border-neutral-200 bg-[#FAFAFA] p-6 dark:border-zinc-800 dark:bg-[#111113] sm:p-8">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                  <Globe className="h-3.5 w-3.5" /> Mode 01 · Public Marketplace
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-200/80 px-3 py-1 text-[11px] font-bold text-[#0A0A0A] dark:bg-zinc-800 dark:text-zinc-200">
+                  <Globe className="h-3.5 w-3.5 text-[#D97706]" /> Mode 01 · Public Marketplace
                 </span>
                 <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">
                   {isSw ? "Soko Kuu la RideFlare (Web & App)" : "RideFlare Public Marketplace"}
@@ -559,15 +566,15 @@ export default function B2BServicesPage() {
                 </p>
                 <ul className="mt-5 space-y-2.5 text-xs font-medium text-neutral-700 dark:text-zinc-300">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D97706]" />
                     <span>Instant nationwide discovery across Web &amp; Mobile App</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D97706]" />
                     <span>Automated NIDA &amp; driving licence KYC verification</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D97706]" />
                     <span>1-click opt-in or opt-out toggle anytime from your dashboard</span>
                   </li>
                 </ul>
@@ -575,30 +582,31 @@ export default function B2BServicesPage() {
             </div>
 
             {/* Mode 2 */}
-            <div className="flex flex-col justify-between rounded-3xl border border-blue-500/30 bg-gradient-to-br from-[#050C1D] via-[#081738] to-[#061024] p-6 text-white shadow-lg sm:p-8">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-500/35 bg-gradient-to-br from-[#09090B] via-[#1B130C] to-[#09090B] p-6 text-white shadow-lg sm:p-8">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3 py-1 text-[11px] font-bold text-blue-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[11px] font-bold text-amber-300">
                   <Building2 className="h-3.5 w-3.5" /> Mode 02 · White-Label Storefront
                 </span>
                 <h3 className="mt-4 font-display text-xl font-bold sm:text-2xl">
                   {isSw ? "Tovuti & Mfumo Wako Binafsi wa Kampuni" : "Independent White-Label Brand Website"}
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                <p className="mt-2 text-xs leading-relaxed text-zinc-300 sm:text-sm">
                   {isSw
                     ? "Endesha tovuti yako binafsi chini ya nembo yako, rangi zako na kikoa chako—bila kuonyesha magari ya washindani wako."
                     : "Operate your own standalone booking website under your logo, brand palette, and domain—zero competitor listings and full customer portal."}
                 </p>
-                <ul className="mt-5 space-y-2.5 text-xs font-medium text-slate-200">
+                <ul className="mt-5 space-y-2.5 text-xs font-medium text-zinc-200">
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F59E0B]" />
                     <span>Custom templates, AI copy generator, Route Finder &amp; custom CTAs</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F59E0B]" />
                     <span>Dedicated `/b/your-slug/portal` customer dashboard &amp; branded auth</span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-blue-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F59E0B]" />
                     <span>Embeddable iframe booking widget &amp; scoped REST API keys</span>
                   </li>
                 </ul>
@@ -611,7 +619,7 @@ export default function B2BServicesPage() {
       {/* 4. 4-Step Launch Pipeline */}
       <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-8 sm:py-16 lg:px-12 2xl:px-16">
         <div className="max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C83D19] dark:text-amber-400">
             {isSw ? "Jinsi ya Kuanza" : "Fast Onboarding"}
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -627,11 +635,11 @@ export default function B2BServicesPage() {
             return (
               <div
                 key={s.step}
-                className="relative flex flex-col justify-between rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#0E121B]"
+                className="relative flex flex-col justify-between rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111113]"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0068FF]/10 text-[#0068FF] dark:bg-blue-500/15 dark:text-blue-300">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E84D25] via-[#D97706] to-[#F59E0B] text-white shadow-xs">
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="font-mono text-xs font-bold text-neutral-400">
@@ -652,7 +660,7 @@ export default function B2BServicesPage() {
       {/* 5. Core Enterprise Capabilities Bento */}
       <section className="mx-auto w-full max-w-full px-4 pb-16 sm:px-8 lg:px-12 2xl:px-16">
         <div className="mb-8 max-w-2xl">
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0068FF] dark:text-blue-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C83D19] dark:text-amber-400">
             {isSw ? "Miundombinu ya Kiwango cha Juu" : "Enterprise-Grade Stack"}
           </p>
           <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -668,9 +676,9 @@ export default function B2BServicesPage() {
             return (
               <div
                 key={c.title}
-                className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-[#0E121B]"
+                className="rounded-3xl border border-neutral-200/90 bg-white p-6 shadow-2xs transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-[#111113]"
               >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-neutral-100 text-[#0068FF] dark:bg-zinc-900 dark:text-blue-400">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs">
                   <Icon className="h-5 w-5" />
                 </span>
                 <h3 className="mt-4 font-display text-base font-bold">{c.title}</h3>
@@ -683,10 +691,11 @@ export default function B2BServicesPage() {
         </div>
 
         {/* High-Contrast Responsive Enterprise CTA */}
-        <div className="mt-12 overflow-hidden rounded-3xl bg-gradient-to-r from-[#050C1D] via-[#091E47] to-[#0058D6] p-7 text-white shadow-xl sm:p-10">
+        <div className="relative mt-12 overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-r from-[#09090B] via-[#1C140C] to-[#92400E] p-7 text-white shadow-xl sm:p-10">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
                 <Smartphone className="h-3.5 w-3.5" /> Web + Mobile + White-Label + API
               </span>
               <h3 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
@@ -694,7 +703,7 @@ export default function B2BServicesPage() {
                   ? "Uko Tayari Kujenga Tovuti ya Biashara Yako kwenye RideFlare?"
                   : "Ready to Launch Your Branded B2B Mobility Website?"}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-blue-100/85 sm:text-sm">
+              <p className="mt-2 text-xs leading-relaxed text-zinc-200 sm:text-sm">
                 {isSw
                   ? "Fungua akaunti ya mmiliki bure, sanifu tovuti yako ndani ya Owner Studio → Website Builder, na uanze kupokea uhifadhi leo."
                   : "Open your Owner Studio workspace for free, customize your site in the Website Builder, and start accepting direct reservations today."}
@@ -703,8 +712,8 @@ export default function B2BServicesPage() {
 
             <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
               <Link
-                href="/auth?mode=register"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-xs font-bold text-[#050B18] shadow-md transition-transform hover:scale-[1.02] sm:rounded-full"
+                href="/business/auth"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-6 py-3.5 text-xs font-bold text-white shadow-md shadow-amber-900/30 transition-all hover:brightness-110 sm:rounded-full"
               >
                 <span>{isSw ? "Fungua Akaunti Sasa" : "Create Business Account"}</span>
                 <ArrowRight className="h-4 w-4" />

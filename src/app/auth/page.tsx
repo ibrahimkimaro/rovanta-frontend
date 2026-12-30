@@ -1190,11 +1190,11 @@ function AuthContent() {
                   </p>
                 )}
 
-                {/* Primary Luxury Gradient CTA Button */}
+                {/* Primary Metallic Gold Gradient CTA Button */}
                 <button
                   type="submit"
                   disabled={busy}
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0A0A0A] via-[#262629] to-[#0A0A0A] py-3 text-sm font-semibold text-white shadow-md shadow-black/15 transition-all hover:opacity-90 active:scale-[0.99] disabled:opacity-50 dark:from-white dark:via-zinc-200 dark:to-white dark:text-[#0A0A0A] dark:shadow-white/10 cursor-pointer"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] py-3 text-sm font-bold text-white shadow-md shadow-amber-700/25 transition-all hover:brightness-110 active:scale-[0.99] disabled:opacity-50 cursor-pointer"
                 >
                   {mode === "forgot" && <Mail className="h-4 w-4" />}
                   {busy

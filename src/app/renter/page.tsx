@@ -485,7 +485,7 @@ function RenterPortalInner() {
                 onClick={() => switchTab(item.id)}
                 className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
+                    ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] font-semibold text-white shadow-sm shadow-amber-700/25"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                 }`}
               >
@@ -523,13 +523,13 @@ function RenterPortalInner() {
                   onClick={() => setExpandedCats((p) => ({ ...p, [cat.id]: !p[cat.id] }))}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                     hasActiveChild
-                      ? "bg-gradient-to-r from-[#001B44]/10 to-[#007BFF]/15 text-[#00449E] dark:from-[#001B44]/40 dark:to-[#007BFF]/25 dark:text-[#66B2FF]"
+                      ? "bg-gradient-to-r from-[#92400E]/10 to-[#F59E0B]/15 text-amber-800 dark:from-[#92400E]/35 dark:to-[#F59E0B]/20 dark:text-amber-300"
                       : "text-neutral-500 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     {hasActiveChild && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#001B44] to-[#007BFF]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#E84D25] to-[#F59E0B]" />
                     )}
                     <span>{cat.label}</span>
                   </span>
@@ -557,7 +557,7 @@ function RenterPortalInner() {
                               onClick={() => switchTab(item.id)}
                               className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                                 active
-                                  ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
+                                  ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] font-semibold text-white shadow-sm shadow-amber-700/25"
                                   : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                               }`}
                             >

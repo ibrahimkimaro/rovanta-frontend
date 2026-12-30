@@ -844,7 +844,7 @@ export function BusinessWorkspacePanel({
                       {(av?.active_holds || []).map((h) => (
                         <span
                           key={h.id}
-                          className="rounded-md bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300"
+                          className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300"
                         >
                           Hold: {h.start_date} → {h.end_date}
                         </span>

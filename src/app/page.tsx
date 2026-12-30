@@ -261,7 +261,8 @@ export default function HomePage() {
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-3xl"
           >
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90 backdrop-blur-sm">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/95 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#E84D25] to-[#F59E0B]" />
               {t.hero.eyebrow}
             </p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-5xl lg:text-[60px]">
@@ -270,19 +271,19 @@ export default function HomePage() {
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
               {t.hero.subtitle}
             </p>
-            {/* Above-the-Fold 3-Way Lead Capture CTAs */}
+            {/* Above-the-Fold 3-Way Lead Capture CTAs (Quiet Luxury: Black, White, Metallic Gold) */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link
                 href="/hire-driver"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-200 backdrop-blur-sm transition-colors hover:bg-emerald-500/30"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0A0A0A] shadow-xs transition-opacity hover:opacity-90"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#D97706]" />
                 Hire a Pro Driver
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/auth?mode=register&role=owner"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0A0A0A] transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-amber-600/25 transition-all hover:brightness-110"
               >
                 Onboard My Vehicle
               </Link>
@@ -307,8 +308,9 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-10 grid max-w-6xl grid-cols-1 gap-2.5 rounded-2xl border border-white/15 bg-white p-2.5 shadow-2xl sm:grid-cols-2 lg:grid-cols-12 dark:bg-[#141417] dark:border-zinc-700/80"
+            className="relative mt-10 grid max-w-6xl grid-cols-1 gap-2.5 overflow-hidden rounded-2xl border border-white/15 bg-white p-2.5 shadow-2xl sm:grid-cols-2 lg:grid-cols-12 dark:bg-[#141417] dark:border-zinc-700/80"
           >
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#0A0A0A] via-neutral-500 to-[#F59E0B] dark:from-white dark:via-zinc-400 dark:to-[#F59E0B]" />
             <label className="flex flex-col rounded-xl px-3.5 py-2 hover:bg-neutral-50 dark:hover:bg-zinc-900 transition-colors lg:col-span-3">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
                 Search Vehicle
@@ -380,7 +382,7 @@ export default function HomePage() {
 
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 rounded-xl bg-[#0A0A0A] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A] cursor-pointer lg:col-span-2"
+              className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-amber-600/25 transition-all hover:brightness-110 cursor-pointer lg:col-span-2"
             >
               <Search className="h-4 w-4" />
               {t.hero.searchBtn}
@@ -664,7 +666,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setActiveCategory(cat)}
                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${activeCategory === cat
-                  ? "text-white dark:text-[#0A0A0A]"
+                  ? "text-white"
                   : "border border-neutral-200 bg-white text-neutral-600 hover:border-[#0A0A0A] hover:text-[#0A0A0A] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-white dark:hover:text-white"
                   }`}
               >
@@ -672,7 +674,7 @@ export default function HomePage() {
                   <motion.span
                     layoutId="home-cat-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-[#0A0A0A] dark:bg-white"
+                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] shadow-xs"
                   />
                 )}
                 <span className="relative z-10">
@@ -789,7 +791,7 @@ export default function HomePage() {
       </section>
 
       {/* 8. BILLING & PRICING PLANS */}
-      <section id="pricing" className="mx-auto max-w-full px-4 py-24 sm:px-6 lg:px-8">
+      <section id="pricing" className="mx-auto max-w-full px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500 dark:text-zinc-400">
@@ -808,8 +810,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setAnnualBilling(false)}
-              className={`rounded-full px-4 py-2 transition-colors cursor-pointer ${!annualBilling
-                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${!annualBilling
+                ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs"
                 : "text-neutral-600 dark:text-zinc-400"
                 }`}
             >
@@ -818,8 +820,8 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setAnnualBilling(true)}
-              className={`rounded-full px-4 py-2 transition-colors cursor-pointer ${annualBilling
-                ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+              className={`rounded-full px-4 py-2 transition-all cursor-pointer ${annualBilling
+                ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs"
                 : "text-neutral-600 dark:text-zinc-400"
                 }`}
             >
@@ -843,8 +845,8 @@ export default function HomePage() {
                 key={rf.id}
                 type="button"
                 onClick={() => setPlanRoleFilter(rf.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${planRoleFilter === rf.id
-                  ? "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all cursor-pointer ${planRoleFilter === rf.id
+                  ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-xs"
                   : "border border-neutral-200 text-neutral-600 hover:border-[#0A0A0A] dark:border-zinc-800 dark:text-zinc-400"
                   }`}
               >
@@ -883,46 +885,49 @@ export default function HomePage() {
             return (
               <div
                 key={plan.id}
-                className={`flex flex-col justify-between rounded-2xl border p-6 transition-all ${highlighted
-                  ? "border-[#0A0A0A] bg-[#0A0A0A] text-white shadow-xl dark:border-white dark:bg-white dark:text-[#0A0A0A]"
+                className={`relative flex flex-col justify-between overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all ${highlighted
+                  ? "border-amber-500/50 bg-gradient-to-br from-[#0A0A0A] via-[#15120E] to-[#0A0A0A] text-white shadow-xl shadow-amber-900/15 dark:border-amber-400/50"
                   : "border-neutral-200 bg-white text-[#0A0A0A] dark:border-zinc-800 dark:bg-[#111113] dark:text-white"
                   }`}
               >
+                {highlighted && (
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
+                )}
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`text-xs font-semibold uppercase tracking-wider ${highlighted
-                        ? "text-white/70 dark:text-neutral-600"
+                      className={`text-[10px] font-bold uppercase tracking-wider ${highlighted
+                        ? "text-amber-300"
                         : "text-neutral-500 dark:text-zinc-400"
                         }`}
                     >
                       {plan.badge}
                     </span>
                     {highlighted && (
-                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white">
+                      <span className="rounded-full bg-gradient-to-r from-[#E84D25] to-[#F59E0B] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
                         {t.home.mostPopular}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-3 font-display text-2xl font-semibold">{plan.name}</h3>
+                  <h3 className="mt-1.5 font-display text-lg font-bold">{plan.name}</h3>
                   <p
-                    className={`mt-2 text-xs leading-relaxed ${highlighted
-                      ? "text-white/75 dark:text-neutral-600"
+                    className={`mt-1 line-clamp-2 text-[11px] leading-relaxed ${highlighted
+                      ? "text-zinc-300"
                       : "text-neutral-600 dark:text-zinc-400"
                       }`}
                   >
                     {plan.desc}
                   </p>
 
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="font-display text-3xl font-bold tracking-[-0.03em] tabular-nums">
+                  <div className="mt-3.5 flex items-baseline gap-1">
+                    <span className="font-display text-2xl font-bold tracking-[-0.03em] tabular-nums">
                       {effectiveTzs === 0 ? "Free" : formatPrice(effectiveTzs)}
                     </span>
                     {effectiveTzs > 0 && (
                       <span
-                        className={`text-xs ${highlighted
-                          ? "text-white/70 dark:text-neutral-600"
+                        className={`text-[11px] ${highlighted
+                          ? "text-zinc-400"
                           : "text-neutral-500 dark:text-zinc-400"
                           }`}
                       >
@@ -932,8 +937,8 @@ export default function HomePage() {
                   </div>
 
                   <p
-                    className={`mt-2 inline-block rounded-lg px-2.5 py-1 text-xs font-semibold ${highlighted
-                      ? "bg-white/10 text-white dark:bg-neutral-100 dark:text-[#0A0A0A]"
+                    className={`mt-1.5 inline-block rounded-md px-2 py-0.5 text-[10.5px] font-semibold ${highlighted
+                      ? "bg-white/10 text-amber-200"
                       : "bg-neutral-100 text-[#0A0A0A] dark:bg-zinc-900 dark:text-zinc-200"
                       }`}
                   >
@@ -941,18 +946,20 @@ export default function HomePage() {
                   </p>
 
                   <ul
-                    className={`mt-6 space-y-3 border-t pt-6 text-sm ${highlighted
-                      ? "border-white/15 dark:border-neutral-200"
+                    className={`mt-3.5 space-y-1.5 border-t pt-3.5 text-xs ${highlighted
+                      ? "border-white/15"
                       : "border-neutral-200 dark:border-zinc-800"
                       }`}
                   >
                     {plan.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2.5">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0" />
+                      <li key={i} className="flex items-start gap-2">
+                        <Check
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${highlighted ? "text-[#F59E0B]" : "text-[#D97706]"}`}
+                        />
                         <span
                           className={
                             highlighted
-                              ? "text-white/90 dark:text-neutral-800"
+                              ? "text-zinc-200"
                               : "text-neutral-700 dark:text-zinc-300"
                           }
                         >
@@ -965,13 +972,13 @@ export default function HomePage() {
 
                 <Link
                   href={plan.ctaType === "contact" ? "/#contact" : "/auth?mode=register"}
-                  className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold transition-opacity hover:opacity-85 ${highlighted
-                    ? "bg-white text-[#0A0A0A] dark:bg-[#0A0A0A] dark:text-white"
-                    : "bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]"
+                  className={`mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition-all ${highlighted
+                    ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] text-white shadow-sm shadow-amber-700/25 hover:brightness-110"
+                    : "bg-[#0A0A0A] text-white hover:opacity-85 dark:bg-white dark:text-[#0A0A0A]"
                     }`}
                 >
                   {plan.ctaType === "contact" ? t.home.contactSales : t.home.choosePlan}
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             );
@@ -979,28 +986,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 8.5 LEADERSHIP TEAM — RideFlare Brand Executive Card Layout */}
+      {/* 8.5 LEADERSHIP TEAM — Compact Executive Card Layout */}
       <section
         id="team"
         className="relative overflow-hidden border-t border-neutral-200 bg-white dark:border-zinc-800 dark:bg-[#09090B]"
       >
-        {/* Top RideFlare Obsidian Header Band */}
-        <div className="bg-[#0A0A0A] px-4 py-12 text-white dark:bg-[#111113] sm:px-6 lg:px-10">
+        {/* Compact Top RideFlare Obsidian Header Band */}
+        <div className="bg-[#0A0A0A] px-4 py-7 text-white dark:bg-[#111113] sm:px-6 lg:px-10">
           <div className="mx-auto max-w-5xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-400">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-400">
               Executive Leadership
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] sm:text-3xl">
+            <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.02em] sm:text-2xl">
               Our experienced management team
             </h2>
-            <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-300 sm:text-sm">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-zinc-300">
               Meet the executives leading RideFlare&apos;s vehicle marketplace, technology architecture, partnerships, and nationwide operations across Tanzania.
             </p>
           </div>
         </div>
 
-        {/* Cards Row with Overlapping Circular Headshots & Obsidian Name Ribbons */}
-        <div className="mx-auto max-w-5xl px-4 pb-16 pt-20 sm:px-6 lg:px-8">
+        {/* Compact Cards Row */}
+        <div className="mx-auto max-w-5xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
           <div
             className="relative"
             onMouseEnter={() => setTeamPaused(true)}
@@ -1013,7 +1020,7 @@ export default function HomePage() {
                 setTeamIndex((prev) => (prev - 1 + ROVANTA_TEAM.length) % ROVANTA_TEAM.length)
               }
               aria-label="Previous executive"
-              className="absolute -left-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
+              className="absolute -left-4 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -1021,7 +1028,7 @@ export default function HomePage() {
               type="button"
               onClick={() => setTeamIndex((prev) => (prev + 1) % ROVANTA_TEAM.length)}
               aria-label="Next executive"
-              className="absolute -right-4 top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
+              className="absolute -right-4 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0A0A0A] text-white shadow-md transition-transform hover:scale-105 dark:bg-white dark:text-[#0A0A0A] cursor-pointer md:flex"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -1034,7 +1041,7 @@ export default function HomePage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -40 }}
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                  className="grid grid-cols-1 gap-x-6 gap-y-20 sm:grid-cols-3"
+                  className="grid grid-cols-1 gap-x-5 gap-y-14 sm:grid-cols-3"
                 >
                   {[0, 1, 2].map((offset) => {
                     const member = ROVANTA_TEAM[(teamIndex + offset) % ROVANTA_TEAM.length];
@@ -1047,10 +1054,10 @@ export default function HomePage() {
                     return (
                       <article
                         key={`${member.name}-${offset}`}
-                        className="group relative flex h-[400px] flex-col rounded-3xl border border-neutral-200 border-b-[3px] border-t-[2px] border-b-[#0A0A0A] border-t-[#0A0A0A] bg-white pt-20 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-zinc-800 dark:border-b-white dark:bg-[#111113]"
+                        className="group relative flex flex-col rounded-2xl border border-neutral-200 border-b-[3px] border-t-[2px] border-b-[#0A0A0A] border-t-[#D97706] bg-white pt-12 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-zinc-800 dark:border-b-white dark:border-t-[#F59E0B] dark:bg-[#111113]"
                       >
-                        {/* Floating Circular Portrait Overlapping Top Edge */}
-                        <div className="absolute -top-14 left-1/2 h-28 w-28 -translate-x-1/2 overflow-hidden rounded-full border-4 border-white bg-neutral-100 shadow-md dark:border-[#111113] dark:bg-zinc-900">
+                        {/* Compact Floating Circular Portrait Overlapping Top Edge */}
+                        <div className="absolute -top-10 left-1/2 h-20 w-20 -translate-x-1/2 overflow-hidden rounded-full border-[3px] border-white bg-neutral-100 shadow-md dark:border-[#111113] dark:bg-zinc-900">
                           {member.photo ? (
                             <img
                               src={member.photo}
@@ -1059,44 +1066,44 @@ export default function HomePage() {
                               className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0A0A0A] to-zinc-800 font-display text-2xl font-bold text-white">
+                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0A0A0A] to-zinc-800 font-display text-lg font-bold text-white">
                               {initials}
                             </div>
                           )}
                         </div>
 
                         {/* Edge-to-Edge RideFlare Obsidian Name Ribbon Bar */}
-                        <div className="bg-[#0A0A0A] px-4 py-2.5 text-center text-white dark:bg-white dark:text-[#0A0A0A]">
-                          <h3 className="truncate font-display text-sm font-bold tracking-tight">
+                        <div className="bg-[#0A0A0A] px-3 py-1.5 text-center text-white dark:bg-white dark:text-[#0A0A0A]">
+                          <h3 className="truncate font-display text-xs font-bold tracking-tight">
                             {member.name}
                           </h3>
                         </div>
 
                         {/* Role Subtitle */}
-                        <p className="mt-3 px-4 text-center text-[14px] font-bold text-neutral-600 dark:text-zinc-300">
+                        <p className="mt-2 px-3 text-center text-xs font-bold text-neutral-700 dark:text-zinc-200">
                           {member.role}
                         </p>
 
-                        {/* Clean Bio & Contact Details */}
-                        <div className="mt-3 flex flex-1 flex-col justify-between px-5 pb-6">
-                          <p className="text-xs leading-relaxed text-neutral-600 dark:text-zinc-400">
+                        {/* Compact Bio & Contact Details */}
+                        <div className="mt-2 flex flex-1 flex-col justify-between px-4 pb-4">
+                          <p className="line-clamp-2 text-[11px] leading-relaxed text-neutral-600 dark:text-zinc-400">
                             {member.bio}
                           </p>
 
-                          <div className="mt-5 space-y-2 border-t border-neutral-100 pt-3.5 text-xs dark:border-zinc-800">
+                          <div className="mt-3 space-y-1.5 border-t border-neutral-100 pt-2.5 text-[11px] dark:border-zinc-800">
                             <a
                               href={member.telHref}
-                              className="flex items-center gap-2 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
+                              className="flex items-center gap-1.5 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
                             >
-                              <Phone className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-white" />
+                              <Phone className="h-3 w-3 shrink-0 text-[#D97706]" />
                               <span className="font-medium">{member.phone}</span>
                             </a>
                             {member.email && (
                               <a
                                 href={`mailto:${member.email}`}
-                                className="flex items-center gap-2 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
+                                className="flex items-center gap-1.5 text-neutral-700 transition-colors hover:text-[#0A0A0A] dark:text-zinc-300 dark:hover:text-white"
                               >
-                                <Mail className="h-3.5 w-3.5 shrink-0 text-[#0A0A0A] dark:text-white" />
+                                <Mail className="h-3 w-3 shrink-0 text-[#D97706]" />
                                 <span className="truncate font-medium">{member.email}</span>
                               </a>
                             )}
@@ -1110,7 +1117,7 @@ export default function HomePage() {
             </div>
 
             {/* Minimal Progress Indicators + Mobile Arrows */}
-            <div className="mt-8 flex items-center justify-center gap-3">
+            <div className="mt-5 flex items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() =>
@@ -1180,9 +1187,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-3xl border border-[#0A0A0A] bg-[#0A0A0A] p-6 text-white dark:border-zinc-700 dark:bg-[#111113] lg:col-span-5 sm:p-7">
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-[#0A0A0A] via-[#16120D] to-[#0A0A0A] p-6 text-white lg:col-span-5 sm:p-7">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
                   <ShieldCheck className="h-3.5 w-3.5" /> First-Booking Protection
                 </span>
                 <h3 className="mt-3 font-display text-xl font-bold tracking-tight">
@@ -1195,7 +1203,7 @@ export default function HomePage() {
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/15 pt-4">
                 <Link
                   href="/legal/protection"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0A0A0A] hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-4 py-2 text-xs font-bold text-white shadow-sm shadow-amber-700/25 hover:brightness-110"
                 >
                   What if something goes wrong? <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -1279,9 +1287,9 @@ export default function HomePage() {
           <img
             src="/images/bg-dar-coast.jpg"
             alt="Dar es Salaam coastal road at dusk"
-            className="h-full w-full object-cover object-center opacity-45 grayscale-[30%]"
+            className="h-full w-full object-cover object-center opacity-40 grayscale-[35%]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/80 to-[#09090B]/88" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#09090B]/95 via-[#17110B]/88 to-[#09090B]/94" />
         </div>
 
         <div className="relative mx-auto grid max-w-full grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
@@ -1338,7 +1346,8 @@ export default function HomePage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-white/15 bg-white p-6 text-[#0A0A0A] shadow-2xl dark:bg-[#111113] dark:text-white dark:border-zinc-800 sm:p-8">
+            <div className="relative overflow-hidden rounded-3xl border border-amber-500/25 bg-gradient-to-br from-white via-[#FFFDF9] to-neutral-50 p-6 text-[#0A0A0A] shadow-2xl dark:border-amber-500/20 dark:from-[#111113] dark:via-[#15120E] dark:to-[#111113] dark:text-white sm:p-8">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#E84D25] via-[#D97706] to-[#F59E0B]" />
               {contactSent ? (
                 <div className="py-12 text-center">
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0A0A0A] text-white dark:bg-white dark:text-[#0A0A0A]">
@@ -1408,7 +1417,7 @@ export default function HomePage() {
 
                   <button
                     type="submit"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0A0A0A] py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-85 dark:bg-white dark:text-[#0A0A0A] cursor-pointer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] py-3.5 text-sm font-bold text-white shadow-md shadow-amber-700/25 transition-all hover:brightness-110 cursor-pointer"
                   >
                     <Send className="h-4 w-4" />
                     {t.home.formSend}

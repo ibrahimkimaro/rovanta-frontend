@@ -1111,6 +1111,20 @@ export default function AdminPanelPage() {
               );
             })}
 
+            {/* Super Admin Service Management (B2B · API · Subscriptions) */}
+            <Link
+              href="/admin/services/b2b"
+              className="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] px-3 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-amber-700/20 transition hover:brightness-110"
+            >
+              <span className="flex items-center gap-2.5">
+                <Globe className="h-4 w-4" />
+                {lang === "sw" ? "Huduma za B2B & API" : "Service Management"}
+              </span>
+              <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                B2B·API
+              </span>
+            </Link>
+
             {/* 2. Expandable Verification Menu with Extensible Submenus (NIDA, Driving Licence, Insurance, LATRA...) */}
             <div className="space-y-1">
               <button

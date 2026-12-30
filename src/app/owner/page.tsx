@@ -82,6 +82,7 @@ import {
   useRoleSwitcher,
 } from "@/components/RoleSwitcher";
 import { VerificationDeadlineBanner } from "@/components/VerificationDeadlineBanner";
+import { WorkspaceServiceSwitcher } from "@/components/services/WorkspaceServiceSwitcher";
 
 type OwnerTab =
   | "overview"
@@ -209,8 +210,12 @@ function OwnerPortalInner() {
 
   useEffect(() => {
     const qTab = searchParams.get("tab") as OwnerTab | null;
+    if (qTab && qTab.startsWith("business")) {
+      router.replace("/business");
+      return;
+    }
     if (qTab) setTab(qTab);
-  }, [searchParams]);
+  }, [searchParams, router]);
 
   useEffect(() => {
     if (user) {
@@ -558,19 +563,6 @@ function OwnerPortalInner() {
     items: Array<{ id: OwnerTab; label: string; icon: React.ComponentType<{ className?: string }> }>;
   }> = [
     {
-      id: "business_team",
-      label: lang === "sw" ? "Biashara & Timu" : "Business & Team",
-      items: [
-        { id: "business", label: lang === "sw" ? "Wasifu wa Biashara" : "Business Profile", icon: Building2 },
-        { id: "business_website", label: lang === "sw" ? "Kijenzi cha Tovuti (AI)" : "Website Builder", icon: Palette },
-        { id: "business_auth", label: lang === "sw" ? "Usajili & Auth" : "Auth & Signup", icon: Lock },
-        { id: "business_drivers", label: lang === "sw" ? "Madereva Wataalamu" : "Pro Drivers", icon: UserCheck },
-        { id: "business_staff", label: lang === "sw" ? "Timu & Majukumu" : "Team & RBAC", icon: Users },
-        { id: "business_calendar", label: lang === "sw" ? "Kalenda ya Upatikanaji" : "Availability Calendar", icon: Calendar },
-        { id: "business_apikeys", label: lang === "sw" ? "Funguo za API" : "API Keys", icon: KeyRound },
-      ],
-    },
-    {
       id: "finance",
       label: lang === "sw" ? "Fedha & Risiti" : "Finance & Receipts",
       items: [
@@ -582,7 +574,7 @@ function OwnerPortalInner() {
     },
     {
       id: "workspace",
-      label: lang === "sw" ? "Biashara & Mipangilio" : "Storefront & Settings",
+      label: lang === "sw" ? "Wasifu & Mipangilio" : "Storefront & Settings",
       items: [
         { id: "storefront", label: lang === "sw" ? "Wasifu & Maoni" : "Storefront & Reviews", icon: Store },
         { id: "settings", label: lang === "sw" ? "Mipangilio" : "Settings", icon: Settings },
@@ -649,7 +641,7 @@ function OwnerPortalInner() {
                 onClick={() => switchTab(item.id)}
                 className={`relative flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-medium transition-all cursor-pointer ${
                   active
-                    ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
+                    ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] font-semibold text-white shadow-sm shadow-amber-700/25"
                     : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                 }`}
               >
@@ -687,13 +679,13 @@ function OwnerPortalInner() {
                   onClick={() => setExpandedCats((p) => ({ ...p, [cat.id]: !p[cat.id] }))}
                   className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                     hasActiveChild
-                      ? "bg-gradient-to-r from-[#001B44]/10 to-[#007BFF]/15 text-[#00449E] dark:from-[#001B44]/40 dark:to-[#007BFF]/25 dark:text-[#66B2FF]"
+                      ? "bg-gradient-to-r from-[#92400E]/10 to-[#F59E0B]/15 text-amber-800 dark:from-[#92400E]/35 dark:to-[#F59E0B]/20 dark:text-amber-300"
                       : "text-neutral-500 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     {hasActiveChild && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#001B44] to-[#007BFF]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#E84D25] to-[#F59E0B]" />
                     )}
                     <span>{cat.label}</span>
                   </span>
@@ -721,7 +713,7 @@ function OwnerPortalInner() {
                               onClick={() => switchTab(item.id)}
                               className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
                                 active
-                                  ? "bg-gradient-to-r from-[#001B44] via-[#00449E] to-[#007BFF] font-semibold text-white shadow-sm shadow-[#007BFF]/25"
+                                  ? "bg-gradient-to-r from-[#92400E] via-[#D97706] to-[#F59E0B] font-semibold text-white shadow-sm shadow-amber-700/25"
                                   : "text-neutral-600 hover:bg-neutral-100 hover:text-[#0A0A0A] dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
                               }`}
                             >
@@ -831,8 +823,9 @@ function OwnerPortalInner() {
               </div>
             </div>
 
-            {/* Right: Live Notification Bell + Profile Dropdown */}
+            {/* Right: Service Switcher + Live Notification Bell + Profile Dropdown */}
             <div className="flex items-center gap-2.5">
+              <WorkspaceServiceSwitcher current="owner" />
               <NotificationBell
                 portalRole="owner"
                 onOpenBookings={() => switchTab("bookings")}

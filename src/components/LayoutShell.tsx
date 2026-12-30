@@ -36,6 +36,12 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/auth/") ||
     pathname === "/owner" ||
     pathname.startsWith("/owner/") ||
+    pathname === "/business" ||
+    pathname.startsWith("/business/") ||
+    pathname === "/developers/auth" ||
+    pathname.startsWith("/developers/auth/") ||
+    pathname === "/developers/dashboard" ||
+    pathname.startsWith("/developers/dashboard/") ||
     pathname === "/renter" ||
     pathname.startsWith("/renter/") ||
     pathname === "/driver" ||
